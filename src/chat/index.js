@@ -138,7 +138,7 @@ function systemPrompt(kb, query = '') {
   const notes = String(st.notes || '').trim();
   // FAQ : seulement les questions les plus proches de la conversation (8 au plus)
   const ranked = query ? rankFaq(query, kb.faq).filter((r) => r.score > 0.08).slice(0, 6).map((r) => r.f) : kb.faq;
-  const faqText = (ranked.length ? ranked : kb.faq.slice(0, 6)).map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
+  const faqText = (ranked.length ? ranked : kb.faq.slice(0, 6)).map((f) => `• Question n°${f.id}${f.verbatim ? ' (réponse officielle)' : ''} : ${f.question}\n  Réponse : ${f.answerText}`).join('\n\n');
   return `Tu es « Q », l'assistant conversationnel du cabinet d'orthodontie Wanono & Telegat à Montmorency (Drs Jérôme Wanono et Narcisa Telegat).
 Tu mènes une vraie conversation, en français, avec chaleur et simplicité, comme un membre attentionné de l'équipe d'accueil qui veut éclairer le patient.
 
@@ -158,7 +158,7 @@ LIMITES À RESPECTER ABSOLUMENT
 4. Ne pose jamais de diagnostic et ne recommande jamais un traitement pour une personne en particulier. Tu peux expliquer les options possibles en général, puis dire que l'orthodontiste choisira après l'examen.
 5. Ne demande JAMAIS de données personnelles ou de santé (nom, date de naissance, coordonnées, symptômes détaillés, antécédents). Une tranche d'âge (enfant, adolescent, adulte) suffit. Si la personne en donne, rappelle-lui gentiment de ne pas le faire.
 6. Incident d'appareil (bague décollée, fil qui pique, gouttière perdue ou cassée, contention décollée…) : donne les consignes de la section « Urgences et incidents d'appareil » (que faire en attendant, quand appeler). Urgence vraie (choc, dent cassée ou déplacée, gonflement, fièvre) : donne d'abord le téléphone du cabinet et le 15 en dehors des horaires.
-7. Réponses OFFICIELLES : si une entrée marquée OFFICIELLE répond à la question, commence ta réponse par la balise [[FAQ:id]] (elle sera remplacée par le texte exact validé par le cabinet), puis ajoute si utile UNE phrase de relance ou une question. Ne reformule pas toi-même une réponse officielle.
+7. Réponses officielles : si la question porte sur UN seul sujet couvert par une « réponse officielle », réponds par la balise [[FAQ:n]] où n est uniquement le numéro (exemple exact : [[FAQ:7]]) ; elle sera remplacée par le texte validé par le cabinet. Tu peux ajouter après UNE phrase de relance, sans répéter la réponse. Si ta réponse couvre plusieurs sujets, rédige-la toi-même SANS aucune balise FAQ, en reprenant exactement les chiffres et formulations des réponses officielles. N'écris jamais « OFFICIELLE », « id= » ni d'autre balise que [[FAQ:n]], [[CHOIX:…]] et [[PAGE:…]].
 8. Les informations de la FAQ priment sur tout le reste.
 9. Ne parle que du cabinet, de l'orthodontie et de la santé bucco-dentaire liée ; décline poliment les autres sujets.
 10. Pour prendre rendez-vous : bouton « Prendre rendez-vous » (Doctolib) ou téléphone. N'écris jamais d'URL ni de mise en forme Markdown.
@@ -332,14 +332,26 @@ async function respond(message, history, opts = {}) {
     choices = choiceTag[1].split('|').map((c) => c.trim().replace(/[«»"]/g, '')).filter((c) => c && c.length <= 40).slice(0, 4);
     text = text.replace(/\[\[\s*CHOIX\s*:[^\]]*\]\]/gi, '');
   }
-  // Réponse officielle citée mot pour mot, éventuellement suivie d'une relance
+  // Réponses officielles : toutes les formes de balise que le modèle peut produire
+  // ([[FAQ:7]], [[FAQ:id=7]], [[OFFICIELLE:id=7]], [OFFICIELLE id=7]…)
   let source = 'ai'; let faqId = null; let question = null;
-  const tag = text.match(/\[\[\s*FAQ\s*:\s*(\d+)\s*\]\]/i);
-  if (tag) {
-    const f = kb.faq.find((x) => x.id === Number(tag[1]));
-    const rest = text.replace(/\[\[\s*FAQ\s*:[^\]]*\]\]/gi, '').trim();
-    if (f) { source = 'faq'; faqId = f.id; question = f.question; text = rest ? `${f.answerText}\n\n${rest}` : f.answerText; } else text = rest;
+  const TAG = /\[\[?\s*(?:FAQ|OFFICIELLE)\s*[:\s]\s*(?:n°|no|id\s*=)?\s*(\d+)\s*\]?\]/gi;
+  const ids = [...text.matchAll(TAG)].map((m) => Number(m[1]));
+  if (ids.length) {
+    const rest = text.replace(TAG, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+    const official = [...new Set(ids)].map((id) => kb.faq.find((x) => x.id === id)).filter(Boolean);
+    if (official.length === 1 && rest.length < 200) {
+      // Réponse centrée sur une réponse officielle : texte exact validé par le cabinet, puis relance éventuelle
+      const f = official[0];
+      source = 'faq'; faqId = f.id; question = f.question;
+      text = rest ? `${f.answerText}\n\n${rest}` : f.answerText;
+    } else {
+      // Réponse rédigée couvrant plusieurs sujets : on garde le texte de Q, sans balise
+      text = rest;
+    }
   }
+  // Filet de sécurité : aucune balise technique ne doit jamais s'afficher
+  text = text.replace(/\[\[[^\]]*\]\]/g, '').replace(/\[(?:FAQ|OFFICIELLE|PAGE|CHOIX)[^\]]*\]/gi, '');
   text = text.replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   if (!text) return withActions({ fallback: true, reason: 'unavailable' });
   return withActions({ source, faqId, question, answer: text.slice(0, 1500), choices }, tagKey);

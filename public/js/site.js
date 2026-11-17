@@ -176,7 +176,10 @@
   var closeBtn = $('[data-q-close]');
   if (closeBtn) closeBtn.addEventListener('click', function () { closeChat(true); });
 
+  // Filet de sécurité : aucune balise technique ([[…]]) ne s'affiche, y compris dans une conversation déjà enregistrée
+  function clean(text) { return String(text || '').replace(/\[\[[^\]]*\]\]/g, '').replace(/\[(?:FAQ|OFFICIELLE|PAGE|CHOIX)[^\]]*\]/gi, '').replace(/[ \t]{2,}/g, ' ').trim(); }
   function addMsg(text, who, extraNode) {
+    if (who === 'bot') text = clean(text);
     var div = document.createElement('div');
     div.className = 'q-msg q-' + who;
     var p = document.createElement('p'); p.textContent = text; div.appendChild(p);
@@ -274,7 +277,7 @@
         var src = null;
         if (data.source === 'faq') { src = document.createElement('span'); src.className = 'q-source'; src.textContent = 'Réponse officielle du cabinet'; }
         var msgEl = addMsg('', 'bot', src);
-        reveal(msgEl.querySelector('p'), data.answer, function () {
+        reveal(msgEl.querySelector('p'), clean(data.answer), function () {
           // Quand Q pose une question, on garde l'attention sur la réponse attendue (pas de lien vers une page)
           var acts = actionsNode(data.actions, data.choices && data.choices.length ? ['rdv', 'call'] : null);
           if (acts) msgEl.after(acts);

@@ -23,6 +23,10 @@ http.createServer((req, res) => {
     // Conversation : question de relance avec réponses en un clic, puis réponse qui tient compte du fil
     const last = norm(messages[messages.length - 1].content);
     const past = messages.slice(1, -1);
+    // Balises mal formées comme celles produites parfois par le vrai modèle
+    if (last.includes('plusieurs sujets')) {
+      return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: '[[FAQ:id=5]] La première consultation dure 15 à 20 minutes. [[OFFICIELLE:id=7]] Elle coûte 23 €. [OFFICIELLE id=6] Pensez à apporter votre carte Vitale.' } }] }));
+    }
     if (last.includes('traitement discret')) {
       return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Avec plaisir. Les options discrètes dépendent de l’âge : c’est pour vous ou pour votre enfant ? [[CHOIX: Pour moi | Pour mon enfant]] [[PAGE:invisalign]]' } }] }));
     }
@@ -30,7 +34,7 @@ http.createServer((req, res) => {
       return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Pour un adulte, les aligneurs transparents ou les bagues céramiques sont les options discrètes (contexte : ${past.length} messages). [[PAGE:invisalign]]` } }] }));
     }
     const question = norm(messages[messages.length - 1].content);
-    const entries = [...system.matchAll(/\[(?:FAQ|OFFICIELLE) id=(\d+)\] Q : (.*)\nR : ([\s\S]*?)(?=\n\n\[|\n\n===)/g)];
+    const entries = [...system.matchAll(/• Question n°(\d+)[^:]*: (.*)\n  Réponse : ([\s\S]*?)(?=\n\n•|\n\n===)/g)];
     let best = null; let score = 0;
     for (const e of entries) {
       const words = norm(e[2]).split(' ').filter((w) => w.length > 3);

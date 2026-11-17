@@ -187,3 +187,11 @@ test('la conversation est conservée quand on suit un lien proposé par Q, puis 
   await page.reload();
   await expect(page.locator('.q-fab')).not.toHaveClass(/has-convo/);
 });
+
+test('aucune balise technique ne s’affiche, même si le modèle les écrit mal', async ({ page }) => {
+  const answer = await askBubble(page, 'Une réponse sur plusieurs sujets svp');
+  await expect(answer).toContainText('dure 15 à 20 minutes');
+  await expect(answer).toContainText('Elle coûte 23 €');
+  await expect(answer).not.toContainText('[');
+  await expect(answer).not.toContainText('OFFICIELLE');
+});
