@@ -8,6 +8,7 @@ const v = () => config.assetVersion;
 
 const NAV = [
   ['/admin', 'Tableau de bord', 'dashboard'],
+  ['/admin/statistiques', 'Statistiques', 'stats'],
   ['/admin/coordonnees', 'Coordonnées & horaires', 'coordonnees'],
   ['/admin/pages', 'Textes & photos', 'pages'],
   ['/admin/blog', 'Blog', 'blog'],
@@ -165,4 +166,50 @@ function chatTester(csrf, { title = 'Tester la bulle Q', preview = true } = {}) 
 </section>`;
 }
 
-module.exports = { adminLayout, csrfField, field, imageField, rowsField, statusBadge, pageList, chatTester };
+// ---------------------------------------------------------------- Graphiques (statistiques)
+const fr = new Intl.NumberFormat('fr-FR');
+const dayLabel = (d) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+function niceMax(v) {
+  if (v <= 4) return 4;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= v);
+}
+/** Histogramme d'une seule série par jour (une seule échelle, survol avec info-bulle, tableau des données). */
+function barChart(series, { title, unit }) {
+  const W = 960; const H = 220; const L = 38; const B = 26; const T = 10;
+  const pw = W - L - 6; const ph = H - B - T;
+  const n = series.length; const max = niceMax(Math.max(...series.map((x) => x.n), 0));
+  const gap = n > 60 ? 1 : 2; const bw = Math.max(1, (pw - gap * (n - 1)) / n);
+  const total = series.reduce((a, x) => a + x.n, 0);
+  const bars = series.map((x, i) => {
+    const h = (x.n / max) * ph; const xx = L + i * (bw + gap); const y = T + ph - h; const r = Math.min(4, bw / 2, h);
+    const d = h <= 0 ? '' : `M${xx},${T + ph} V${y + r} Q${xx},${y} ${xx + r},${y} H${xx + bw - r} Q${xx + bw},${y} ${xx + bw},${y + r} V${T + ph} Z`;
+    return `<g class="a-bar" data-tip="${dayLabel(x.day)} : ${fr.format(x.n)} ${unit}"><rect x="${xx - gap / 2}" y="${T}" width="${bw + gap}" height="${ph}" fill="transparent"/>${d ? `<path d="${d}"/>` : ''}</g>`;
+  }).join('');
+  const ticks = [0, max / 2, max].map((v) => `<line x1="${L}" x2="${W - 6}" y1="${T + ph - (v / max) * ph}" y2="${T + ph - (v / max) * ph}" class="${v === 0 ? 'a-axis' : 'a-grid'}"/><text x="${L - 6}" y="${T + ph - (v / max) * ph + 4}" text-anchor="end">${fr.format(v)}</text>`).join('');
+  const idx = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  const xl = idx.map((i) => `<text x="${L + i * (bw + gap) + bw / 2}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${dayLabel(series[i].day)}</text>`).join('');
+  return html`<figure class="a-chart">
+    <figcaption><strong>${title}</strong> <span class="a-dim">${fr.format(total)} sur la période</span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title} : ${fr.format(total)} ${unit} sur ${n} jours" data-chart>${raw(ticks + bars + xl)}</svg>
+    <details class="a-chart-data"><summary>Voir les données</summary><table class="a-table"><thead><tr><th>Jour</th><th>${unit}</th></tr></thead><tbody>${series.map((x) => html`<tr><td>${dayLabel(x.day)}</td><td>${fr.format(x.n)}</td></tr>`)}</tbody></table></details>
+  </figure>`;
+}
+/** Classement en barres horizontales (une seule couleur ; la valeur est toujours écrite). */
+function rankList(rows, { empty = 'Pas encore de données.', limit = 8 } = {}) {
+  const list = rows.filter((r) => r.n > 0).slice(0, limit);
+  if (!list.length) return html`<p class="a-empty">${empty}</p>`;
+  const max = Math.max(...list.map((r) => r.n));
+  return html`<ul class="a-rank">${list.map((r) => html`<li data-tip="${r.label} : ${fr.format(r.n)}${r.extra ? ` · ${r.extra}` : ''}"><span class="a-rank-label">${r.label}</span><span class="a-rank-track"><span class="a-rank-bar" style="width:${Math.max(2, (r.n / max) * 100)}%"></span></span><span class="a-rank-val">${fr.format(r.n)}${r.extra ? html` <span class="a-dim">${r.extra}</span>` : ''}</span></li>`)}</ul>`;
+}
+function kpiTile(label, k, opts = {}) {
+  const val = opts.value != null ? opts.value : fr.format(k.now);
+  let delta = '';
+  if (!opts.noDelta && k.prev > 0) {
+    const pct = Math.round(((k.now - k.prev) / k.prev) * 100);
+    delta = `${pct >= 0 ? '↑' : '↓'} ${Math.abs(pct)} % vs période précédente`;
+  } else if (!opts.noDelta && k.now > 0) delta = 'Nouveau sur la période';
+  return html`<div class="a-kpi"><p class="a-kpi-label">${label}</p><p class="a-kpi-val">${val}</p>${opts.sub ? html`<p class="a-kpi-sub">${opts.sub}</p>` : ''}${delta ? html`<p class="a-kpi-sub">${delta}</p>` : ''}</div>`;
+}
+
+module.exports = { barChart, rankList, kpiTile, adminLayout, csrfField, field, imageField, rowsField, statusBadge, pageList, chatTester };

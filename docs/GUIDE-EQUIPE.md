@@ -61,3 +61,12 @@ cadrage : il restera visible sur mobile comme sur ordinateur.
 visiteur veut réserver, et « Appeler » en cas d'urgence. Pour imposer la page proposée pour une question :
 *FAQ & bulle Q* → la question → **Page proposée sous la réponse de Q** (« Automatique » par défaut).
 Le panneau de test de l'administration affiche les boutons qui seront proposés.
+
+## Statistiques
+
+Menu **Statistiques** : visites, clics « Prendre rendez-vous » (et à quel endroit du site), appels, taux de
+clic rendez-vous, pages les plus vues, provenance des visiteurs, sujets des questions à Q, vidéos lancées.
+Choisissez la période (7 jours, 30 jours, 3 mois, 12 mois) ; chaque indicateur est comparé à la période précédente.
+
+La mesure est anonyme : aucun cookie, aucune adresse IP conservée, compteurs gardés 25 mois, pas de bandeau
+de consentement nécessaire. Les membres de l'équipe connectés ne sont pas comptés.

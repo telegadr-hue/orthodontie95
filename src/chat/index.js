@@ -323,6 +323,9 @@ async function answer(message, history, opts = {}) {
       const q = String(message || '').trim().slice(0, 400);
       out.logId = db.prepare('INSERT INTO chat_log (question, answer, source, faq_id) VALUES (?,?,?,?)')
         .run(q, out.answer || null, out.fallback ? `fallback:${out.reason}` : out.source, out.faqId || null).lastInsertRowid;
+      const st = require('../stats');
+      st.record('q', guessPage(q) || 'autre');
+      st.record('q_outcome', out.fallback ? 'sans réponse' : out.source === 'faq' ? 'officielle' : 'rédigée');
       if (Math.random() < 0.05) db.prepare(`DELETE FROM chat_log WHERE created_at < datetime('now', '-${LOG_DAYS} days')`).run();
     } catch (e) { console.warn('[chat] journal :', e.message); }
   }

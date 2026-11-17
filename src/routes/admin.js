@@ -7,6 +7,7 @@ const auth = require('../auth');
 const media = require('../media');
 const store = require('../store');
 const chat = require('../chat');
+const statsLib = require('../stats');
 const { pages } = require('../content');
 const { randomPassword } = require('../seed');
 const { html, raw } = require('../html');
@@ -145,6 +146,7 @@ router.get('/', (req, res) => {
       <button class="a-btn a-btn-secondary" type="submit">Enregistrer la liste</button>
     </form>
   </section>
+  ${(() => { const r7 = statsLib.report(7); return html`<section class="a-card"><h2>7 derniers jours</h2><p>${fr(r7.visits.now)} visite(s) · ${fr(r7.rdv.now)} clic(s) « Prendre rendez-vous » · ${fr(r7.calls.now)} appel(s) depuis le site. <a href="/admin/statistiques">Voir les statistiques</a></p></section>`; })()}
   <section class="a-card"><h2>Bulle Q aujourd’hui</h2>
     <p>${usage.count} réponse(s) générée(s) sur ${config.chat.dailyLimit} autorisées · ${usage.fallbacks} affichage(s) du mode de secours.
     ${config.groq.apiKey ? '' : html`<br><strong>Clé Groq non configurée :</strong> seules les réponses officielles mot pour mot sont données.`}</p>
@@ -155,6 +157,64 @@ router.post('/checklist', (req, res) => {
   setSetting('checklist', getSetting('checklist', []).map((c) => ({ ...c, done: done.has(c.id) })), who(req));
   res.redirect('/admin?ok=published');
 });
+
+// ================================================================ Statistiques (mesure d'audience sans cookie)
+const PERIODS = [[7, '7 jours'], [30, '30 jours'], [90, '3 mois'], [365, '12 mois']];
+function pathLabel(path) {
+  const entry = Object.values(pages).find((p) => p.path === path);
+  if (entry) return entry.nav || entry.title;
+  const m = String(path).match(/^\/blog\/(.+)$/);
+  if (m) { const r = db.prepare('SELECT published FROM posts WHERE slug = ?').get(m[1]); const d = r && J(r.published); return d ? `Blog : ${d.title}` : path; }
+  return path;
+}
+router.get('/statistiques', (req, res) => {
+  const days = PERIODS.some(([d]) => d === Number(req.query.periode)) ? Number(req.query.periode) : 30;
+  const r = statsLib.report(days);
+  const rate = r.visits.now ? `${(Math.round((r.rdv.now / r.visits.now) * 1000) / 10).toLocaleString('fr-FR')} %` : '—';
+  const rdvByPage = new Map(r.rdvByPage.map((x) => [x.k, x.n]));
+  const mobile = r.devices.find((d) => d.k === 'Mobile')?.n || 0;
+  const devTotal = r.devices.reduce((a, d) => a + d.n, 0);
+  const videoTitles = new Map(db.prepare('SELECT youtube_id, title FROM videos').all().map((v) => [v.youtube_id, v.title]));
+  const topicLabel = (k) => (pages[k] ? (pages[k].nav || pages[k].title) : 'Autres sujets');
+  const outcomes = Object.fromEntries(r.outcomes.map((o) => [o.k, o.n]));
+  render(req, res, 'Statistiques', 'stats', html`
+  <div class="a-head-row"><h1>Statistiques</h1>
+    <nav class="a-tabs" aria-label="Période">${PERIODS.map(([d, l]) => html`<a href="?periode=${d}"${d === days ? raw(' aria-current="page"') : ''}>${l}</a>`)}</nav></div>
+  <p class="a-lead">Mesure d’audience anonyme : aucun cookie, aucune adresse IP conservée, les visites de l’équipe connectée ne sont pas comptées. Données conservées 25 mois.</p>
+  <div class="a-kpis">
+    ${A.kpiTile('Visites', r.visits)}
+    ${A.kpiTile('Clics « Prendre rendez-vous »', r.rdv)}
+    ${A.kpiTile('Taux de clic rendez-vous', r.rdv, { value: rate, noDelta: true, sub: 'clics rendez-vous / visites' })}
+    ${A.kpiTile('Appels depuis le site', r.calls)}
+    ${A.kpiTile('Questions posées à Q', r.questions, { sub: r.questions.now ? `${fr(outcomes['sans réponse'] || 0)} sans réponse` : null })}
+    ${A.kpiTile('Pages vues', r.views)}
+  </div>
+  <section class="a-card">${A.barChart(r.dailyVisits, { title: 'Visites par jour', unit: 'visites' })}</section>
+  <section class="a-card">${A.barChart(r.dailyRdv, { title: 'Clics « Prendre rendez-vous » par jour', unit: 'clics' })}</section>
+  <div class="a-cols-2">
+    <section class="a-card"><h2>Pages les plus vues</h2>
+      ${A.rankList(r.pages.map((x) => ({ label: pathLabel(x.k), n: x.n, extra: rdvByPage.get(x.k) ? `${fr(rdvByPage.get(x.k))} clic(s) RDV` : '' })), { limit: 10 })}</section>
+    <section class="a-card"><h2>D’où viennent les visiteurs ?</h2>
+      ${A.rankList(r.sources.map((x) => ({ label: x.k, n: x.n })))}
+      <p class="a-help">${devTotal ? `${Math.round((mobile / devTotal) * 100)} % des visites sur mobile.` : ''}</p></section>
+  </div>
+  <div class="a-cols-2">
+    <section class="a-card"><h2>Où clique-t-on sur « Prendre rendez-vous » ?</h2>
+      ${A.rankList(r.zones.map((x) => ({ label: x.k, n: x.n })))}</section>
+    <section class="a-card"><h2>Sujets des questions à Q</h2>
+      ${A.rankList(r.topics.map((x) => ({ label: topicLabel(x.k), n: x.n })))}
+      <p class="a-help">${r.questions.now ? `Réponses officielles : ${fr(outcomes.officielle || 0)} · rédigées par Q : ${fr(outcomes['rédigée'] || 0)} · sans réponse : ${fr(outcomes['sans réponse'] || 0)}. ` : ''}<a href="/admin/conversations">Relire les conversations</a></p></section>
+  </div>
+  <div class="a-cols-2">
+    <section class="a-card"><h2>Vidéos lancées</h2>${A.rankList(r.videos.map((x) => ({ label: videoTitles.get(x.k) || x.k, n: x.n })))}</section>
+    <section class="a-card"><h2>Autres actions</h2><ul class="a-plain">
+      <li>Ouvertures de la bulle Q : <strong>${fr(r.qopen)}</strong></li>
+      <li>Impressions de la check-list « Préparer ma première consultation » : <strong>${fr(r.prints)}</strong></li>
+      <li>Appels par endroit : ${r.callZones.length ? r.callZones.map((z) => `${z.k} (${fr(z.n)})`).join(', ') : '—'}</li>
+    </ul></section>
+  </div>`, { wide: true });
+});
+const fr = (n) => new Intl.NumberFormat('fr-FR').format(n);
 
 // ================================================================ Coordonnées
 router.get('/coordonnees', (req, res) => {

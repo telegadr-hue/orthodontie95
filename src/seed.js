@@ -100,7 +100,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 6;
+const DATA_VERSION = 7;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -246,11 +246,26 @@ function migrateV6() {
   console.log('[seed] Données mises à jour (version 6 : page Préparer ma première consultation).');
 }
 
+/** v7 — mesure d'audience : mention dans la politique de confidentialité. */
+function migrateV7() {
+  const version = getSetting('data_version', 1);
+  if (version >= 7 || !getSetting('seeded_collections')) return;
+  const OLD = "Ce site n'utilise pas de cookie publicitaire ni de mesure d'audience.";
+  const NEW = "Ce site n'utilise aucun cookie. Une mesure d'audience anonyme, sans cookie ni adresse IP conservée, compte les pages vues et les clics utiles (prise de rendez-vous, appels, vidéos) ; ces compteurs agrégés sont conservés 25 mois et ne permettent pas de vous identifier. Elle est désactivée si votre navigateur envoie le signal « Do Not Track » ou « Global Privacy Control ».";
+  for (const col of ['published', 'draft']) {
+    const row = db.prepare(`SELECT ${col} v FROM blocks WHERE key = 'confidentialite.body'`).get();
+    if (row && row.v && row.v.includes(OLD)) db.prepare(`UPDATE blocks SET ${col} = ? WHERE key = 'confidentialite.body'`).run(row.v.replace(OLD, NEW));
+  }
+  setSetting('data_version', 7, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 7 : mesure d’audience).');
+}
+
 async function seed() {
   migrate();
   await migrateV4();
   migrateV5();
   migrateV6();
+  migrateV7();
   // Coordonnées
   if (!getSetting('practice')) setSetting('practice', defaultPractice, 'système');
 

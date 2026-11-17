@@ -116,6 +116,18 @@
     });
   });
 
+  // Info-bulle des graphiques (statistiques)
+  var tip = null;
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest('[data-tip]');
+    if (!t) { if (tip) tip.hidden = true; return; }
+    if (!tip) { tip = document.createElement('div'); tip.className = 'a-tip'; document.body.appendChild(tip); }
+    tip.textContent = t.getAttribute('data-tip'); tip.hidden = false;
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (tip && !tip.hidden) { tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
+  });
+
   // Point de cadrage d'une photo
   var focal = $('[data-focal]');
   if (focal) {

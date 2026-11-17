@@ -4,6 +4,44 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // ---------------------------------------------------------------- Mesure d'audience anonyme
+  // Aucun cookie, aucun stockage sur l'appareil : un simple signal par page vue et par clic utile.
+  // Respecte « Do Not Track » et « Global Privacy Control ». Rien n'est envoyé en mode aperçu.
+  var track = (function () {
+    var off = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true || /[?&]apercu/.test(location.search);
+    return function (data) {
+      if (off) return;
+      data.p = location.pathname;
+      var body = JSON.stringify(data);
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/s', body)) return;
+      } catch (e) { /* repli ci-dessous */ }
+      try { fetch('/api/s', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }); } catch (e) { /* ignoré */ }
+    };
+  })();
+  track({ t: 'pv', r: document.referrer || '', w: window.innerWidth });
+  function zoneOf(el) {
+    if (el.closest('.q-panel')) return 'bulle Q';
+    if (el.closest('.mobile-bar')) return 'barre mobile';
+    if (el.closest('.menu-extra')) return 'menu';
+    if (el.closest('.site-header')) return 'en-tête';
+    if (el.closest('.site-footer')) return 'pied de page';
+    if (el.closest('.cta-band')) return 'bandeau final';
+    if (el.closest('.visit')) return 'bloc accès';
+    if (el.closest('.aside, .prep-card, .fees-aside')) return 'encadré latéral';
+    if (el.closest('.hero, .page-head')) return 'haut de page';
+    return 'contenu';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a, button');
+    if (!a) return;
+    if (a.matches('[data-rdv]')) track({ t: 'ev', e: 'rdv', k: zoneOf(a) });
+    else if (a.matches('a[href^="tel:"]')) track({ t: 'ev', e: 'call', k: zoneOf(a) });
+    else if (a.matches('[data-yt]')) track({ t: 'ev', e: 'video', k: a.getAttribute('data-yt') });
+    else if (a.matches('[data-print]')) track({ t: 'ev', e: 'print' });
+    else if (a.matches('[data-q-open]') && a.getAttribute('aria-expanded') !== 'true') track({ t: 'ev', e: 'qopen' });
+  }, true);
+
   // ---------------------------------------------------------------- Apparition au défilement (sous la ligne de flottaison uniquement)
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var targets = $$('main > section > .wrap > *, main > section:not(.doctors):not(.journey):not(.visit):not(.cta-band) > *, .steps > li, .doctor, .vq, .faq-group, .fee, .compare');

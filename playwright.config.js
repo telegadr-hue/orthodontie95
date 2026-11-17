@@ -34,6 +34,7 @@ module.exports = defineConfig({
         GROQ_MODEL: 'llama-3.3-70b-versatile', GROQ_FALLBACK_MODEL: 'llama-3.1-8b-instant',
         ADMIN_EMAIL: 'admin@exemple.fr', ADMIN_INITIAL_PASSWORD: 'motdepasse-test',
         CHAT_PER_IP_HOURLY: '1000',
+        STATS_ALLOW_HEADLESS: '1',
       },
     },
   ],

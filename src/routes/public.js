@@ -6,6 +6,7 @@ const store = require('../store');
 const { pages, treatmentKeys } = require('../content');
 const views = require('../views/pages');
 const chat = require('../chat');
+const stats = require('../stats');
 
 const router = express.Router();
 
@@ -58,6 +59,15 @@ router.post('/api/chat', express.json({ limit: '8kb' }), async (req, res) => {
     console.error('[chat]', e);
     res.status(200).json({ fallback: true, reason: 'unavailable' });
   }
+});
+
+// ---------------------------------------------------------------- Mesure d'audience (sans cookie)
+router.post('/api/s', express.text({ type: '*/*', limit: '2kb' }), (req, res) => {
+  try {
+    const body = JSON.parse(req.body || '{}');
+    stats.collect(body, { ua: req.get('user-agent') || '', ip: req.ip, host: req.hostname, isTeam: !!req.user });
+  } catch { /* signal invalide : ignoré */ }
+  res.status(204).end();
 });
 
 // ---------------------------------------------------------------- SEO
