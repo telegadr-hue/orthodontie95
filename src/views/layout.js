@@ -48,9 +48,9 @@ function header(p, active) {
 <header class="site-header" data-header>
   <div class="wrap header-wrap">
   <div class="bar">
-    <a class="brand" href="/" aria-label="Accueil — Cabinet d'orthodontie Wanono &amp; Telegat">
+    <a class="brand" href="/">
       ${logo}
-      <span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span>
+      <span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span><span class="sr-only"> — accueil</span>
     </a>
     <nav class="primary-nav" id="menu" aria-label="Menu principal" data-menu>
       <ul>
@@ -132,7 +132,7 @@ function chat(p) {
   <a class="mobile-icon" href="${telHref(p.phone)}" aria-label="Appeler le cabinet au ${p.phone}">${icon.phone}</a>
   <button class="mobile-icon q-mini" type="button" aria-controls="q-panel" aria-expanded="false" data-q-open aria-label="Poser une question à l’assistant Q">Q</button>
 </div>
-<button class="q-fab" type="button" aria-controls="q-panel" aria-expanded="false" data-q-open aria-label="Poser une question à l’assistant Q"><span aria-hidden="true">Q</span><span class="q-fab-label">Une question ?</span></button>
+<button class="q-fab" type="button" aria-controls="q-panel" aria-expanded="false" data-q-open><span aria-hidden="true">Q</span><span class="q-fab-label">Une question ?</span><span class="sr-only"> Ouvrir l’assistant Q</span></button>
 <section class="q-panel" id="q-panel" role="dialog" aria-modal="false" aria-labelledby="q-title" hidden data-q-panel>
   <header class="q-head">
     <span class="q-avatar" aria-hidden="true">Q</span>

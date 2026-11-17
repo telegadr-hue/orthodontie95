@@ -100,7 +100,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 7;
+const DATA_VERSION = 8;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -113,6 +113,7 @@ const CHECKLIST = [
   { id: 'photos', label: 'Photos en basse définition à remplacer (scanner, aligneurs, avant/après 1 et 4, logo).', done: false },
   { id: 'premiere', label: 'Page « Préparer ma première consultation » : documents à apporter, présence d’un parent, déroulé.', done: false },
   { id: 'urgences', label: 'Page « Urgences & conseils » : consignes à valider par les praticiens (cire, fil, gouttière, contention, numéro 15).', done: false },
+  { id: 'articles', label: '8 articles de blog proposés en brouillon (Blog) : à relire, corriger et publier progressivement (par exemple un toutes les deux semaines).', done: false },
   { id: 'blog', label: 'Article de blog d’exemple rédigé à partir des textes du cabinet : relire ou retirer.', done: false },
 ];
 
@@ -260,6 +261,32 @@ function migrateV7() {
   console.log('[seed] Données mises à jour (version 7 : mesure d’audience).');
 }
 
+/** Articles de blog proposés (brouillons à relire), créés une seule fois. */
+async function seedArticles() {
+  if (getSetting('seeded_articles_v1') || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  const articles = require('./articles');
+  let n = 0;
+  for (const a of articles) {
+    if (db.prepare('SELECT 1 FROM posts WHERE slug = ?').get(a.slug)) continue;
+    const cover = await seedImage(a.cover[0], a.cover[1], map);
+    db.prepare(`INSERT INTO posts (slug, status, draft, updated_at, updated_by) VALUES (?, 'draft', ?, datetime('now'), ?)`).run(a.slug, S({
+      title: a.title, excerpt: a.excerpt, body: a.body, cover: cover ? { id: cover, alt: a.cover[1] } : null,
+      seo_title: a.seo_title, seo_description: a.seo_description,
+    }), 'proposition (à relire)');
+    n++;
+  }
+  const list = getSetting('checklist', []) || [];
+  if (!list.some((c) => c.id === 'articles')) {
+    const i = list.findIndex((c) => c.id === 'blog');
+    list.splice(i >= 0 ? i : list.length, 0, CHECKLIST.find((c) => c.id === 'articles'));
+    setSetting('checklist', list, 'mise à jour');
+  }
+  setSetting('seeded_articles_v1', true, 'système');
+  if (getSetting('data_version', 1) < 8) setSetting('data_version', 8, 'mise à jour');
+  if (n) console.log(`[seed] ${n} article(s) de blog proposés en brouillon.`);
+}
+
 async function seed() {
   migrate();
   await migrateV4();
@@ -323,6 +350,7 @@ async function seed() {
 
   if (!getSetting('checklist')) setSetting('checklist', CHECKLIST, 'système');
 
+  await seedArticles();
   if (!getSetting('data_version')) setSetting('data_version', DATA_VERSION, 'système');
 
   await ensureAdmin();

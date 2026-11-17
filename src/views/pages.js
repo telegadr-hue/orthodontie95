@@ -8,7 +8,9 @@ const { layout, rdvButton, icon, businessLd } = require('./layout');
 
 const rich = (s, p) => raw(store.fill(s || '', p, 'html'));
 /** Titre : un mot entre *astérisques* est mis en valeur (italique éditorial). */
-const em = (s) => raw(esc(s || '').replace(/\*([^*]+)\*/g, '<em>$1</em>'));
+/** Typographie française : espace insécable avant : ; ? ! » et après « */
+const typo = (s) => String(s || '').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const em = (s) => raw(esc(typo(s)).replace(/\*([^*]+)\*/g, '<em>$1</em>'));
 const plainTitle = (s) => String(s || '').replace(/\*/g, '');
 const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
 const facts = (s) => lines(s).map((l) => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['', l]; });
@@ -224,7 +226,7 @@ ${post ? html`<section class="latest wrap">
   <p class="kicker">Du blog</p>
   <a class="latest-post" href="/blog/${post.slug}">
     ${post.coverMedia ? picture(post.coverMedia, { sizes: '(min-width: 900px) 30vw, 100vw', className: 'cover', ratio: '3/2', alt: post.cover.alt }) : ''}
-    <span><span class="latest-title">${post.title}</span><span class="latest-excerpt">${post.excerpt}</span><span class="text-link">Lire l’article ${icon.arrow}</span></span>
+    <span><span class="latest-title">${typo(post.title)}</span><span class="latest-excerpt">${post.excerpt}</span><span class="text-link">Lire l’article ${icon.arrow}</span></span>
   </a>
 </section>` : ''}
 
@@ -385,10 +387,10 @@ ${pageHead(c, { actions: html`<div class="hero-actions">${rdvButton(p, 'btn btn-
     <div class="prose">${rich(c.prepare_text, p)}</div>
     <a class="text-link" href="${pages.premiere.path}">La check-list complète à imprimer ${icon.arrow}</a>
   </div>
-  <dl class="prepare-fees">
-    ${fees.slice(0, 2).map((f) => html`<div><dt>${f[0]}</dt><dd>${f[2]}</dd></div>`)}
-    <div class="prepare-more"><a class="text-link" href="${pages.honoraires.path}">Tous les honoraires ${icon.arrow}</a></div>
-  </dl>
+  <div class="prepare-fees">
+    <dl>${fees.slice(0, 2).map((f) => html`<div><dt>${f[0]}</dt><dd>${f[2]}</dd></div>`)}</dl>
+    <p class="prepare-more"><a class="text-link" href="${pages.honoraires.path}">Tous les honoraires ${icon.arrow}</a></p>
+  </div>
 </section>
 <ol class="wrap timeline">
   ${step(1)}
@@ -471,7 +473,7 @@ ${pageHead(c)}
 <section class="wrap blog-list">
   ${first ? html`<a class="post-featured" href="/blog/${first.slug}">
     ${first.coverMedia ? picture(first.coverMedia, { sizes: '(min-width: 900px) 55vw, 100vw', className: 'cover', ratio: '3/2', alt: first.cover.alt }) : ''}
-    <span class="post-featured-text"><time datetime="${first.published_at}">${dateFr(first.published_at)}</time><span class="post-title">${first.title}</span><span>${first.excerpt}</span><span class="text-link">Lire l’article ${icon.arrow}</span></span>
+    <span class="post-featured-text"><time datetime="${first.published_at}">${dateFr(first.published_at)}</time><span class="post-title">${typo(first.title)}</span><span>${first.excerpt}</span><span class="text-link">Lire l’article ${icon.arrow}</span></span>
   </a>` : html`<p>Les premiers articles arrivent bientôt.</p>`}
   ${rest.length ? html`<ul class="post-rows">${rest.map((x) => html`<li><a href="/blog/${x.slug}"><time datetime="${x.published_at}">${dateFr(x.published_at)}</time><span class="post-title">${x.title}</span><span class="post-excerpt">${x.excerpt}</span></a></li>`)}</ul>` : ''}
 </section>`;
@@ -486,7 +488,7 @@ ${crumbs([{ label: 'Blog', href: '/blog' }, { label: post.title, href: path }])}
 <article class="post wrap">
   <header class="post-head">
     <time datetime="${post.published_at || ''}">${post.published_at ? dateFr(post.published_at) : 'Brouillon'}</time>
-    <h1>${post.title}</h1>
+    <h1>${typo(post.title)}</h1>
     ${post.excerpt ? html`<p class="lead">${post.excerpt}</p>` : ''}
   </header>
   ${post.coverMedia ? html`<div class="post-cover">${picture(post.coverMedia, { sizes: '(min-width: 1100px) 1000px, 100vw', eager: true, className: 'cover', ratio: '16/9', alt: post.cover.alt })}</div>` : ''}
