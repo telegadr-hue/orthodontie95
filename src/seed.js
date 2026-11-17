@@ -102,7 +102,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 9;
+const DATA_VERSION = 10;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -299,9 +299,24 @@ function migrateV9() {
   console.log('[seed] Données mises à jour (version 9 : Instagram et Facebook).');
 }
 
+/** v10 — confidentialité : conversation gardée dans l'onglet. */
+function migrateV10() {
+  const version = getSetting('data_version', 1);
+  if (version >= 10 || !getSetting('seeded_collections')) return;
+  const OLD = 'Vos questions sont transmises au service Groq pour générer une réponse. Elles sont';
+  const NEW = 'Vos questions sont transmises au service Groq pour générer une réponse. Pour que vous puissiez continuer la conversation en changeant de page, elle est gardée dans votre navigateur, uniquement le temps de l’onglet ouvert (effacée à sa fermeture ou avec le bouton « Nouvelle conversation »). Elles sont';
+  for (const col of ['published', 'draft']) {
+    const row = db.prepare(`SELECT ${col} v FROM blocks WHERE key = 'confidentialite.body'`).get();
+    if (row && row.v && row.v.includes(OLD) && !row.v.includes('le temps de l’onglet')) db.prepare(`UPDATE blocks SET ${col} = ? WHERE key = 'confidentialite.body'`).run(row.v.replace(OLD, NEW));
+  }
+  setSetting('data_version', 10, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 10 : conversation gardée dans l’onglet).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
+  migrateV10();
   await migrateV4();
   migrateV5();
   migrateV6();

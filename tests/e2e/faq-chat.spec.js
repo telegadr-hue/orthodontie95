@@ -3,7 +3,10 @@ const { test, expect } = require('@playwright/test');
 const { login } = require('./helpers');
 
 async function askBubble(page, question) {
+  // Chaque appel démarre une nouvelle conversation (la conversation est sinon conservée dans l'onglet)
   await page.goto('/contact');
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
   await page.locator('.q-fab').click();
   await page.locator('#q-input').fill(question);
   await page.locator('#q-input').press('Enter');
@@ -160,4 +163,27 @@ test('quota Groq : bascule sur un autre modèle, sinon message « très sollicit
   const fb = page.locator('.q-fallback').last();
   await expect(fb).toContainText('très sollicité');
   await expect(fb.getByRole('button', { name: 'Réessayer' })).toBeVisible();
+});
+
+test('la conversation est conservée quand on suit un lien proposé par Q, puis effaçable', async ({ page }) => {
+  let answer = await askBubble(page, 'Combien coûte un traitement Invisalign ?');
+  const chip = answer.locator('xpath=following-sibling::div[contains(@class,"q-actions")][1]').locator('.q-chip-page');
+  await expect(chip).toHaveText('Voir : Honoraires');
+  await chip.click();
+  await expect(page).toHaveURL(/honoraires-tarifs/);
+  // Bulle fermée sur la nouvelle page, avec un indicateur de conversation en cours
+  await expect(page.locator('#q-panel')).toBeHidden();
+  await expect(page.locator('.q-fab')).toHaveClass(/has-convo/);
+  await page.locator('.q-fab').click();
+  await expect(page.locator('.q-log .q-user')).toHaveText(['Combien coûte un traitement Invisalign ?']);
+  // On continue : l'historique est toujours transmis
+  await page.locator('#q-input').fill('Je voudrais un traitement discret');
+  await page.locator('#q-input').press('Enter');
+  await page.locator('.q-choices button').first().click();
+  await expect(page.locator('.q-log .q-bot').last()).toContainText('contexte : 4 messages');
+  // Nouvelle conversation : tout est effacé
+  await page.getByRole('button', { name: 'Nouvelle conversation' }).click();
+  await expect(page.locator('.q-log .q-user')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.q-fab')).not.toHaveClass(/has-convo/);
 });

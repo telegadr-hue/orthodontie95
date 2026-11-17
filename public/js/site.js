@@ -138,14 +138,30 @@
   var log = $('[data-q-log]');
   var form = $('[data-q-form]');
   var input = form ? $('input', form) : null;
-  var history = [];
   var lastOpener = null;
+
+  // Conversation conservée dans l'onglet (sessionStorage) : elle survit aux changements de page,
+  // et disparaît à la fermeture de l'onglet. Rien n'est conservé sur le serveur pour cet usage.
+  var STORE_KEY = 'q-conversation';
+  var convo = (function () {
+    try { var c = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null'); if (c && Array.isArray(c.items)) return c; } catch (e) { /* stockage indisponible */ }
+    return { items: [], history: [] };
+  })();
+  var history = convo.history || [];
+  function saveConvo() {
+    convo.history = history;
+    convo.items = convo.items.slice(-40);
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify(convo)); } catch (e) { /* stockage indisponible : conversation limitée à la page */ }
+    openers.forEach(function (o) { o.classList.toggle('has-convo', convo.items.length > 0); });
+    var reset = $('[data-q-reset]'); if (reset) reset.hidden = !convo.items.length;
+  }
 
   function openChat(from) {
     if (!panel) return;
     if (menu && menu.classList.contains('is-open')) setMenu(false);
     lastOpener = from || null;
     panel.hidden = false;
+    if (log) log.scrollTop = log.scrollHeight; // affiche directement le dernier message
     openers.forEach(function (o) { o.setAttribute('aria-expanded', 'true'); });
     setTimeout(function () { input && input.focus({ preventScroll: true }); }, 30);
   }
@@ -232,7 +248,8 @@
   function ask(message, isRetry) {
     var sugg = $('[data-q-suggestions]'); if (sugg) sugg.remove();
     $$('.q-choices').forEach(function (c) { c.parentNode.removeChild(c); });
-    if (!isRetry) addMsg(message, 'user');
+    if (!isRetry) { addMsg(message, 'user'); convo.items.push({ u: message }); saveConvo(); }
+    convo.items.forEach(function (it) { delete it.c; }); // les réponses en un clic précédentes ne sont plus proposées
     var typing = document.createElement('div');
     typing.className = 'q-msg q-bot q-typing';
     typing.innerHTML = '<span class="sr-only">Q écrit…</span><span class="q-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -267,6 +284,8 @@
         });
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer });
         history = history.slice(-10);
+        convo.items.push({ b: data.answer, s: data.source, a: data.actions || [], c: data.choices || [] });
+        saveConvo();
       })
       .catch(function () { typing.remove(); fallback('unavailable', message); })
       .then(function () { btn.disabled = false; input.focus({ preventScroll: true }); });
@@ -277,4 +296,34 @@
     input.value = ''; ask(v);
   });
   $$('[data-q-suggest]').forEach(function (b) { b.addEventListener('click', function () { ask(b.textContent); }); });
+
+  // Reprise de la conversation après un changement de page
+  var welcomeHTML = log ? log.innerHTML : '';
+  function renderConvo() {
+    if (!log || !convo.items.length) return;
+    var sugg = $('[data-q-suggestions]'); if (sugg) sugg.parentNode.removeChild(sugg);
+    convo.items.forEach(function (it, i) {
+      if (it.u) { addMsg(it.u, 'user'); return; }
+      var src = null;
+      if (it.s === 'faq') { src = document.createElement('span'); src.className = 'q-source'; src.textContent = 'Réponse officielle du cabinet'; }
+      var el = addMsg(it.b, 'bot', src);
+      var isLast = i === convo.items.length - 1;
+      var acts = actionsNode(it.a, isLast && it.c && it.c.length ? ['rdv', 'call'] : null);
+      if (acts) el.after(acts);
+      var ch = isLast ? choicesNode(it.c) : null;
+      if (ch) (acts || el).after(ch);
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+  renderConvo();
+  saveConvo();
+  var resetBtn = $('[data-q-reset]');
+  if (resetBtn) resetBtn.addEventListener('click', function () {
+    convo = { items: [], history: [] }; history = [];
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) { /* ignoré */ }
+    log.innerHTML = welcomeHTML;
+    $$('[data-q-suggest]', log).forEach(function (b) { b.addEventListener('click', function () { ask(b.textContent); }); });
+    saveConvo();
+    input.focus({ preventScroll: true });
+  });
 })();

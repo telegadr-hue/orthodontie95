@@ -148,7 +148,8 @@ function chat(p) {
   <header class="q-head">
     <span class="q-avatar" aria-hidden="true">Q</span>
     <div><h2 id="q-title">Q, l’assistant du cabinet</h2><p>Répond à partir des informations du cabinet</p></div>
-    <button type="button" class="q-close" data-q-close aria-label="Fermer l’assistant">${icon.close}</button>
+    <button type="button" class="q-reset" data-q-reset hidden aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="q-close" data-q-close aria-label="Fermer l’assistant">${icon.close}</button>
   </header>
   <p class="q-warning"><strong>Ne saisissez aucune donnée personnelle ou de santé</strong> (nom, date de naissance, symptômes…). Pour votre situation personnelle, contactez le cabinet. <a href="/confidentialite">Confidentialité</a></p>
   <div class="q-log" data-q-log aria-live="polite">
