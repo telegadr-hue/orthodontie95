@@ -1,0 +1,464 @@
+'use strict';
+/**
+ * Schéma des contenus modifiables par le cabinet.
+ * Chaque page déclare ses sections (champs) avec leur valeur initiale, reprise de la maquette Wix.
+ * Types : text, textarea, rich (HTML simple), image (photo de la médiathèque), rows (tableau de lignes).
+ * Les textes peuvent contenir {{telephone}}, {{adresse}}, {{horaires}}, {{doctolib}} : remplacés par les coordonnées.
+ */
+
+const T = (label, def, help) => ({ type: 'text', label, default: def, help });
+const A = (label, def, help) => ({ type: 'textarea', label, default: def, help });
+const R = (label, def, help) => ({ type: 'rich', label, default: def, help });
+const I = (label, seedImage, alt, help) => ({ type: 'image', label, seedImage, alt, help });
+const ROWS = (label, columns, def, help) => ({ type: 'rows', label, columns, default: def, help });
+
+const TREATMENT_FACTS_HELP = 'Une information par ligne, sous la forme « Intitulé : valeur ».';
+
+const pages = {
+  accueil: {
+    path: '/',
+    title: 'Accueil',
+    seo: {
+      title: 'Orthodontiste à Montmorency (95) | Cabinet Wanono & Telegat',
+      description: "Cabinet d'orthodontie exclusive à Montmorency (Val-d'Oise) : orthodontie enfant, adolescent et adulte, bagues, Invisalign et Angel Aligner. Rendez-vous en ligne sur Doctolib.",
+    },
+    sections: {
+      hero_kicker: T('Accroche au-dessus du titre', "Orthodontie exclusive · Montmorency"),
+      hero_title: T('Titre principal', 'Au service de votre sourire, et bien plus encore.'),
+      hero_lead: A('Texte d’introduction', "Les Drs Jérôme Wanono et Narcisa Telegat sont orthodontistes exclusifs depuis plus de vingt ans. Enfants, adolescents et adultes sont accueillis dans un cabinet entièrement numérique, au cœur du Val-d'Oise."),
+      hero_image: I('Photo principale', 'bureau-consultation', 'Bureau de consultation du cabinet, une praticienne échange avec une patiente'),
+      facts: ROWS('Repères chiffrés', ['Chiffre', 'Libellé'], [
+        ['Depuis 2004', 'à Montmorency'],
+        ['2', 'orthodontistes exclusifs'],
+        ['100 %', 'empreintes numériques'],
+        ['24 h/24', 'prise de rendez-vous Doctolib'],
+      ]),
+      start_title: T('Titre « Par où commencer »', 'Par où commencer ?'),
+      start_lead: A('Introduction « Par où commencer »', 'Choisissez la situation qui vous ressemble : nous vous expliquons ce qui se passe ensuite.'),
+      metier_kicker: T('Accroche « Notre métier »', 'Notre métier'),
+      metier_title: T('Titre « Notre métier »', "L'orthodontie, et rien d'autre."),
+      metier_text: R('Texte « Notre métier »', "<p>Nous sommes orthodontistes exclusifs : aucun autre acte dentaire. Notre seule mission est d'aligner les dents et d'harmoniser les sourires, avec des protocoles cliniques éprouvés : bagues métal ou céramique, aligneurs transparents, scanner 3D.</p>"),
+      metier_image: I('Photo « Notre métier »', 'soins-en-cours', 'Soins en cours dans une salle du cabinet'),
+      praticiens_kicker: T('Accroche praticiens', 'Vos praticiens'),
+      praticiens_title: T('Titre praticiens', 'Deux orthodontistes exclusifs, un seul interlocuteur du début à la fin.'),
+      praticiens_text: A('Texte praticiens', 'Vous êtes suivi(e) par le même praticien tout au long de votre traitement : un engagement de continuité, de proximité et d’exigence clinique.'),
+      philosophie: A('Citation « Notre philosophie »', 'Soigner avec bienveillance, écouter avec attention, et construire ensemble un sourire qui vous ressemble, durablement.'),
+      cabinet_kicker: T('Accroche cabinet', 'Le cabinet'),
+      cabinet_title: T('Titre cabinet', 'Quatre salles privatives, deux scanners intra-oraux, une imagerie dédiée.'),
+      cabinet_text: A('Texte cabinet', 'Un environnement clinique pensé pour votre confort et la précision de chaque geste, au cœur de Montmorency : stérilisation certifiée, empreintes optiques sans pâte, salles de soins privatives.'),
+      cabinet_image_1: I('Photo cabinet 1 (grande)', 'salle-attente', "Salle d'attente lumineuse du cabinet"),
+      cabinet_image_2: I('Photo cabinet 2', 'scanner-ecran', 'Empreinte numérique 3D affichée à l’écran'),
+      cabinet_image_3: I('Photo cabinet 3', 'radiographie', 'Appareil de radiographie du cabinet'),
+      parcours_kicker: T('Accroche parcours', 'Première consultation'),
+      parcours_title: T('Titre parcours', 'De la première consultation à votre sourire final.'),
+      parcours_lead: A('Texte parcours', 'Un parcours en trois temps, expliqué à chaque étape. Le traitement ne commence jamais sans votre accord.'),
+      avantapres_kicker: T('Accroche avant/après', 'Avant / après'),
+      avantapres_title: T('Titre avant/après', 'Des résultats qui parlent d’eux-mêmes.'),
+      contact_title: T('Titre bloc contact', 'Prêt(e) à prendre soin de votre sourire ?'),
+      contact_text: A('Texte bloc contact', 'Réservez votre consultation en ligne, ou appelez le secrétariat pour échanger sur votre projet.'),
+    },
+  },
+
+  cabinet: {
+    path: '/cabinet-orthodontie-montmorency',
+    title: 'Le cabinet & l’équipe',
+    nav: 'Le cabinet',
+    seo: {
+      title: 'Le cabinet et l’équipe | Orthodontiste Montmorency (95)',
+      description: "Les Drs Wanono et Telegat, orthodontistes exclusifs à Montmorency depuis 2004 : cabinet numérique, stérilisation certifiée, suivi par le même praticien.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Le cabinet & l’équipe'),
+      hero_title: T('Titre', 'Une équipe dédiée à votre sourire.'),
+      hero_lead: A('Introduction', "Un cabinet à taille humaine, tenu par les Drs Wanono et Telegat depuis 2004. Vous n'êtes pas un numéro : vous êtes suivi(e) par le même praticien tout au long de votre traitement."),
+      hero_image: I('Photo de l’équipe', 'equipe-drs-telegat-wanono', 'Les Drs Narcisa Telegat et Jérôme Wanono'),
+      wanono_name: T('Dr Wanono — nom', 'Dr Jérôme Wanono'),
+      wanono_role: T('Dr Wanono — titre', 'Orthodontiste qualifié, exercice exclusif'),
+      wanono_facts: A('Dr Wanono — repères', 'Plus de 20 ans d’exercice\nMSc Orthodontie, Université de Montréal', 'Une information par ligne.'),
+      wanono_bio: R('Dr Wanono — présentation', "<p>Orthodontiste exclusif depuis plus de vingt ans, le Dr Wanono prend en charge l'orthodontie de l'enfant comme de l'adulte, en technique conventionnelle et invisible.</p><p>Passionné par la pédagogie médicale, il anime une chaîne YouTube dédiée à l'information des patients.</p>"),
+      wanono_photo: I('Dr Wanono — portrait', 'dr-jerome-wanono', 'Portrait du Dr Jérôme Wanono'),
+      telegat_name: T('Dr Telegat — nom', 'Dr Narcisa Telegat'),
+      telegat_role: T('Dr Telegat — titre', 'Exercice exclusif de l’orthodontie'),
+      telegat_facts: A('Dr Telegat — repères', 'Plus de 24 ans d’exercice\nAncienne attachée de consultation à l’Hôpital de Nanterre\nInvisalign® & Angel Aligner', 'Une information par ligne.'),
+      telegat_bio: R('Dr Telegat — présentation', "<p>Le Dr Telegat exerce l'orthopédie dento-faciale exclusive avec une approche douce, particulièrement appréciée des enfants et des adolescents.</p><p>Elle accompagne ses patients dans la durée, du dépistage précoce à la phase de contention, avec un haut niveau d'exigence clinique.</p>"),
+      telegat_photo: I('Dr Telegat — portrait', 'dr-narcisa-telegat', 'Portrait du Dr Narcisa Telegat'),
+      plateau_title: T('Titre plateau technique', 'Un cabinet entièrement numérique.'),
+      plateau_text: R('Texte plateau technique', "<p>Les empreintes sont réalisées par caméra optique 3D : pas de pâte, une réplique numérique exacte de la denture et une simulation du résultat avant tout engagement.</p><p>Stérilisation : deux stérilisateurs Getinge et W&amp;H, certifiés ISO 9001 et CE 0051 / IMQ.</p>"),
+      gallery_1: I('Galerie — photo 1', 'salle-soins', 'Salle de soins du cabinet'),
+      gallery_2: I('Galerie — photo 2', 'salle-attente-2', "Salle d'attente"),
+      gallery_3: I('Galerie — photo 3', 'fauteuil-detail', 'Fauteuil de soins'),
+      gallery_4: I('Galerie — photo 4', 'radiographie', 'Radiographie panoramique'),
+      gallery_5: I('Galerie — photo 5', 'scanner-ecran', 'Scanner intra-oral et écran de modélisation 3D'),
+      gallery_6: I('Galerie — photo 6', 'fauteuils', 'Fauteuils de soins'),
+    },
+  },
+
+  traitements: {
+    path: '/traitements-orthodontie-montmorency',
+    title: 'Traitements',
+    nav: 'Traitements',
+    seo: {
+      title: 'Traitements orthodontiques à Montmorency | Bagues, Invisalign, enfant',
+      description: "Orthodontie de l'enfant, de l'adolescent et de l'adulte à Montmorency : bagues métal ou céramique, Invisalign et Angel Aligner, disjoncteur, contention.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Traitements'),
+      hero_title: T('Titre', 'Un sourire harmonieux, à tout âge.'),
+      hero_lead: A('Introduction', "Du premier dépistage chez l'enfant aux solutions discrètes pour l'adulte, chaque traitement est choisi après un bilan complet, selon votre situation et votre mode de vie."),
+      options: ROWS('Tableau des techniques', ['Technique', 'Pour qui', 'Durée indicative', 'En bref'], [
+        ['Bagues métal ou céramique (multi-attaches)', 'Enfants, ados, adultes', '12 à 24 mois', 'La référence : contrôle précis de chaque dent. La céramique est plus discrète.'],
+        ['Invisalign® & Angel Aligner', 'Ados, adultes', '6 à 18 mois', 'Gouttières transparentes amovibles, conçues à partir de votre empreinte 3D.'],
+        ['Orthodontie linguale', 'Ados, adultes', '12 à 24 mois', 'Attaches collées sur la face interne des dents, invisibles de face.'],
+        ['Traitement précoce / interceptif', 'Enfants dès 6–7 ans', '6 à 12 mois', 'Corriger tôt un problème de croissance des mâchoires.'],
+        ['Contention', 'Après tout traitement', 'Long terme', 'Fil collé invisible ou gouttière de nuit, suivi annuel.'],
+      ], 'Une ligne par technique.'),
+      adulte_title: T('Titre orthodontie adulte', "Adulte : il n'est jamais trop tard."),
+      adulte_text: R('Texte orthodontie adulte', "<p>Aligneurs ou bagues céramiques, préparation à une prothèse ou à un implant : l'orthodontie adulte se fait en douceur, avec des solutions discrètes. Le bilan permet de vérifier que les gencives et l'os sont prêts.</p>"),
+      adulte_image: I('Photo orthodontie adulte', 'bureau-consultation', 'Consultation au cabinet'),
+      cta_title: T('Titre encadré final', 'Pas sûr(e) du traitement adapté ?'),
+      cta_text: A('Texte encadré final', 'La première consultation sert justement à cela : identifier la solution la plus adaptée à votre situation, sans engagement.'),
+    },
+  },
+
+  precoce: {
+    path: '/orthodontie-enfant-traitement-precoce-montmorency',
+    title: 'Traitement précoce de l’enfant',
+    nav: 'Enfant : traitement précoce',
+    treatment: true,
+    seo: {
+      title: 'Orthodontie de l’enfant dès 6–7 ans à Montmorency | Traitement précoce',
+      description: "Faut-il consulter un orthodontiste dès 6–7 ans ? Dépistage, surveillance et traitement interceptif expliqués aux parents par le cabinet de Montmorency.",
+    },
+    sections: {
+      title: T('Titre', 'Traitement précoce : oui ou non ?'),
+      lead: A('Introduction', "Consulter tôt ne veut pas dire repartir avec un appareil. C'est d'abord un bilan de croissance, pour vérifier que les mâchoires et les dents définitives se mettent en place sainement."),
+      facts: A('En bref', 'Premier bilan : dès 6–7 ans\nTraitement immédiat : environ 15 % des enfants\nDurée d’un traitement interceptif : 6 à 12 mois\nSinon : simple surveillance', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'soins-en-cours', 'Un enfant pendant un rendez-vous de contrôle'),
+      body: R('Texte de la page', `<p>Chers parents, beaucoup pensent encore que l'orthodontie ne concerne que les adolescents. L'orthodontie moderne repose pourtant sur une notion clé : la prévention et l'interception précoce.</p>
+<h2>Le bilan dès 6–7 ans : l'âge de la prévention</h2>
+<p>Un premier bilan de dépistage est recommandé dès 6 ou 7 ans. À cette période de « denture mixte », les premières dents définitives cohabitent avec les dents de lait : les os sont encore malléables, ce qui permet de guider la croissance avec une grande efficacité.</p>
+<p><strong>Le chiffre clé :</strong> seuls 15 % environ des enfants vus à cet âge ont réellement besoin d'un traitement immédiat. Pour les autres, la consultation se résume à une surveillance.</p>
+<p>Aligner parfaitement les dents à cet âge n'a pas d'intérêt : l'enfant a encore une douzaine de dents de lait. On attend la denture définitive, vers 12 ans, pour l'alignement. À 7 ans, on corrige uniquement les anomalies osseuses ou les troubles fonctionnels importants.</p>
+<h2>D'où viennent les troubles orthodontiques ?</h2>
+<ul><li><strong>L'hérédité :</strong> la forme, la taille et le décalage des mâchoires se transmettent souvent des parents aux enfants.</li>
+<li><strong>La perte prématurée d'une dent de lait :</strong> les dents voisines glissent dans l'espace et la dent définitive perd son guide.</li>
+<li><strong>Une usure asymétrique des dents de lait :</strong> l'enfant dévie sa mâchoire pour mâcher, ce qui peut rendre la croissance asymétrique.</li>
+<li><strong>Certaines habitudes :</strong> respiration par la bouche (végétations, allergies) ou déglutition atypique, langue placée entre les dents.</li></ul>
+<h2>Ce que l'on traite en priorité</h2>
+<p>Pour les enfants concernés, un traitement interceptif court (6 à 12 mois) corrige les déséquilibres avant qu'ils ne deviennent irréversibles :</p>
+<ul><li>les décalages de croissance, notamment l'<strong>articulé croisé</strong>, très bien corrigé par un <a href="/disjoncteur-maxillaire-enfant-montmorency">disjoncteur maxillaire</a> ;</li>
+<li>la <strong>béance antérieure</strong>, quand les dents du haut et du bas ne se touchent pas à la fermeture ;</li>
+<li>la <strong>protection des incisives</strong> trop avancées, plus exposées aux chocs.</li></ul>
+<h2>Des bénéfices pour la santé globale</h2>
+<ul><li>Mastication et digestion facilitées.</li>
+<li>Respiration nasale et meilleur sommeil : élargir un palais étroit libère les voies aériennes.</li>
+<li>Prévention des troubles de l'articulation de la mâchoire (ATM).</li>
+<li>Brossage plus facile, moins de caries et de problèmes de gencives.</li></ul>
+<p>Dans la grande majorité des cas, vous repartirez avec une bonne nouvelle : « Tout va bien, on se revoit dans un an. »</p>`),
+    },
+  },
+
+  disjoncteur: {
+    path: '/disjoncteur-maxillaire-enfant-montmorency',
+    title: 'Disjoncteur maxillaire',
+    nav: 'Disjoncteur maxillaire',
+    treatment: true,
+    seo: {
+      title: 'Disjoncteur maxillaire chez l’enfant à Montmorency | Palais étroit',
+      description: "Palais trop étroit, articulé croisé : le disjoncteur maxillaire sur mesure, conçu à partir d'une empreinte numérique. Âge idéal et déroulement expliqués.",
+    },
+    sections: {
+      title: T('Titre', 'Le disjoncteur maxillaire, pour un palais trop étroit.'),
+      lead: A('Introduction', "Corriger un palais trop étroit chez l'enfant grâce à un disjoncteur sur mesure, conçu à partir d'une empreinte numérique."),
+      facts: A('En bref', 'Âge idéal : 7 à 9 ans\nMoins efficace : après 13–14 ans\nEmpreinte : numérique, sans pâte', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'scanner-ecran', 'Empreinte numérique d’une arcade dentaire'),
+      body: R('Texte de la page', `<p>L'interception précoce des anomalies de croissance permet d'éviter des traitements plus lourds à l'adolescence. Le disjoncteur maxillaire est l'appareil de référence pour élargir un palais trop étroit.</p>
+<h2>Pourquoi un disjoncteur chez l'enfant ?</h2>
+<p>Quand la mâchoire supérieure manque de largeur, toute la bouche et le visage s'en ressentent :</p>
+<ul><li><strong>Articulé croisé :</strong> les dents du haut se retrouvent à l'intérieur des dents du bas au lieu de les recouvrir.</li>
+<li><strong>Décentrage de la mâchoire du bas :</strong> le disjoncteur la replace au centre.</li>
+<li><strong>Mastication d'un seul côté :</strong> on évite une asymétrie du visage et des douleurs articulaires.</li></ul>
+<h2>Le bon moment : la denture mixte stable</h2>
+<p>L'idéal est d'intervenir vers 7, 8 ou 9 ans, quand dents de lait et premières dents définitives cohabitent sans chute imminente : elles offrent de bons points d'appui pour l'appareil.</p>
+<p>À cet âge, la suture du palais n'est pas encore soudée : la disjonction est rapide, indolore et très efficace. Elle l'est beaucoup moins à partir de 13 ou 14 ans, car l'os se rigidifie après la puberté.</p>
+<h2>Un disjoncteur anatomique conçu en numérique</h2>
+<p>Pas de moulage en pâte : nos disjoncteurs sont conçus sur mesure à partir d'une empreinte réalisée avec notre caméra 3D. Le scanner modélise la bouche de l'enfant en quelques secondes pour un appareil parfaitement ajusté et confortable.</p>`),
+    },
+  },
+
+  invisalign: {
+    path: '/invisalign-aligneurs-invisibles-montmorency',
+    title: 'Invisalign & Angel Aligner',
+    nav: 'Aligneurs Invisalign & Angel',
+    treatment: true,
+    seo: {
+      title: 'Invisalign et Angel Aligner à Montmorency (95) | Aligneurs transparents',
+      description: "Aligneurs transparents Invisalign® et Angel Aligner à Montmorency : avantages, port quotidien, durée, limites et coût, par deux orthodontistes exclusifs.",
+    },
+    sections: {
+      title: T('Titre', 'Aligneurs transparents Invisalign® & Angel Aligner.'),
+      lead: A('Introduction', "Des gouttières transparentes sur mesure pour aligner les dents de façon quasi invisible, planifiées par un orthodontiste exclusif."),
+      facts: A('En bref', 'Port : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'aligneurs', 'Aligneurs transparents'),
+      body: R('Texte de la page', `<p>Les aligneurs transparents, comme Invisalign® et Angel Aligner, corrigent l'alignement des dents de façon quasi invisible. Au cabinet, chaque traitement est planifié sur mesure à partir de votre empreinte 3D.</p>
+<h2>Les avantages d'une solution amovible</h2>
+<ul><li><strong>Discrétion et confort :</strong> pas de fils ni d'attaches métalliques, moins d'irritations.</li>
+<li><strong>Liberté au quotidien :</strong> on les retire pour manger, boire autre chose que de l'eau et se brosser les dents.</li>
+<li><strong>Prévisibilité :</strong> la simulation 3D montre le plan de traitement et le résultat visé avant de commencer.</li></ul>
+<h2>Comment se déroule le traitement ?</h2>
+<ol><li><strong>Diagnostic :</strong> analyse de votre occlusion, puis prescription des mouvements dentaires pour la fabrication sur mesure.</li>
+<li><strong>Phase active :</strong> chaque jeu d'aligneurs se porte environ 22 heures sur 24 pendant deux semaines.</li>
+<li><strong>Progression :</strong> les gouttières successives déplacent les dents en douceur.</li>
+<li><strong>Suivi :</strong> contrôle toutes les 6 à 8 semaines. La durée totale est généralement de 8 à 15 mois selon la complexité.</li></ol>
+<h2>Coût et limites</h2>
+<p>Un traitement par aligneurs n'est pas forcément plus cher que des bagues : pour les cas simples, le budget est souvent comparable ; pour les cas complexes, il peut être équivalent ou un peu plus élevé. Tous les cas ne s'y prêtent pas : seul l'examen clinique permet de savoir si vous êtes un bon candidat. Lorsque des <a href="/extraction-premolaires-orthodontie-montmorency">extractions de prémolaires</a> sont nécessaires, nous recommandons plutôt les bagues.</p>
+<h2>Le praticien compte plus que la marque</h2>
+<p>La réussite ne dépend pas de la marque de la gouttière mais du diagnostic et de la planification des mouvements. Avec plus de 15 ans de pratique des aligneurs, les Drs Telegat et Wanono maîtrisent la biomécanique des cas simples comme complexes.</p>`),
+    },
+  },
+
+  extractions: {
+    path: '/extraction-premolaires-orthodontie-montmorency',
+    title: 'Extractions de prémolaires',
+    nav: 'Extractions de prémolaires',
+    treatment: true,
+    seo: {
+      title: 'Extraction de prémolaires en orthodontie | Cabinet de Montmorency',
+      description: "Pourquoi extraire des prémolaires lors d'un traitement orthodontique ? Indications, risques d'un refus et choix des bagues, expliqués par vos orthodontistes.",
+    },
+    sections: {
+      title: T('Titre', 'Extractions de prémolaires : le choix de la santé et de la stabilité.'),
+      lead: A('Introduction', "Quand l'alignement seul ne suffit pas : pourquoi certaines extractions garantissent un résultat sain et durable."),
+      facts: A('En bref', 'Indication : manque de place important ou dents très avancées\nNombre : 2 (en haut) ou 4 (haut et bas)\nAppareil recommandé : bagues', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'radiographie', 'Radiographie panoramique'),
+      body: R('Texte de la page', `<p>Notre priorité est de préserver la santé de votre bouche à long terme tout en construisant un sourire harmonieux. Dans certaines situations, l'alignement seul ne suffit pas : il devient médicalement nécessaire d'extraire des prémolaires, deux en haut ou quatre réparties sur les deux mâchoires.</p>
+<h2>Pourquoi est-ce parfois indispensable ?</h2>
+<p>Une extraction n'est jamais un choix de facilité. Elle répond à un manque de place sévère (encombrement) ou à des dents trop avancées (proalvéolie) :</p>
+<ul><li><strong>Créer l'espace nécessaire</strong> sans pousser les dents hors des limites de l'os.</li>
+<li><strong>Harmoniser le profil :</strong> reculer des incisives trop projetées pour retrouver une fermeture naturelle des lèvres.</li>
+<li><strong>Rétablir une bonne mastication,</strong> qui protège les articulations de la mâchoire.</li></ul>
+<h2>Le risque de refuser les extractions</h2>
+<p>Aligner les dents à tout prix, avec une expansion excessive alors que l'os ne le permet pas, peut nuire à la santé de la bouche :</p>
+<ul><li><strong>Déchaussement et récessions :</strong> les racines manquent de support et la gencive se rétracte durablement.</li>
+<li><strong>Récidive :</strong> des dents placées trop en avant reviennent souvent à leur position après le retrait de l'appareil.</li>
+<li><strong>Problèmes de gencives précoces :</strong> brossage plus difficile, accumulation de plaque.</li></ul>
+<h2>Pourquoi des bagues plutôt que des gouttières ?</h2>
+<p>Avec 25 ans d'orthodontie fixe et plus de 15 ans de pratique des aligneurs, nous ne recommandons pas les gouttières seules quand des extractions sont nécessaires :</p>
+<ul><li><strong>Les bagues contrôlent l'axe des racines :</strong> la dent se déplace parallèlement, de façon maîtrisée.</li>
+<li><strong>Avec des aligneurs, la dent a tendance à basculer</strong> dans l'espace d'extraction, ce qui fragilise le résultat.</li></ul>`),
+    },
+  },
+
+  kine: {
+    path: '/orthodontie-kinesitherapie-maxillo-faciale-montmorency',
+    title: 'Orthodontie & kinésithérapie',
+    nav: 'Orthodontie & kinésithérapie',
+    treatment: true,
+    seo: {
+      title: 'Orthodontie et kinésithérapie maxillo-faciale | Montmorency',
+      description: "Déglutition atypique, respiration buccale, tensions de la mâchoire : comment la rééducation maxillo-faciale stabilise un traitement orthodontique.",
+    },
+    sections: {
+      title: T('Titre', 'Orthodontie & kinésithérapie : l’alliance pour un sourire durable.'),
+      lead: A('Introduction', 'Rééduquer la déglutition, la respiration et l’articulation de la mâchoire pour stabiliser les résultats.'),
+      facts: A('En bref', 'Pour qui : déglutition atypique, respiration buccale, tensions de la mâchoire\nQuand : avant, pendant ou après le traitement\nObjectif : éviter que les dents ne bougent à nouveau', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'bureau-consultation', 'Consultation au cabinet'),
+      body: R('Texte de la page', `<p>L'orthodontie ne se résume pas à poser des bagues ou des gouttières. Pour garantir la stabilité des résultats, l'intervention d'un kinésithérapeute spécialisé en rééducation maxillo-faciale est souvent essentielle.</p>
+<h2>Les habitudes qui menacent le résultat</h2>
+<ul><li><strong>La déglutition atypique :</strong> la langue pousse en permanence contre les dents.</li>
+<li><strong>La respiration par la bouche,</strong> lorsqu'elle devient chronique.</li>
+<li><strong>Les tensions de l'articulation temporo-mandibulaire (ATM),</strong> qui gênent l'ouverture et la fermeture de la bouche.</li>
+<li><strong>Les répercussions sur la posture.</strong></li></ul>
+<h2>Le rôle du kinésithérapeute</h2>
+<p>Par des exercices sur mesure, il rééduque les muscles du visage et de la bouche, apprend à placer la langue au repos et favorise le retour à une respiration nasale. Il agit ainsi sur les causes profondes du déplacement des dents.</p>
+<h2>Une prise en charge commune</h2>
+<p>Cette collaboration est particulièrement utile en cas de chirurgie des mâchoires (orthognathique) ou de douleurs articulaires chroniques. Elle s'intègre à toutes les étapes : avant, pendant ou après le traitement.</p>`),
+    },
+  },
+
+  bruxisme: {
+    path: '/bruxisme-gouttiere-occlusale-montmorency',
+    title: 'Bruxisme & gouttière occlusale',
+    nav: 'Bruxisme & gouttière',
+    treatment: true,
+    seo: {
+      title: 'Bruxisme et gouttière de libération occlusale | Montmorency',
+      description: "Vous serrez ou grincez des dents ? Signes d'alerte et gouttière de libération occlusale sur mesure au cabinet d'orthodontie de Montmorency.",
+    },
+    sections: {
+      title: T('Titre', 'Bruxisme & gouttière de libération occlusale.'),
+      lead: A('Introduction', 'Vous serrez ou grincez des dents ? Une gouttière sur mesure protège vos dents et soulage la mâchoire.'),
+      facts: A('En bref', 'Port : surtout la nuit\nFabrication : sur mesure, à partir d’une empreinte numérique\nObjectif : protéger l’émail et détendre les muscles', TREATMENT_FACTS_HELP),
+      image: I('Photo', 'aligneurs', 'Gouttière transparente sur mesure'),
+      body: R('Texte de la page', `<p>Le bruxisme, c'est le fait de serrer ou de grincer des dents, le plus souvent sans s'en rendre compte, pendant le sommeil. Souvent lié au stress et à l'occlusion, il exerce des forces importantes sur les dents, les muscles et les articulations de la mâchoire.</p>
+<h2>Les signes qui doivent alerter</h2>
+<ul><li>Une usure anormale des dents, des fissures ou des éclats d'émail.</li>
+<li>Des douleurs ou tensions dans la mâchoire, les tempes ou la nuque au réveil.</li>
+<li>Des maux de tête le matin, des dents plus sensibles.</li>
+<li>Des craquements ou une fatigue de l'articulation de la mâchoire.</li></ul>
+<h2>La gouttière de libération occlusale</h2>
+<p>C'est une gouttière transparente, réalisée sur mesure à partir d'une empreinte numérique, portée principalement la nuit :</p>
+<ul><li>elle protège l'émail en créant une surface de glissement entre les dents du haut et du bas ;</li>
+<li>elle détend les muscles de la mastication et soulage l'articulation ;</li>
+<li>elle stabilise l'occlusion et limite l'usure des dents.</li></ul>
+<p>Lors du bilan, nous évaluons votre occlusion afin de concevoir une gouttière adaptée à votre anatomie.</p>`),
+    },
+  },
+
+  parcours: {
+    path: '/parcours-de-soins-orthodontie-montmorency',
+    title: 'Parcours de soins & première consultation',
+    nav: 'Première consultation',
+    seo: {
+      title: 'Première consultation chez l’orthodontiste | Parcours de soins, Montmorency',
+      description: "Consultation initiale, bilan orthodontique 3D, plan de traitement : comment se passe votre prise en charge au cabinet de Montmorency, étape par étape.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Parcours de soins'),
+      hero_title: T('Titre', 'Votre première consultation, et la suite.'),
+      hero_lead: A('Introduction', 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre et des environs.'),
+      prepare_title: T('Titre « Préparer votre venue »', 'Préparer votre venue'),
+      prepare_text: R('Liste « Préparer votre venue »', "<ul><li>Prenez rendez-vous sur Doctolib ou par téléphone.</li><li>Notez vos questions et ce qui vous gêne (esthétique, douleur, mastication…).</li><li>Pour un enfant, la présence d'un parent est nécessaire.</li><li>Prévoyez 15 à 20 minutes de consultation.</li></ul>", 'À compléter par le cabinet : documents à apporter (carte Vitale, mutuelle, radios récentes…).'),
+      step1_title: T('Étape 1 — titre', 'La consultation initiale'),
+      step1_meta: T('Étape 1 — durée', '15 à 20 minutes'),
+      step1_text: R('Étape 1 — texte', "<p>Un moment d'échange et de première évaluation, pour savoir si un traitement est nécessaire et quand le commencer.</p><ul><li><strong>Votre demande :</strong> attentes esthétiques ou fonctionnelles, gênes éventuelles, antécédents médicaux.</li><li><strong>L'examen :</strong> dents, mâchoires, visage et profil, mais aussi la déglutition et la respiration.</li><li><strong>Le premier avis :</strong> s'il est trop tôt, notamment chez l'enfant, une surveillance est proposée tous les 6, 9 ou 12 mois. Si le moment est venu, on passe au bilan.</li></ul>"),
+      step2_title: T('Étape 2 — titre', 'Le bilan orthodontique'),
+      step2_meta: T('Étape 2 — durée', 'Empreintes 3D, radios, photos'),
+      step2_text: R('Étape 2 — texte', "<p>L'étape technique indispensable au diagnostic : aucun plan de traitement ne peut être établi sans elle.</p><ul><li><strong>Les empreintes :</strong> réalisées avec une caméra optique 3D, sans pâte, pour une réplique numérique exacte de votre denture.</li><li><strong>Les radiographies :</strong> panoramique (toutes les dents et leurs racines) et téléradiographie de profil.</li><li><strong>Les photographies :</strong> dents et visage, au repos et en souriant.</li></ul><p>Ces données sont ensuite analysées par l'orthodontiste, en dehors de votre présence.</p>"),
+      step3_title: T('Étape 3 — titre', 'Le plan de traitement et votre décision'),
+      step3_meta: T('Étape 3 — durée', 'Explications, devis, décision partagée'),
+      step3_text: R('Étape 3 — texte', "<p>L'orthodontiste vous revoit pour présenter ses conclusions : un moment d'explication et de choix partagé.</p><ul><li><strong>Le diagnostic :</strong> radios et modèles 3D à l'appui (manque de place, chevauchement, décalage des mâchoires…).</li><li><strong>Les solutions :</strong> bagues métal ou céramique, aligneurs Invisalign ou Angel Aligner, appareils amovibles ; durée estimée et rythme des contrôles.</li><li><strong>Le volet administratif :</strong> devis détaillé, consentement éclairé, prise en charge par l'Assurance maladie avant 16 ans et démarches auprès de la mutuelle.</li><li><strong>Votre décision :</strong> le traitement ne commence jamais sans votre accord.</li></ul>"),
+      cta_title: T('Titre encadré final', 'Et si c’était votre prochain sourire ?'),
+      cta_text: A('Texte encadré final', 'Lors du bilan, nous simulons en 3D le résultat avant tout engagement.'),
+    },
+  },
+
+  honoraires: {
+    path: '/honoraires-tarifs-orthodontie-montmorency',
+    title: 'Honoraires',
+    nav: 'Honoraires',
+    seo: {
+      title: 'Honoraires et remboursements | Orthodontiste Montmorency (95)',
+      description: "Tarifs indicatifs du cabinet d'orthodontie de Montmorency : consultation, bilan, semestres de traitement enfant et adulte, Invisalign, contention. Devis remis à chaque patient.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Honoraires'),
+      hero_title: T('Titre', 'Tarifs & remboursements, en toute transparence.'),
+      hero_lead: A('Introduction', 'Un devis détaillé est remis à chaque patient avant tout traitement. Les montants ci-dessous sont indicatifs.'),
+      fees: ROWS('Grille tarifaire', ['Acte', 'Détail', 'Tarif'], [
+        ['Première consultation', 'Examen clinique et échange', '23 €'],
+        ['Bilan orthodontique complet', 'Empreintes 3D, radiographies, plan de traitement', '180 €'],
+        ['Semestre de traitement — enfant', 'Pris en charge par l’Assurance maladie avant 16 ans', 'à partir de 750 €'],
+        ['Semestre de traitement — adulte', 'Non remboursé par l’Assurance maladie', 'à partir de 950 €'],
+        ['Invisalign® — traitement complet', 'Selon la complexité', '3 500 € à 6 500 €'],
+        ['Contention', 'Fil collé ou gouttière', 'à partir de 350 €'],
+      ]),
+      remboursement_title: T('Titre remboursements', 'Ce qui est remboursé'),
+      remboursement_text: R('Texte remboursements', "<p>Avant 16 ans, les traitements commencés sont pris en charge en partie par l'Assurance maladie, sur accord préalable. Après 16 ans, ils ne sont pas remboursés par l'Assurance maladie, mais de nombreuses mutuelles proposent un forfait orthodontie.</p><p>Nous vous remettons un devis détaillé à transmettre à votre mutuelle avant de commencer.</p>", 'À vérifier par le cabinet (taux et modalités exactes).'),
+    },
+  },
+
+  avantapres: {
+    path: '/avant-apres-orthodontie-montmorency',
+    title: 'Avant / après',
+    nav: 'Avant / après',
+    seo: {
+      title: 'Avant / après : résultats d’orthodontie | Cabinet de Montmorency',
+      description: "Cas réels traités au cabinet d'orthodontie de Montmorency, avec l'accord des patients : alignement, Invisalign, correction du sourire.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Avant / après'),
+      hero_title: T('Titre', 'Des cas réels, traités au cabinet.'),
+      hero_lead: A('Introduction', 'Faites glisser le curseur pour comparer la situation initiale et le résultat. Chaque cas est publié avec l’accord du patient ; chaque traitement est unique.'),
+    },
+  },
+
+  videos: {
+    path: '/videos-conseils-orthodontie',
+    title: 'Vidéos & conseils',
+    nav: 'Vidéos & conseils',
+    seo: {
+      title: 'Vidéos et conseils d’orthodontie | Dr Wanono, Montmorency',
+      description: "Pose des bagues, brossage, radio panoramique, dents de lait : les vidéos explicatives du Dr Wanono, orthodontiste à Montmorency.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Vidéos & conseils'),
+      hero_title: T('Titre', 'Les réponses en vidéo du Dr Wanono.'),
+      hero_lead: A('Introduction', 'Des explications courtes pour mieux vivre votre traitement : premiers jours avec des bagues, brossage, examens, cas fréquents chez l’enfant.'),
+    },
+  },
+
+  blog: {
+    path: '/blog',
+    title: 'Blog',
+    nav: 'Blog',
+    seo: {
+      title: 'Blog d’orthodontie | Cabinet de Montmorency',
+      description: "Conseils, explications et actualités pour mieux vivre votre traitement orthodontique, par le cabinet d'orthodontie de Montmorency.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Blog'),
+      hero_title: T('Titre', 'Comprendre votre sourire.'),
+      hero_lead: A('Introduction', 'Conseils, explications et actualités du cabinet.'),
+    },
+  },
+
+  faq: {
+    path: '/questions-frequentes',
+    title: 'Questions fréquentes',
+    nav: 'Questions fréquentes',
+    seo: {
+      title: 'Questions fréquentes | Orthodontiste Montmorency',
+      description: "Rendez-vous, première consultation, tarifs, âge pour consulter, aligneurs : les réponses du cabinet d'orthodontie de Montmorency.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Questions fréquentes'),
+      hero_title: T('Titre', 'Vos questions, nos réponses.'),
+      hero_lead: A('Introduction', 'Les réponses validées par le cabinet. Pour une question sur votre situation personnelle, contactez-nous directement.'),
+    },
+  },
+
+  contact: {
+    path: '/contact',
+    title: 'Accès & contact',
+    nav: 'Accès & contact',
+    seo: {
+      title: 'Accès, horaires et contact | Orthodontiste Montmorency (95160)',
+      description: "Cabinet d'orthodontie, 99 avenue Charles de Gaulle à Montmorency : horaires, accès par la rue des Sablons, téléphone et prise de rendez-vous Doctolib.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Accès & contact'),
+      hero_title: T('Titre', 'Venir au cabinet.'),
+      hero_lead: A('Introduction', 'Prenez rendez-vous en ligne à toute heure, ou appelez le secrétariat aux horaires d’ouverture.'),
+      image: I('Photo', 'equipe-drs-telegat-wanono', 'Les Drs Telegat et Wanono'),
+    },
+  },
+
+  mentions: {
+    path: '/mentions-legales',
+    title: 'Mentions légales',
+    seo: { title: 'Mentions légales | Cabinet d’orthodontie Wanono & Telegat', description: 'Mentions légales du site du cabinet d’orthodontie de Montmorency.' },
+    sections: {
+      body: R('Texte', `<h2>Éditeur du site</h2><p>Cabinet d'orthodontie des Drs Jérôme Wanono et Narcisa Telegat — 99 avenue Charles de Gaulle, 95160 Montmorency — Tél. {{telephone}}.</p><p><em>À compléter par le cabinet : forme d'exercice, numéros RPPS, inscription à l'Ordre des chirurgiens-dentistes du Val-d'Oise, directeur de la publication.</em></p><h2>Hébergement</h2><p>Render Services, Inc. — 525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis — render.com.</p><h2>Informations médicales</h2><p>Les contenus de ce site sont informatifs et ne remplacent pas une consultation. Seul un examen clinique permet de poser un diagnostic.</p>`),
+    },
+  },
+
+  confidentialite: {
+    path: '/confidentialite',
+    title: 'Confidentialité',
+    seo: { title: 'Politique de confidentialité | Cabinet d’orthodontie de Montmorency', description: 'Données personnelles, cookies et assistant Q du site du cabinet d’orthodontie de Montmorency.' },
+    sections: {
+      body: R('Texte', `<h2>Cookies</h2><p>Ce site n'utilise pas de cookie publicitaire ni de mesure d'audience. Les vidéos YouTube ne sont chargées que si vous cliquez dessus (mode « confidentialité renforcée »).</p><h2>Assistant Q</h2><p>L'assistant répond à partir des informations publiées par le cabinet. Vos questions sont transmises au service Groq pour générer une réponse ; elles ne sont pas conservées par le cabinet. <strong>Ne saisissez aucune donnée personnelle ou de santé</strong> (nom, date de naissance, numéro de sécurité sociale, symptômes…). Pour toute question sur votre situation, contactez le cabinet.</p><h2>Prise de rendez-vous</h2><p>La prise de rendez-vous en ligne est assurée par Doctolib, selon sa propre politique de confidentialité.</p><p><em>À compléter par le cabinet : contact pour exercer vos droits (accès, rectification, effacement).</em></p>`),
+    },
+  },
+};
+
+const treatmentKeys = Object.keys(pages).filter((k) => pages[k].treatment);
+
+// Champs SEO ajoutés à chaque page
+for (const p of Object.values(pages)) {
+  p.sections.seo_title = { type: 'text', label: 'Titre pour Google (≈ 60 caractères)', default: p.seo.title, seo: true };
+  p.sections.seo_description = { type: 'textarea', label: 'Description pour Google (≈ 155 caractères)', default: p.seo.description, seo: true };
+}
+
+module.exports = { pages, treatmentKeys };

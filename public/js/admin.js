@@ -1,0 +1,121 @@
+/* Espace cabinet : menu mobile, photos, tableaux, confirmations, test de la bulle Q, cadrage. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var csrf = ($('meta[name="csrf"]') || {}).content;
+
+  // Menu mobile
+  var mb = $('[data-a-menu]');
+  if (mb) mb.addEventListener('click', function () {
+    var open = mb.getAttribute('aria-expanded') !== 'true';
+    mb.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('a-nav-open', open);
+  });
+
+  // Éditeur de texte : pas de pièces jointes
+  document.addEventListener('trix-file-accept', function (e) { e.preventDefault(); });
+
+  // Aperçu immédiat d'une photo choisie
+  $$('[data-image-field]').forEach(function (fs) {
+    var img = $('[data-preview]', fs); var empty = $('[data-preview-empty]', fs);
+    var show = function (src) { img.src = src; img.hidden = false; if (empty) empty.hidden = true; };
+    var file = $('[data-file]', fs);
+    if (file) file.addEventListener('change', function () {
+      if (!file.files || !file.files[0]) return;
+      show(URL.createObjectURL(file.files[0]));
+      $$('[data-lib]', fs).forEach(function (r) { r.checked = false; });
+      var lab = file.closest('label'); if (lab) lab.firstChild.textContent = 'Nouvelle photo : ' + file.files[0].name + ' ';
+    });
+    $$('[data-lib]', fs).forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) { show(r.getAttribute('data-src')); if (file) file.value = ''; } });
+    });
+  });
+
+  // Tableaux de lignes (honoraires, repères…)
+  $$('[data-rows]').forEach(function (fs) {
+    var body = $('[data-rows-body]', fs);
+    fs.addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-row-remove]');
+      if (rm) {
+        var rows = $$('[data-row]', body);
+        if (rows.length > 1) rm.closest('[data-row]').remove();
+        else $$('input', rows[0]).forEach(function (i) { i.value = ''; });
+        markDirty();
+      }
+      if (e.target.closest('[data-row-add]')) {
+        var last = $$('[data-row]', body).pop();
+        var clone = last.cloneNode(true);
+        $$('input', clone).forEach(function (i) { i.value = ''; });
+        body.appendChild(clone);
+        $('input', clone).focus();
+      }
+    });
+  });
+
+  // Confirmations
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-confirm]');
+    if (b && !window.confirm(b.getAttribute('data-confirm'))) e.preventDefault();
+  });
+
+  // Compteurs de caractères (référencement)
+  $$('[data-counter]').forEach(function (el) {
+    var max = Number(el.getAttribute('data-counter'));
+    var out = document.createElement('p'); out.className = 'a-counter'; el.after(out);
+    var upd = function () { var n = el.value.length; out.textContent = n + ' / ' + max + ' caractères conseillés'; out.classList.toggle('a-over', n > max); };
+    el.addEventListener('input', upd); upd();
+  });
+
+  // Avertissement si l'on quitte une page avec des modifications non enregistrées
+  var dirty = false;
+  function markDirty() { dirty = true; }
+  $$('[data-dirty-guard]').forEach(function (f) {
+    f.addEventListener('input', markDirty);
+    f.addEventListener('trix-change', markDirty);
+    f.addEventListener('submit', function (e) {
+      var sub = e.submitter;
+      if (!sub || sub.getAttribute('formtarget') !== '_blank') dirty = false;
+      else setTimeout(function () { window.location.reload(); }, 1200);
+    });
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // Test de la bulle Q
+  $$('[data-chat-tester]').forEach(function (box) {
+    var form = $('[data-chat-test-form]', box); var out = $('[data-chat-test-out]', box);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = form.message.value.trim(); if (!msg) return;
+      out.innerHTML = '<p class="a-dim">Réponse en cours…</p>';
+      fetch('/admin/api/chat-test', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ message: msg, preview: form.preview.checked }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          out.innerHTML = '';
+          var p = document.createElement('div'); p.className = 'a-test-answer';
+          var label = { faq: 'Réponse officielle citée mot pour mot', ai: 'Réponse rédigée par l’assistant à partir de la FAQ', privacy: 'Message bloqué (données personnelles)' }[d.source];
+          if (d.fallback) {
+            label = d.reason === 'unconfigured' ? 'Clé Groq absente : seules les réponses officielles sont données' : d.reason === 'quota' ? 'Limite d’utilisation atteinte : le visiteur voit la FAQ et les coordonnées' : 'Service indisponible : le visiteur voit la FAQ et les coordonnées';
+          }
+          var t = document.createElement('p'); t.className = 'a-badge a-badge-gold'; t.textContent = label || ''; p.appendChild(t);
+          if (d.answer) { var a = document.createElement('p'); a.className = 'a-pre'; a.textContent = d.answer; p.appendChild(a); }
+          if (d.faqId) { var l = document.createElement('a'); l.href = '/admin/faq/' + d.faqId; l.textContent = 'Ouvrir la question « ' + (d.question || '') + ' »'; p.appendChild(l); }
+          out.appendChild(p);
+        })
+        .catch(function () { out.textContent = 'Erreur réseau.'; });
+    });
+  });
+
+  // Point de cadrage d'une photo
+  var focal = $('[data-focal]');
+  if (focal) {
+    var dot = $('.a-focal-dot', focal); var input = $('[data-focal-input]');
+    focal.addEventListener('click', function (e) {
+      var r = focal.getBoundingClientRect();
+      var x = Math.round(((e.clientX - r.left) / r.width) * 100); var y = Math.round(((e.clientY - r.top) / r.height) * 100);
+      var v = Math.max(0, Math.min(100, x)) + '% ' + Math.max(0, Math.min(100, y)) + '%';
+      input.value = v; dot.style.left = x + '%'; dot.style.top = y + '%';
+      $$('[data-focal-preview]').forEach(function (i) { i.style.objectPosition = v; });
+    });
+  }
+})();

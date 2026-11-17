@@ -1,0 +1,148 @@
+/* Site public : menu, sous-menus, comparateur avant/après, vidéos au clic, bulle Q. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---------------------------------------------------------------- En-tête
+  var header = $('[data-header]');
+  var onScroll = function () { if (header) header.classList.toggle('is-scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  var menu = $('[data-menu]');
+  var toggle = $('[data-menu-toggle]');
+  function setMenu(open) {
+    if (!menu || !toggle) return;
+    if (open && header) document.documentElement.style.setProperty('--nav-top', header.getBoundingClientRect().bottom + 'px');
+    menu.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('.menu-toggle-label').textContent = open ? 'Fermer' : 'Menu';
+    document.body.classList.toggle('menu-open', open);
+  }
+  if (toggle) toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
+
+  $$('[data-sub]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var li = btn.parentElement; var open = !li.classList.contains('is-open');
+      $$('.has-sub.is-open').forEach(function (x) { if (x !== li) { x.classList.remove('is-open'); x.querySelector('[data-sub]').setAttribute('aria-expanded', 'false'); } });
+      li.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.has-sub')) $$('.has-sub.is-open').forEach(function (x) { x.classList.remove('is-open'); x.querySelector('[data-sub]').setAttribute('aria-expanded', 'false'); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    $$('.has-sub.is-open').forEach(function (x) { x.classList.remove('is-open'); x.querySelector('[data-sub]').setAttribute('aria-expanded', 'false'); });
+    if (menu && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
+    if (panel && !panel.hidden) closeChat(true);
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 1280 && menu && menu.classList.contains('is-open')) setMenu(false); });
+
+  // ---------------------------------------------------------------- Avant / après
+  $$('[data-compare]').forEach(function (fig) {
+    var stage = $('.compare-stage', fig); var range = $('.compare-range', fig);
+    var set = function (v) { stage.style.setProperty('--pos', v + '%'); };
+    range.addEventListener('input', function () { set(range.value); });
+    set(range.value);
+  });
+
+  // ---------------------------------------------------------------- Vidéos YouTube (chargées au clic)
+  $$('[data-yt]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.getAttribute('data-yt')) + '?autoplay=1&rel=0';
+      f.title = btn.getAttribute('aria-label') || 'Vidéo';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true;
+      var wrap = document.createElement('div');
+      wrap.className = 'yt';
+      wrap.appendChild(f);
+      btn.replaceWith(wrap);
+      f.focus();
+    });
+  });
+
+  // ---------------------------------------------------------------- Bulle Q
+  var panel = $('[data-q-panel]');
+  var openers = $$('[data-q-open]');
+  var log = $('[data-q-log]');
+  var form = $('[data-q-form]');
+  var input = form ? $('input', form) : null;
+  var history = [];
+  var lastOpener = null;
+
+  function openChat(from) {
+    if (!panel) return;
+    if (menu && menu.classList.contains('is-open')) setMenu(false);
+    lastOpener = from || null;
+    panel.hidden = false;
+    openers.forEach(function (o) { o.setAttribute('aria-expanded', 'true'); });
+    setTimeout(function () { input && input.focus({ preventScroll: true }); }, 30);
+  }
+  function closeChat(restoreFocus) {
+    panel.hidden = true;
+    openers.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+    if (restoreFocus && lastOpener) lastOpener.focus();
+  }
+  openers.forEach(function (o) {
+    o.addEventListener('click', function () { panel.hidden ? openChat(o) : closeChat(true); });
+  });
+  var closeBtn = $('[data-q-close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () { closeChat(true); });
+
+  function addMsg(text, who, extraNode) {
+    var div = document.createElement('div');
+    div.className = 'q-msg q-' + who;
+    var p = document.createElement('p'); p.textContent = text; div.appendChild(p);
+    if (extraNode) div.appendChild(extraNode);
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+  function fallback(reason) {
+    var tpl = $('[data-q-fallback]');
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    var t = $('[data-q-fallback-text]', node);
+    t.textContent = reason === 'ip' ? 'Vous avez posé beaucoup de questions en peu de temps. Merci de réessayer un peu plus tard.'
+      : reason === 'quota' ? 'L’assistant a atteint sa limite d’utilisation pour le moment.'
+      : 'L’assistant n’est pas disponible pour le moment.';
+    log.appendChild(node);
+    log.scrollTop = log.scrollHeight;
+  }
+  function ask(message) {
+    var sugg = $('[data-q-suggestions]'); if (sugg) sugg.remove();
+    addMsg(message, 'user');
+    var typing = addMsg('Q réfléchit…', 'bot'); typing.classList.add('q-typing');
+    var btn = $('button', form); btn.disabled = true;
+    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message, history: history }) })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        typing.remove();
+        if (data.fallback) {
+          fallback(data.reason);
+          if (data.suggestions && data.suggestions.length) {
+            var d = document.createElement('div'); d.className = 'q-msg q-bot';
+            var p = document.createElement('p'); p.textContent = 'Ces questions fréquentes peuvent vous aider :'; d.appendChild(p);
+            data.suggestions.forEach(function (s) { var a = document.createElement('a'); a.href = '/questions-frequentes#q' + s.id; a.textContent = s.question; var pp = document.createElement('p'); pp.appendChild(a); d.appendChild(pp); });
+            log.appendChild(d);
+          }
+          return;
+        }
+        var src = null;
+        if (data.source === 'faq') { src = document.createElement('span'); src.className = 'q-source'; src.textContent = 'Réponse officielle du cabinet'; }
+        addMsg(data.answer, 'bot', src);
+        history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer });
+        history = history.slice(-6);
+      })
+      .catch(function () { typing.remove(); fallback('unavailable'); })
+      .then(function () { btn.disabled = false; input.focus({ preventScroll: true }); });
+  }
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = input.value.trim(); if (!v) return;
+    input.value = ''; ask(v);
+  });
+  $$('[data-q-suggest]').forEach(function (b) { b.addEventListener('click', function () { ask(b.textContent); }); });
+})();

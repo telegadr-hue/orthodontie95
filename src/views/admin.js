@@ -1,0 +1,146 @@
+'use strict';
+const config = require('../config');
+const { html, raw, esc } = require('../html');
+const { pages, treatmentKeys } = require('../content');
+const { getMedia } = require('../media');
+
+const v = () => config.assetVersion;
+
+const NAV = [
+  ['/admin', 'Tableau de bord', 'dashboard'],
+  ['/admin/coordonnees', 'Coordonnées & horaires', 'coordonnees'],
+  ['/admin/pages', 'Textes & photos', 'pages'],
+  ['/admin/blog', 'Blog', 'blog'],
+  ['/admin/faq', 'FAQ & bulle Q', 'faq'],
+  ['/admin/avant-apres', 'Avant / après', 'cases'],
+  ['/admin/videos', 'Vidéos', 'videos'],
+  ['/admin/medias', 'Photos', 'medias'],
+  ['/admin/redirections', 'Redirections', 'redirections', true],
+  ['/admin/comptes', 'Comptes de l’équipe', 'comptes', true],
+];
+
+function adminLayout({ title, user, active, body, flash, csrf, wide }) {
+  return html`<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${title} · Espace cabinet</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css?v=${v()}">
+${csrf ? html`<meta name="csrf" content="${csrf}">` : ''}
+<link rel="stylesheet" href="/vendor/trix/trix.css">
+<script src="/vendor/trix/trix.umd.min.js" defer></script>
+<script src="/js/admin.js?v=${v()}" defer></script>
+</head>
+<body>
+${user ? html`<header class="a-top">
+  <a class="a-brand" href="/admin">Espace cabinet</a>
+  <button class="a-menu-btn" type="button" aria-expanded="false" aria-controls="a-nav" data-a-menu>Menu</button>
+  <a class="a-site" href="/" target="_blank" rel="noopener">Voir le site ↗</a>
+</header>
+<div class="a-shell">
+  <nav class="a-nav" id="a-nav" aria-label="Administration">
+    <ul>${NAV.filter((n) => !n[3] || user.role === 'admin').map(([href, label, key]) => html`<li><a href="${href}"${key === active ? raw(' aria-current="page"') : ''}>${label}</a></li>`)}</ul>
+    <div class="a-user"><p>${user.name}<br><span>${user.email}</span></p><a href="/admin/mon-compte">Mon mot de passe</a>
+      <form method="post" action="/admin/deconnexion"><input type="hidden" name="_csrf" value="${csrf}"><button class="a-link" type="submit">Se déconnecter</button></form></div>
+  </nav>
+  <main class="a-main${wide ? ' a-wide' : ''}" id="contenu">
+    ${flash ? html`<div class="a-flash a-flash-${flash.type || 'ok'}" role="status">${flash.html ? raw(flash.html) : flash.text}</div>` : ''}
+    ${body}
+  </main>
+</div>` : html`<main class="a-login">${body}</main>`}
+</body>
+</html>`;
+}
+
+const csrfField = (csrf) => html`<input type="hidden" name="_csrf" value="${csrf}">`;
+
+function field(name, label, value, opts = {}) {
+  const id = opts.id || `f-${name.replace(/[^a-z0-9]/gi, '-')}`;
+  const help = opts.help ? html`<p class="a-help" id="${id}-help">${opts.help}</p>` : '';
+  const describedby = opts.help ? `${id}-help` : null;
+  let input;
+  if (opts.type === 'textarea') {
+    input = html`<textarea id="${id}" name="${name}" rows="${opts.rows || 4}"${describedby ? raw(` aria-describedby="${describedby}"`) : ''}${opts.maxlength ? raw(` maxlength="${opts.maxlength}"`) : ''}${opts.required ? raw(' required') : ''} ${opts.counter ? raw(`data-counter="${opts.counter}"`) : ''}>${value || ''}</textarea>`;
+  } else if (opts.type === 'rich') {
+    input = html`<input id="${id}" type="hidden" name="${name}" value="${value || ''}"><trix-editor input="${id}" class="trix-content" aria-label="${String(label).replace(/<[^>]+>/g, '').trim()}"></trix-editor>`;
+  } else if (opts.type === 'checkbox') {
+    return html`<div class="a-field a-check"><label><input type="checkbox" name="${name}" value="1"${value ? raw(' checked') : ''}> ${label}</label>${help}</div>`;
+  } else if (opts.type === 'select') {
+    input = html`<select id="${id}" name="${name}">${opts.options.map(([val, lab]) => html`<option value="${val}"${String(val) === String(value) ? raw(' selected') : ''}>${lab}</option>`)}</select>`;
+  } else {
+    input = html`<input id="${id}" type="${opts.type || 'text'}" name="${name}" value="${value == null ? '' : value}"${describedby ? raw(` aria-describedby="${describedby}"`) : ''}${opts.required ? raw(' required') : ''}${opts.placeholder ? raw(` placeholder="${esc(opts.placeholder)}"`) : ''}${opts.list ? raw(` list="${opts.list}"`) : ''} ${opts.counter ? raw(`data-counter="${opts.counter}"`) : ''}>`;
+  }
+  return html`<div class="a-field"><label for="${id}">${label}</label>${input}${help}</div>`;
+}
+
+/** Sélecteur de photo : aperçu, envoi d'un nouveau fichier, choix dans la médiathèque, texte alternatif */
+function imageField(name, label, value, library, opts = {}) {
+  const m = value && value.id ? getMedia(value.id) : null;
+  const preview = m ? `/media/${m.slug}-${m.widths[0]}.jpg` : '';
+  return html`<fieldset class="a-field a-image" data-image-field>
+  <legend>${label}</legend>
+  <div class="a-image-row">
+    <div class="a-image-preview">${m ? html`<img src="${preview}" alt="" data-preview>` : html`<span class="a-empty" data-preview-empty>Aucune photo</span><img alt="" data-preview hidden>`}</div>
+    <div class="a-image-controls">
+      <label class="a-btn a-btn-secondary a-file">Remplacer par une nouvelle photo<input type="file" name="${name}__file" accept="image/jpeg,image/png,image/webp" data-file></label>
+      <details class="a-library"><summary>…ou choisir dans les photos du cabinet</summary>
+        <div class="a-library-grid">
+          ${library.map((x) => html`<label class="a-lib-item"><input type="radio" name="${name}__id" value="${x.id}"${m && m.id === x.id ? raw(' checked') : ''} data-lib data-src="/media/${x.slug}-${x.widths[0]}.jpg"><img src="/media/${x.slug}-${x.widths[0]}.jpg" alt="${x.alt || x.original_name || ''}" loading="lazy"></label>`)}
+        </div>
+      </details>
+      <input type="hidden" name="${name}__current" value="${m ? m.id : ''}">
+      ${field(`${name}__alt`, 'Description de la photo (pour les malvoyants et Google)', value?.alt || m?.alt || '', { id: `alt-${name}`.replace(/[^a-z0-9-]/gi, '-') })}
+      ${opts.removable ? html`<label class="a-check-inline"><input type="checkbox" name="${name}__remove" value="1"> Retirer la photo</label>` : ''}
+    </div>
+  </div>
+</fieldset>`;
+}
+
+function rowsField(name, label, rows, columns, help) {
+  const list = rows && rows.length ? rows : [columns.map(() => '')];
+  return html`<fieldset class="a-field a-rows" data-rows="${name}" data-cols="${columns.length}">
+  <legend>${label}</legend>
+  ${help ? html`<p class="a-help">${help}</p>` : ''}
+  <div class="a-rows-head" aria-hidden="true">${columns.map((c) => html`<span>${c}</span>`)}<span></span></div>
+  <div class="a-rows-body" data-rows-body>
+    ${list.map((r) => html`<div class="a-row" data-row>${columns.map((c, i) => html`<input type="text" name="${name}__c${i}" value="${r[i] || ''}" aria-label="${c}">`)}<button type="button" class="a-icon-btn" data-row-remove aria-label="Supprimer la ligne">×</button></div>`)}
+  </div>
+  <button type="button" class="a-btn a-btn-secondary a-btn-small" data-row-add>+ Ajouter une ligne</button>
+</fieldset>`;
+}
+
+function statusBadge(s) {
+  const map = { published: ['Publié', 'ok'], draft: ['Brouillon', 'draft'], unpublished: ['Retiré du site', 'off'], pending: ['Modifications non publiées', 'draft'], inactive: ['Désactivée', 'off'], official: ['Réponse officielle', 'gold'] };
+  const [label, cls] = map[s] || [s, ''];
+  return html`<span class="a-badge a-badge-${cls}">${label}</span>`;
+}
+
+function pageList(pending) {
+  const groups = [
+    ['Pages principales', ['accueil', 'cabinet', 'traitements', 'parcours', 'honoraires', 'contact']],
+    ['Pages traitements', treatmentKeys],
+    ['Rubriques', ['avantapres', 'videos', 'blog', 'faq']],
+    ['Pages légales', ['mentions', 'confidentialite']],
+  ];
+  return groups.map(([title, keys]) => html`<section class="a-card"><h2>${title}</h2><ul class="a-list">
+    ${keys.map((k) => html`<li><a href="/admin/pages/${k}"><span>${pages[k].title}</span>${pending[k] ? statusBadge('pending') : ''}</a><a class="a-small-link" href="${pages[k].path}" target="_blank" rel="noopener">voir ↗</a></li>`)}
+  </ul></section>`);
+}
+
+function chatTester(csrf, { title = 'Tester la bulle Q', preview = true } = {}) {
+  return html`<section class="a-card a-tester" data-chat-tester>
+  <h2>${title}</h2>
+  <p class="a-help">Posez une question comme un patient. La réponse tient compte ${preview ? 'des brouillons en cours (non publiés)' : 'des réponses publiées'}.</p>
+  <form data-chat-test-form>
+    <div class="a-field"><label for="chat-test-q">Question</label><input id="chat-test-q" name="message" required maxlength="400" placeholder="Ex. : Combien coûte la première consultation ?"></div>
+    <label class="a-check-inline"><input type="checkbox" name="preview" value="1"${preview ? raw(' checked') : ''}> Utiliser les brouillons</label>
+    <button class="a-btn" type="submit">Tester</button>
+  </form>
+  <div class="a-test-out" data-chat-test-out aria-live="polite"></div>
+</section>`;
+}
+
+module.exports = { adminLayout, csrfField, field, imageField, rowsField, statusBadge, pageList, chatTester };

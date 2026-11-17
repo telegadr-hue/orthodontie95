@@ -1,0 +1,26 @@
+'use strict';
+// Faux service Groq pour les tests : répond en s'appuyant uniquement sur la FAQ transmise dans le message système,
+// comme le ferait le modèle. Permet de vérifier qu'une correction de la FAQ est bien reprise par la bulle.
+const http = require('node:http');
+const port = Number(process.argv[2] || 3211);
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
+http.createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => { body += c; });
+  req.on('end', () => {
+    if (req.url === '/health') return res.end('ok');
+    const { messages } = JSON.parse(body || '{}');
+    const system = messages[0].content;
+    const question = norm(messages[messages.length - 1].content);
+    const entries = [...system.matchAll(/\[(?:FAQ|OFFICIELLE) id=(\d+)\] Q : (.*)\nR : ([\s\S]*?)(?=\n\n\[|\n\n===)/g)];
+    let best = null; let score = 0;
+    for (const e of entries) {
+      const words = norm(e[2]).split(' ').filter((w) => w.length > 3);
+      const s = words.filter((w) => question.includes(w)).length;
+      if (s > score) { score = s; best = e; }
+    }
+    const content = best ? `D'après le cabinet : ${best[3].trim()}` : "Je n'ai pas cette information, contactez le cabinet.";
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content } }] }));
+  });
+}).listen(port, () => console.log(`mock groq ${port}`));

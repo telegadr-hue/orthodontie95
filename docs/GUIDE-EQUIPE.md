@@ -1,0 +1,42 @@
+# Guide rapide de l'espace cabinet
+
+Adresse : **/admin** en fin d'adresse du site (lien « Espace cabinet » en bas de chaque page).
+Fonctionne sur ordinateur, tablette et téléphone. Chaque membre de l'équipe a son propre compte
+(menu *Comptes de l'équipe*, réservé aux administrateurs).
+
+Règle générale : **Enregistrer le brouillon** ne change rien sur le site, **Aperçu** montre le résultat
+dans un nouvel onglet (bandeau doré « Aperçu »), **Publier** met en ligne.
+
+## Publier un article de blog
+
+1. *Blog* → **+ Nouvel article**.
+2. Titre, résumé, puis **Remplacer par une nouvelle photo** pour l'image de couverture, et sa description.
+3. Rédigez le texte (bouton « Titre » de la barre d'outils pour les intertitres).
+4. **Aperçu ↗** pour relire, puis **Publier**.
+5. Pour l'enlever du site : ouvrir l'article → **Retirer du site** (il reste disponible dans l'espace cabinet).
+
+## Remplacer une photo
+
+1. *Textes & photos* → choisissez la page (ex. *Accueil*).
+2. Dans le cadre de la photo : **Remplacer par une nouvelle photo** (ou « choisir dans les photos du cabinet »).
+3. Complétez la description (lue par les malvoyants et par Google).
+4. **Aperçu ↗**, puis **Publier**.
+
+Astuce : dans *Photos*, cliquez sur une photo puis sur le visage ou le sujet principal pour régler le
+cadrage : il restera visible sur mobile comme sur ordinateur.
+
+## Corriger une réponse de la bulle Q
+
+1. *FAQ & bulle Q* → cliquez sur la question.
+2. Corrigez la réponse, **Enregistrer le brouillon**.
+3. Dans le cadre « Tester avec ce brouillon », posez la question comme un patient : la réponse tient compte du brouillon.
+4. **Publier** : la bulle utilise la nouvelle réponse immédiatement.
+
+- Cochez **Réponse officielle** pour que la bulle cite la réponse mot pour mot (tarifs, horaires…).
+- **Désactiver** retire une question du site et de la bulle sans la supprimer.
+- Dans les réponses, `{{telephone}}`, `{{adresse}}`, `{{acces}}`, `{{horaires}}`, `{{doctolib}}` et `{{email}}` sont remplacés automatiquement par les coordonnées à jour.
+
+## Horaires, téléphone, adresse, Doctolib
+
+*Coordonnées & horaires* : un seul écran, repris partout (en-tête, pied de page, page Accès, bulle Q, Google).
+**Enregistrer et mettre en ligne** publie directement.

@@ -1,0 +1,197 @@
+'use strict';
+/**
+ * Assistant « Q » : répond uniquement à partir des informations publiées par le cabinet.
+ * 1. Filtre les données personnelles / de santé (rien n'est envoyé à Groq dans ce cas).
+ * 2. Réponse officielle mot pour mot si une question de la FAQ marquée « officielle » correspond nettement.
+ * 3. Sinon, appel Groq avec la base de connaissances (FAQ + coordonnées + pages), et possibilité pour le modèle
+ *    de citer une réponse officielle via [[FAQ:id]] (remplacée par le texte exact côté serveur).
+ */
+const config = require('../config');
+const { db } = require('../db');
+const store = require('../store');
+const { pages, treatmentKeys } = require('../content');
+
+// ------------------------------------------------------------- Normalisation / similarité
+const STOP = new Set('a au aux avec ce ces cette dans de des du elle en est et il je la le les leur lui ma mais me mes mon ne nos notre nous on ou par pas pour qu que quel quelle quelles quels qui sa se ses son sur ta te tes ton tu un une vos votre vous y est-ce ce-que comment combien faut il-faut peut puis-je dois-je est-il cest quoi d l j n s t c m qu'.split(/\s+/));
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function stem(w) { return w.length > 5 ? w.replace(/(ements|ement|ations|ation|ees|ee|es|s|x)$/, '') : w.replace(/s$/, ''); }
+function tokens(s) { return norm(s).split(' ').filter((w) => w && !STOP.has(w) && w.length > 1).map(stem); }
+function similarity(a, b) {
+  const A = new Set(tokens(a)); const B = new Set(tokens(b));
+  if (!A.size || !B.size) return 0;
+  let inter = 0; for (const t of A) if (B.has(t)) inter++;
+  return inter / Math.sqrt(A.size * B.size);
+}
+
+// ------------------------------------------------------------- Données sensibles
+const PII = [
+  { re: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, why: 'une adresse e-mail' },
+  { re: /(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/, why: 'un numéro de téléphone' },
+  { re: /\b[12]\s?\d{2}\s?(0[1-9]|1[0-2])\s?\d{2}\s?\d{3}\s?\d{3}(\s?\d{2})?\b/, why: 'un numéro de sécurité sociale' },
+  { re: /\b(n[ée]e?|naissance)\b.{0,20}\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/i, why: 'une date de naissance' },
+  { re: /\b(je m'?appelle|mon nom est|ma fille s'?appelle|mon fils s'?appelle)\b/i, why: 'un nom' },
+];
+function detectPersonal(message) {
+  const hit = PII.find((x) => x.re.test(message));
+  return hit ? hit.why : null;
+}
+
+// ------------------------------------------------------------- Limites d'usage
+const ipHits = new Map(); // ip -> [timestamps]
+let minuteHits = [];
+function today() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date()); }
+function dailyCount() { return db.prepare('SELECT count FROM chat_usage WHERE day = ?').get(today())?.count || 0; }
+function countUsage(field = 'count') {
+  db.prepare(`INSERT INTO chat_usage (day, ${field}) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET ${field} = ${field} + 1`).run(today());
+}
+function checkLimits(ip, { admin = false } = {}) {
+  const now = Date.now();
+  minuteHits = minuteHits.filter((t) => now - t < 60_000);
+  if (dailyCount() >= config.chat.dailyLimit) return 'daily';
+  if (minuteHits.length >= config.chat.perMinute) return 'minute';
+  if (!admin) {
+    const list = (ipHits.get(ip) || []).filter((t) => now - t < 3_600_000);
+    if (list.length >= config.chat.perIpHourly) { ipHits.set(ip, list); return 'ip'; }
+    list.push(now); ipHits.set(ip, list);
+    if (ipHits.size > 5000) for (const [k, v] of ipHits) if (!v.some((t) => now - t < 3_600_000)) ipHits.delete(k);
+  }
+  minuteHits.push(now);
+  return null;
+}
+
+// ------------------------------------------------------------- Base de connaissances
+function knowledge({ preview = false } = {}) {
+  const p = store.practice();
+  const faq = store.faqList({ preview }).map((f) => ({ ...f, answerText: store.fill(f.answer, p, 'text') }));
+  const fees = (store.pageContent('honoraires', preview).fees || []).map((r) => `- ${r[0]} (${r[1]}) : ${r[2]}`).join('\n');
+  const options = (store.pageContent('traitements', preview).options || []).map((r) => `- ${r[0]} — pour : ${r[1]} — durée indicative : ${r[2]} — ${r[3]}`).join('\n');
+  const treatments = treatmentKeys.map((k) => {
+    const c = store.pageContent(k, preview);
+    return `### ${pages[k].title} (page ${pages[k].path})\n${c.lead}\n${store.plain(c.facts)}`;
+  }).join('\n\n');
+  const parcours = store.pageContent('parcours', preview);
+  const practiceText = [
+    `Cabinet : ${p.name} (${p.practitioners}), orthodontistes à exercice exclusif.`,
+    `Adresse : ${store.addressLine(p)}. Accès : ${store.accessLine(p)}`,
+    `Téléphone : ${p.phone}. E-mail : ${p.email}.`,
+    `Horaires : ${store.hoursText(p)}`,
+    `Prise de rendez-vous : en ligne sur Doctolib (bouton « Prendre rendez-vous ») ou par téléphone.`,
+  ].join('\n');
+  const parcoursText = [1, 2, 3].map((n) => `Étape ${n} — ${parcours[`step${n}_title`]} (${parcours[`step${n}_meta`]}) : ${store.plain(parcours[`step${n}_text`])}`).join('\n');
+  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}` };
+}
+
+function rankFaq(question, faq) {
+  return faq.map((f) => ({ f, score: Math.max(similarity(question, f.question), 0.6 * similarity(question, `${f.question} ${f.answerText}`)) }))
+    .sort((a, b) => b.score - a.score);
+}
+
+const VERBATIM_THRESHOLD = 0.62;
+
+function systemPrompt(kb) {
+  const faqText = kb.faq.map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
+  return `Tu es « Q », l'assistant du site du cabinet d'orthodontie Wanono & Telegat à Montmorency.
+Tu réponds en français, de façon chaleureuse, claire et brève (3 phrases maximum, sans liste à rallonge).
+
+RÈGLES STRICTES :
+1. Utilise UNIQUEMENT les informations ci-dessous (FAQ et informations du cabinet). N'invente jamais un tarif, un horaire, un délai, un nom, un traitement ou un conseil médical.
+2. Si l'information n'y figure pas, dis-le simplement et invite à contacter le cabinet au ${kb.p.phone}.
+3. Si la question porte sur la situation médicale d'une personne (symptômes, douleur, diagnostic, « mon enfant a… », « est-ce que j'ai besoin… », choix d'un traitement pour soi), ne donne aucun avis : explique que seul un examen au cabinet permet de répondre et invite à prendre rendez-vous ou à appeler le ${kb.p.phone}.
+4. Si l'utilisateur partage des données personnelles ou de santé, rappelle-lui de ne pas le faire.
+5. Si une entrée marquée OFFICIELLE répond directement à la question, réponds UNIQUEMENT par la balise [[FAQ:id]] (par ex. [[FAQ:12]]), sans rien ajouter.
+6. Les informations de la FAQ priment sur tout le reste ; en cas de contradiction, suis la FAQ.
+7. Ne parle que du cabinet et de l'orthodontie ; décline poliment les autres sujets.
+8. Pour prendre rendez-vous, renvoie vers le bouton « Prendre rendez-vous » (Doctolib) ou le téléphone. N'écris pas d'URL.
+
+=== FAQ VALIDÉE PAR LE CABINET ===
+${faqText}
+
+=== INFORMATIONS DU CABINET ===
+${kb.text}`;
+}
+
+async function callGroq(messages, model) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), config.groq.timeoutMs);
+  try {
+    const res = await fetch(`${config.groq.base}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.groq.apiKey}` },
+      body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 320 }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) {
+      const err = new Error(`Groq HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    return String(data.choices?.[0]?.message?.content || '').trim();
+  } finally { clearTimeout(timer); }
+}
+
+function cleanHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history.slice(-6).filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
+}
+
+/**
+ * Réponse à une question. Retourne { answer, source, faqId? } ou { fallback: true, reason, answer? }
+ * opts: preview (brouillons FAQ), admin (pas de limite par IP), ip
+ */
+async function answer(message, history, opts = {}) {
+  const msg = String(message || '').trim().slice(0, 400);
+  if (!msg) return { fallback: true, reason: 'empty' };
+
+  const personal = detectPersonal(msg);
+  if (personal) {
+    return { source: 'privacy', answer: `Votre message semble contenir ${personal}. Pour protéger votre vie privée, il n'a pas été envoyé. Merci de ne saisir aucune donnée personnelle ou de santé : pour une question sur votre situation, appelez le cabinet.` };
+  }
+
+  const kb = knowledge({ preview: opts.preview });
+  const ranked = rankFaq(msg, kb.faq);
+  const best = ranked[0];
+  if (best && best.f.verbatim && best.score >= VERBATIM_THRESHOLD) {
+    return { source: 'faq', faqId: best.f.id, answer: best.f.answerText, question: best.f.question };
+  }
+
+  if (!config.groq.apiKey) return { fallback: true, reason: 'unconfigured', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+
+  const limited = checkLimits(opts.ip || 'unknown', { admin: opts.admin });
+  if (limited) {
+    countUsage('fallbacks');
+    return { fallback: true, reason: limited === 'ip' ? 'ip' : 'quota', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+  }
+
+  const messages = [{ role: 'system', content: systemPrompt(kb) }, ...cleanHistory(history), { role: 'user', content: msg }];
+  let text;
+  try {
+    countUsage();
+    text = await callGroq(messages, config.groq.model);
+  } catch (e) {
+    if (config.groq.fallbackModel && config.groq.fallbackModel !== config.groq.model && (e.status === 429 || e.status >= 500 || e.status === 404 || e.status === 400)) {
+      try { text = await callGroq(messages, config.groq.fallbackModel); } catch (e2) { e = e2; }
+    }
+    if (!text) {
+      console.warn('[chat] Groq indisponible :', e.message);
+      countUsage('fallbacks');
+      return { fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+    }
+  }
+
+  const tag = text.match(/\[\[\s*FAQ\s*:\s*(\d+)\s*\]\]/i);
+  if (tag) {
+    const f = kb.faq.find((x) => x.id === Number(tag[1]));
+    if (f) return { source: 'faq', faqId: f.id, answer: f.answerText, question: f.question };
+    text = text.replace(tag[0], '').trim();
+  }
+  text = text.replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').trim();
+  if (!text) return { fallback: true, reason: 'unavailable' };
+  return { source: 'ai', answer: text.slice(0, 1200) };
+}
+
+module.exports = { answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };
