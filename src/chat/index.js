@@ -119,6 +119,7 @@ RÈGLES STRICTES :
 6. Les informations de la FAQ priment sur tout le reste ; en cas de contradiction, suis la FAQ.
 7. Ne parle que du cabinet et de l'orthodontie ; décline poliment les autres sujets.
 8. Pour prendre rendez-vous, renvoie vers le bouton « Prendre rendez-vous » (Doctolib) ou le téléphone. N'écris pas d'URL.
+9. À la toute fin de ta réponse, ajoute la balise [[PAGE:clé]] de la page du site la plus utile pour aller plus loin, choisie dans cette liste (ou aucune balise si rien ne convient) : ${Object.keys(PAGE_HINTS).map((k) => `${k} (${pages[k].title})`).join(', ')}.
 
 === FAQ VALIDÉE PAR LE CABINET ===
 ${faqText}
@@ -228,16 +229,17 @@ async function respond(message, history, opts = {}) {
   const kb = knowledge({ preview: opts.preview });
   const ranked = rankFaq(msg, kb.faq);
   const best = ranked[0];
+  const withActions = (o, tagKey) => ({ ...o, actions: actionsFor({ question: msg, answerText: o.answer, faq: o.faqId ? kb.faq.find((x) => x.id === o.faqId) : null, tagKey, fallback: !!o.fallback }) });
   if (best && best.f.verbatim && best.score >= VERBATIM_THRESHOLD) {
-    return { source: 'faq', faqId: best.f.id, answer: best.f.answerText, question: best.f.question };
+    return withActions({ source: 'faq', faqId: best.f.id, answer: best.f.answerText, question: best.f.question });
   }
 
-  if (!config.groq.apiKey) return { fallback: true, reason: 'unconfigured', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+  if (!config.groq.apiKey) return withActions({ fallback: true, reason: 'unconfigured', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
 
   const limited = checkLimits(opts.ip || 'unknown', { admin: opts.admin });
   if (limited) {
     countUsage('fallbacks');
-    return { fallback: true, reason: limited === 'ip' ? 'ip' : 'quota', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+    return withActions({ fallback: true, reason: limited === 'ip' ? 'ip' : 'quota', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
   const messages = [{ role: 'system', content: systemPrompt(kb) }, ...cleanHistory(history), { role: 'user', content: msg }];
@@ -248,18 +250,68 @@ async function respond(message, history, opts = {}) {
   } catch (e) {
     console.warn('[chat] Groq indisponible :', e.message);
     countUsage('fallbacks');
-    return { fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
+    return withActions({ fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
+  const pageTag = text.match(/\[\[\s*PAGE\s*:\s*([a-z]+)\s*\]\]/i);
+  const tagKey = pageTag ? pageTag[1].toLowerCase() : null;
+  text = text.replace(/\[\[\s*PAGE\s*:[^\]]*\]\]/gi, '').trim();
   const tag = text.match(/\[\[\s*FAQ\s*:\s*(\d+)\s*\]\]/i);
   if (tag) {
     const f = kb.faq.find((x) => x.id === Number(tag[1]));
-    if (f) return { source: 'faq', faqId: f.id, answer: f.answerText, question: f.question };
+    if (f) return withActions({ source: 'faq', faqId: f.id, answer: f.answerText, question: f.question }, tagKey);
     text = text.replace(tag[0], '').trim();
   }
   text = text.replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').trim();
-  if (!text) return { fallback: true, reason: 'unavailable' };
-  return { source: 'ai', answer: text.slice(0, 1200) };
+  if (!text) return withActions({ fallback: true, reason: 'unavailable' });
+  return withActions({ source: 'ai', answer: text.slice(0, 1200) }, tagKey);
+}
+
+// ------------------------------------------------------------- Actions proposées sous les réponses
+// Pages que Q peut proposer, avec des mots-clés pour la détection automatique (repli)
+const PAGE_HINTS = {
+  premiere: ['apporter', 'preparer', 'document', 'carte vitale', 'premiere consultation', 'premier rendez'],
+  honoraires: ['tarif', 'prix', 'cout', 'combien', 'rembours', 'mutuelle', 'devis', 'secu', 'payer', 'euros'],
+  contact: ['adresse', 'acces', 'venir', 'parking', 'horaire', 'ouvert', 'ferme', 'plan', 'itineraire', 'trouve', 'metro', 'bus', 'gare'],
+  urgences: ['decolle', 'casse', 'pique', 'perdu', 'urgence', 'blesse', 'mal ', 'douleur', 'fil ', 'tombe', 'abime'],
+  parcours: ['deroule', 'bilan', 'etape', 'parcours', 'plan de traitement'],
+  invisalign: ['invisalign', 'aligneur', 'gouttiere transparente', 'angel', 'invisible'],
+  precoce: ['enfant', 'age', 'ans ', 'precoce', 'dents de lait', 'fils', 'fille'],
+  disjoncteur: ['disjoncteur', 'palais'],
+  extractions: ['extraction', 'premolaire', 'enlever', 'arracher'],
+  kine: ['kine', 'deglutition', 'respiration', 'langue', 'atm'],
+  bruxisme: ['grince', 'serre les dents', 'bruxisme', 'gouttiere de nuit', 'machoire'],
+  traitements: ['bagues', 'multi-attache', 'ceramique', 'linguale', 'contention', 'adulte', 'appareil'],
+  avantapres: ['avant apres', 'avant/apres', 'resultat', 'photos'],
+  videos: ['video', 'brossage', 'brosser'],
+  cabinet: ['equipe', 'docteur', 'praticien', 'wanono', 'telegat', 'qui sont'],
+};
+const BOOKING = /(rendez|rdv|reserv|doctolib|creneau|disponib|prendre un r|venir vous voir|consulter|consultation)/;
+
+function pageLink(key) {
+  const pg = pages[key];
+  return pg ? { type: 'page', key, label: pg.nav || pg.title, href: pg.path } : null;
+}
+function guessPage(text) {
+  const t = ` ${norm(text)} `;
+  let best = null; let score = 0;
+  for (const [key, words] of Object.entries(PAGE_HINTS)) {
+    const sc = words.filter((w) => t.includes(` ${w}`)).length;
+    if (sc > score) { score = sc; best = key; }
+  }
+  return best;
+}
+/** Boutons à afficher sous une réponse : page utile, rendez-vous, appel. */
+function actionsFor({ question, answerText = '', faq, tagKey, fallback }) {
+  const p = store.practice();
+  const out = [];
+  const key = (tagKey && pages[tagKey] && tagKey) || (faq && faq.link && pages[faq.link] && faq.link) || guessPage(question) || (fallback ? 'faq' : null);
+  if (key && !['accueil', 'mentions', 'confidentialite'].includes(key)) out.push(pageLink(key));
+  const q = norm(question); const a = norm(answerText);
+  const urgent = key === 'urgences' && /(urgence| 15 |choc|gonfl|dent cassee)/.test(` ${q} ${a} `);
+  if (BOOKING.test(q) || /prendre rendez-vous|doctolib/.test(a) || fallback) out.push({ type: 'rdv', label: 'Prendre rendez-vous', href: p.doctolibUrl });
+  if (urgent || fallback || (key === 'urgences' && /appel/.test(a))) out.push({ type: 'call', label: `Appeler le ${p.phone}`, href: store.telHref(p.phone) });
+  return out.filter(Boolean).slice(0, 3);
 }
 
 const LOG_DAYS = 90;
@@ -277,4 +329,4 @@ async function answer(message, history, opts = {}) {
   return out;
 }
 
-module.exports = { assistantSettings, LOG_DAYS, answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };
+module.exports = { actionsFor, PAGE_HINTS, assistantSettings, LOG_DAYS, answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };

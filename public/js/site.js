@@ -131,6 +131,24 @@
     log.scrollTop = log.scrollHeight;
     return div;
   }
+  // Boutons sous une réponse : page utile, rendez-vous Doctolib, appel
+  function actionsNode(actions, only) {
+    var list = (actions || []).filter(function (a) {
+      if (only && only.indexOf(a.type) < 0) return false;
+      return !(a.type === 'page' && a.href === window.location.pathname);
+    });
+    if (!list.length) return null;
+    var wrap = document.createElement('div'); wrap.className = 'q-actions';
+    list.forEach(function (a) {
+      var el = document.createElement('a');
+      el.className = 'q-chip q-chip-' + a.type;
+      el.href = a.href;
+      el.textContent = a.type === 'page' ? 'Voir : ' + a.label : a.label;
+      if (a.type === 'rdv') { el.target = '_blank'; el.rel = 'noopener'; el.setAttribute('data-rdv', ''); }
+      wrap.appendChild(el);
+    });
+    return wrap;
+  }
   function fallback(reason) {
     var tpl = $('[data-q-fallback]');
     var node = tpl.content.firstElementChild.cloneNode(true);
@@ -158,11 +176,15 @@
             data.suggestions.forEach(function (s) { var a = document.createElement('a'); a.href = '/questions-frequentes#q' + s.id; a.textContent = s.question; var pp = document.createElement('p'); pp.appendChild(a); d.appendChild(pp); });
             log.appendChild(d);
           }
+          var fb = actionsNode(data.actions, ['rdv']);
+          if (fb) { log.appendChild(fb); log.scrollTop = log.scrollHeight; }
           return;
         }
         var src = null;
         if (data.source === 'faq') { src = document.createElement('span'); src.className = 'q-source'; src.textContent = 'Réponse officielle du cabinet'; }
-        addMsg(data.answer, 'bot', src);
+        var msgEl = addMsg(data.answer, 'bot', src);
+        var acts = actionsNode(data.actions);
+        if (acts) { msgEl.after(acts); log.scrollTop = log.scrollHeight; }
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer });
         history = history.slice(-6);
       })

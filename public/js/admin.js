@@ -104,6 +104,11 @@
           }
           var t = document.createElement('p'); t.className = 'a-badge a-badge-gold'; t.textContent = label || ''; p.appendChild(t);
           if (d.answer) { var a = document.createElement('p'); a.className = 'a-pre'; a.textContent = d.answer; p.appendChild(a); }
+          if (d.actions && d.actions.length) {
+            var ac = document.createElement('p'); ac.className = 'a-dim';
+            ac.textContent = 'Boutons proposés au visiteur : ' + d.actions.map(function (x) { return x.type === 'page' ? 'Voir : ' + x.label : x.label; }).join(' · ');
+            p.appendChild(ac);
+          }
           if (d.faqId) { var l = document.createElement('a'); l.href = '/admin/faq/' + d.faqId; l.textContent = 'Ouvrir la question « ' + (d.question || '') + ' »'; p.appendChild(l); }
           out.appendChild(p);
         })

@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS history (
 
 // Évolutions du schéma (installations existantes)
 try { db.exec('ALTER TABLE faq ADD COLUMN public INTEGER NOT NULL DEFAULT 1'); } catch { /* déjà présente */ }
+try { db.exec('ALTER TABLE faq ADD COLUMN link TEXT'); } catch { /* déjà présente */ }
 db.exec(`CREATE TABLE IF NOT EXISTS chat_log (
   id INTEGER PRIMARY KEY,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

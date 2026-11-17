@@ -109,3 +109,26 @@ test('réglages de Q : les informations internes sont utilisées sans être publ
   await visitor.goto('/questions-frequentes');
   await expect(visitor.locator('main')).not.toContainText('espèces');
 });
+
+test('Q propose des boutons : page utile, rendez-vous Doctolib, page liée choisie dans l’admin', async ({ page, context }) => {
+  const visitor = await (await context.browser().newContext()).newPage();
+  // Intention de rendez-vous → bouton Doctolib
+  let answer = await askBubble(visitor, 'Comment prendre rendez-vous ?');
+  let chips = answer.locator('xpath=following-sibling::div[contains(@class,"q-actions")][1]');
+  await expect(chips.locator('.q-chip-rdv')).toHaveAttribute('href', /doctolib/);
+  // Question de tarif → page Honoraires
+  answer = await askBubble(visitor, 'Combien coûte un traitement Invisalign ?');
+  chips = answer.locator('xpath=following-sibling::div[contains(@class,"q-actions")][1]');
+  await expect(chips.locator('.q-chip-page')).toHaveText('Voir : Honoraires');
+  await expect(chips.locator('.q-chip-page')).toHaveAttribute('href', '/honoraires-tarifs-orthodontie-montmorency');
+
+  // Le cabinet choisit la page proposée pour une question de la FAQ
+  await login(page);
+  await page.goto('/admin/faq');
+  await page.getByRole('link', { name: /Comment prendre rendez-vous/ }).click();
+  await page.getByLabel('Page proposée sous la réponse de Q').selectOption('premiere');
+  await page.getByRole('button', { name: 'Publier' }).click();
+  answer = await askBubble(visitor, 'Comment prendre rendez-vous ?');
+  chips = answer.locator('xpath=following-sibling::div[contains(@class,"q-actions")][1]');
+  await expect(chips.locator('.q-chip-page')).toHaveAttribute('href', '/preparer-premiere-consultation-orthodontiste');
+});

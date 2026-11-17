@@ -385,6 +385,7 @@ router.post('/blog/:id', (req, res, next) => {
 });
 
 // ================================================================ FAQ
+const linkOptions = () => [['', 'Automatique'], ...Object.keys(chat.PAGE_HINTS).concat(['faq']).map((k) => [k, pages[k].title])];
 router.get('/faq', (req, res) => {
   const list = store.faqList({ preview: true, includeInactive: true });
   const all = db.prepare('SELECT * FROM faq ORDER BY sort, id').all();
@@ -419,6 +420,7 @@ function faqForm(req, res, row) {
         ${A.field('answer', 'Réponse', d.answer, { type: 'textarea', rows: 7, required: true, help: 'Texte simple. Vous pouvez insérer {{telephone}}, {{adresse}}, {{acces}}, {{horaires}}, {{doctolib}} ou {{email}} : ils seront remplacés automatiquement par les coordonnées à jour.' })}
         ${A.field('verbatim', 'Réponse officielle : la bulle la cite mot pour mot, sans reformulation', row ? row.verbatim : 0, { type: 'checkbox' })}
         ${A.field('public', 'Afficher aussi sur la page « Questions fréquentes » du site', row ? row.public !== 0 : 1, { type: 'checkbox', help: 'Décoché : seule la bulle Q connaît cette réponse.' })}
+        ${A.field('link', 'Page proposée sous la réponse de Q', row ? row.link || '' : '', { type: 'select', options: linkOptions(), help: 'Un bouton « Voir : … » mène à cette page. « Automatique » : Q choisit selon la question.' })}
         <div class="a-two">${A.field('category', 'Thème', row ? row.category : 'Général', { list: 'cats' })}${A.field('sort', 'Ordre d’affichage', row ? row.sort : 100, { type: 'number' })}</div>
         <datalist id="cats">${cats.map((c) => html`<option value="${c}">`)}</datalist>
       </section>
@@ -445,10 +447,10 @@ function saveFaq(req, res, row) {
   if (row && action === 'toggle') { db.prepare('UPDATE faq SET active = 1 - active, updated_at = ?, updated_by = ? WHERE id = ?').run(now(), who(req), row.id); return res.redirect(`/admin/faq/${row.id}?ok=toggled`); }
   if (row && action === 'discard') { db.prepare('UPDATE faq SET draft = NULL WHERE id = ?').run(row.id); return res.redirect(`/admin/faq/${row.id}?ok=discarded`); }
   const data = { question: String(req.body.question || '').trim(), answer: String(req.body.answer || '').trim() };
-  const meta = [String(req.body.category || 'Général').trim() || 'Général', Number(req.body.sort) || 100, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0];
+  const meta = [String(req.body.category || 'Général').trim() || 'Général', Number(req.body.sort) || 100, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0, pages[req.body.link] ? req.body.link : null];
   let id = row?.id;
-  if (!row) id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, draft, updated_at, updated_by) VALUES (?,?,?,?,?,?,?)').run(...meta, S(data), now(), who(req)).lastInsertRowid;
-  else db.prepare('UPDATE faq SET category = ?, sort = ?, verbatim = ?, public = ?, draft = ?, updated_at = ?, updated_by = ? WHERE id = ?').run(...meta, S(data), now(), who(req), row.id);
+  if (!row) id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, link, draft, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?)').run(...meta, S(data), now(), who(req)).lastInsertRowid;
+  else db.prepare('UPDATE faq SET category = ?, sort = ?, verbatim = ?, public = ?, link = ?, draft = ?, updated_at = ?, updated_by = ? WHERE id = ?').run(...meta, S(data), now(), who(req), row.id);
   if (action === 'publish') {
     db.prepare('UPDATE faq SET published = draft, draft = NULL WHERE id = ?').run(id);
     logHistory('faq', id, 'publish', data, who(req));
@@ -523,6 +525,7 @@ router.get('/conversations/:id', (req, res, next) => {
           ${A.field('answer', 'Bonne réponse', r.answer || '', { type: 'textarea', rows: 6, required: true, help: 'Vous pouvez utiliser {{telephone}}, {{adresse}}, {{horaires}}, {{doctolib}}.' })}
           ${A.field('verbatim', 'Réponse officielle : Q la cite mot pour mot', 1, { type: 'checkbox' })}
           ${A.field('public', 'Afficher aussi sur la page « Questions fréquentes » du site', 0, { type: 'checkbox' })}
+          ${A.field('link', 'Page proposée sous la réponse', '', { type: 'select', options: linkOptions() })}
           ${A.field('category', 'Thème', 'Ajoutées depuis la bulle', { list: 'cats' })}
           <datalist id="cats">${cats.map((c) => html`<option value="${c}">`)}</datalist>
         </section>
@@ -549,8 +552,8 @@ router.post('/conversations/:id', (req, res, next) => {
   }
   const data = { question: String(req.body.question || r.question).trim(), answer: String(req.body.answer || '').trim() };
   if (!data.answer) return res.redirect(`/admin/conversations/${r.id}`);
-  const id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, published, updated_at, updated_by) VALUES (?,?,?,?,?,?,?)')
-    .run(String(req.body.category || 'Ajoutées depuis la bulle').trim() || 'Ajoutées depuis la bulle', 900, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0, S(data), now(), who(req)).lastInsertRowid;
+  const id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, link, published, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?)')
+    .run(String(req.body.category || 'Ajoutées depuis la bulle').trim() || 'Ajoutées depuis la bulle', 900, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0, pages[req.body.link] ? req.body.link : null, S(data), now(), who(req)).lastInsertRowid;
   logHistory('faq', id, 'publish', data, who(req));
   db.prepare("UPDATE chat_log SET status = 'corrected', corrected_faq_id = ? WHERE id = ?").run(id, r.id);
   res.redirect(`/admin/conversations/${r.id}?ok=learned`);

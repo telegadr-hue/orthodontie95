@@ -56,3 +56,8 @@ cadrage : il restera visible sur mobile comme sur ordinateur.
 - *Informations pratiques pour Q* : paiement, parking, tiers payant, urgences… Q s'en sert, le site ne les affiche pas.
 - *Questions générales d'orthodontie* : autorise Q à expliquer des notions (« Qu'est-ce qu'une béance ? »),
   toujours avec un rappel que seul un examen au cabinet permet de conclure.
+
+**Boutons sous les réponses de Q** : Q propose « Voir : [page] », « Prendre rendez-vous » (Doctolib) quand le
+visiteur veut réserver, et « Appeler » en cas d'urgence. Pour imposer la page proposée pour une question :
+*FAQ & bulle Q* → la question → **Page proposée sous la réponse de Q** (« Automatique » par défaut).
+Le panneau de test de l'administration affiche les boutons qui seront proposés.
