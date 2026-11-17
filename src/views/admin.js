@@ -124,7 +124,7 @@ function pageList(pending) {
   const groups = [
     ['Pages principales', ['accueil', 'cabinet', 'traitements', 'parcours', 'honoraires', 'contact']],
     ['Pages traitements', treatmentKeys],
-    ['Rubriques', ['avantapres', 'videos', 'blog', 'faq']],
+    ['Rubriques', ['urgences', 'avantapres', 'videos', 'blog', 'faq']],
     ['Pages légales', ['mentions', 'confidentialite']],
   ];
   return groups.map(([title, keys]) => html`<section class="a-card"><h2>${title}</h2><ul class="a-list">

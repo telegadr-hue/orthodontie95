@@ -77,6 +77,20 @@
     });
   });
 
+  // ---------------------------------------------------------------- Urgences : filtre par appareil
+  var urgFilters = $('[data-urg-filters]');
+  if (urgFilters) {
+    urgFilters.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urg-filter]'); if (!b) return;
+      var key = b.getAttribute('data-urg-filter');
+      $$('[data-urg-filter]', urgFilters).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $$('[data-urg-appliance]').forEach(function (it) {
+        var a = it.getAttribute('data-urg-appliance');
+        it.hidden = !!key && a !== key && a !== 'tous';
+      });
+    });
+  }
+
   // ---------------------------------------------------------------- Bulle Q
   var panel = $('[data-q-panel]');
   var openers = $$('[data-q-open]');

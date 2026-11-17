@@ -27,6 +27,7 @@ function navItems() {
       { key: 'traitements', href: pages.traitements.path, label: 'Tous les traitements' },
       ...treatmentKeys.map((k) => ({ key: k, href: pages[k].path, label: pages[k].nav })),
       { key: 'avantapres', href: pages.avantapres.path, label: 'Avant / après' },
+      { key: 'urgences', href: pages.urgences.path, label: 'Urgences & conseils' },
     ] },
     { key: 'parcours', href: pages.parcours.path, label: '1re consultation' },
     { key: 'honoraires', href: pages.honoraires.path, label: 'Honoraires' },
@@ -107,6 +108,7 @@ function footer(p, blocksFooter = {}) {
         <li><a href="${pages.traitements.path}">Traitements</a></li>
         <li><a href="${pages.avantapres.path}">Avant / après</a></li>
         <li><a href="${pages.faq.path}">Questions fréquentes</a></li>
+        <li><a href="${pages.urgences.path}">Urgences & conseils</a></li>
         <li><a href="${pages.videos.path}">Vidéos & conseils</a></li>
         <li><a href="${p.youtubeUrl}" target="_blank" rel="noopener">Chaîne YouTube ${icon.external}</a></li>
       </ul>

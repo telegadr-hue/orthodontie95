@@ -410,6 +410,40 @@ const pages = {
     },
   },
 
+  urgences: {
+    path: '/urgences-appareil-orthodontique',
+    title: 'Urgences & conseils pendant le traitement',
+    nav: 'Urgences & conseils',
+    seo: {
+      title: 'Urgence orthodontique : bague décollée, fil qui pique, gouttière perdue | Montmorency',
+      description: "Bague décollée, fil qui pique, gouttière perdue ou cassée, contention décollée : que faire en attendant et quand appeler le cabinet d'orthodontie de Montmorency.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Pendant votre traitement'),
+      hero_title: T('Titre', 'Un petit souci avec *votre appareil* ?'),
+      hero_lead: A('Introduction', 'La plupart des incidents ne sont pas graves et peuvent attendre quelques jours. Retrouvez ici que faire en attendant, et quand appeler le cabinet.'),
+      alert_title: T('Encadré urgence — titre', 'Urgence vraie'),
+      alert_text: R('Encadré urgence — texte', "<p>Choc sur les dents, dent cassée, déplacée ou expulsée, gonflement du visage, fièvre ou douleur intense : appelez le cabinet au {{telephone}}. En dehors des horaires d'ouverture, composez le <strong>15</strong>.</p><p>Dent définitive expulsée : tenez-la par la couronne, sans toucher la racine, conservez-la dans du lait ou dans la bouche, contre la joue, et consultez dans l'heure.</p>"),
+      situations: ROWS('Situations (une ligne par incident)', ['Situation', 'Appareil', 'Que faire en attendant', 'Quand appeler'], [
+        ['Une bague (attache) est décollée', 'Bagues', 'Si elle tient encore au fil, laissez-la en place. Si elle gêne, recouvrez-la de cire orthodontique. Si elle se détache complètement, conservez-la et apportez-la au cabinet.', 'Appelez le cabinet : le rendez-vous peut être avancé ou adapté.'],
+        ['Un fil pique au fond de la bouche', 'Bagues', 'Repoussez doucement l’extrémité du fil avec le dos d’une cuillère ou une gomme de crayon propre, puis couvrez-la de cire. Ne coupez pas le fil vous-même sans l’accord du cabinet.', 'Appelez le cabinet si la gêne persiste malgré la cire.'],
+        ['Irritation ou petite plaie de la joue ou de la lèvre', 'Bagues', 'Posez de la cire sur l’attache en cause et faites des bains de bouche à l’eau tiède salée. La muqueuse s’habitue en quelques jours.', 'Peut attendre le prochain rendez-vous.'],
+        ['Douleur ou sensibilité après la pose ou un réglage', 'Tous', 'C’est normal pendant 2 à 4 jours : privilégiez une alimentation molle et, si besoin, votre antalgique habituel en respectant la notice.', 'Peut attendre. Appelez le cabinet si la douleur s’intensifie ou dure au-delà de quelques jours.'],
+        ['Un élastique ou une ligature est perdu', 'Bagues', 'Remettez-le avec le matériel fourni si l’on vous a montré comment faire. Sinon, ce n’est pas grave.', 'Peut attendre le prochain rendez-vous : signalez-le.'],
+        ['Une gouttière est perdue ou cassée', 'Aligneurs', 'Portez la gouttière précédente (ou la suivante si le cabinet vous l’a indiqué) pour que les dents ne bougent pas. Ne restez pas sans gouttière.', 'Appelez le cabinet dans les jours qui suivent.'],
+        ['Une gouttière serre fort ou ne s’emboîte pas', 'Aligneurs', 'Vérifiez le numéro de la gouttière. Une pression est normale les deux premiers jours d’une nouvelle série. Ne la limez pas.', 'Appelez le cabinet si elle ne s’emboîte toujours pas après deux jours ou si elle blesse.'],
+        ['Un taquet (petit relief collé sur la dent) est tombé', 'Aligneurs', 'Continuez à porter vos gouttières normalement.', 'Peut attendre le prochain rendez-vous : signalez-le.'],
+        ['Le fil de contention est décollé ou cassé', 'Contention', 'Ne tirez pas dessus. Si vous avez une gouttière de contention, portez-la jour et nuit en attendant le rendez-vous.', 'Appelez le cabinet rapidement : les dents peuvent se déplacer.'],
+        ['Un disjoncteur ou un appareil amovible est décollé ou cassé', 'Appareil d’enfant', 'Ne forcez pas. Conservez les morceaux. Pour un disjoncteur, n’activez plus la vis tant que le cabinet ne l’a pas vu.', 'Appelez le cabinet.'],
+        ['Choc sur les dents, dent cassée ou déplacée, gonflement', 'Tous', 'Voir l’encadré « Urgence vraie » en haut de page.', 'Urgence : appelez le cabinet immédiatement, ou le 15 en dehors des horaires.'],
+      ], 'Colonne « Quand appeler » : commencez par « Urgence » pour une pastille rouge, « Appelez » pour une pastille orange, sinon la pastille est verte (peut attendre). Colonne « Appareil » : Bagues, Aligneurs, Contention, Appareil d’enfant ou Tous.'),
+      kit_title: T('Titre trousse', 'La trousse à garder *sur soi*'),
+      kit_text: R('Contenu trousse', "<ul><li>De la cire orthodontique (remise au cabinet ou en pharmacie).</li><li>Une brosse à dents de voyage et des brossettes interdentaires.</li><li>Un petit miroir.</li><li>Le boîtier de vos gouttières, pour ne jamais les envelopper dans une serviette.</li><li>Votre antalgique habituel.</li></ul>"),
+      prevention_title: T('Titre prévention', 'Éviter *les incidents*'),
+      prevention_text: R('Conseils de prévention', "<ul><li>Évitez les aliments durs ou collants (caramels, chewing-gums, croûtes de pain dur) et coupez les fruits durs en petits morceaux.</li><li>Ne mordillez pas stylos ni ongles.</li><li>Portez un protège-dents pour les sports de contact.</li><li>Retirez vos gouttières pour manger et boire autre chose que de l’eau.</li></ul>"),
+    },
+  },
+
   faq: {
     path: '/questions-frequentes',
     title: 'Questions fréquentes',

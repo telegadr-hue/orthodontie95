@@ -44,6 +44,8 @@ const defaultPractice = {
   hoursConfirmed: true,
 };
 
+const APPAREIL_ANSWER_OLD = 'Appelez le cabinet au {{telephone}} : le secrétariat vous indiquera la marche à suivre et, si besoin, un rendez-vous. L’assistant en ligne ne peut pas donner d’avis sur votre situation.';
+const APPAREIL_ANSWER = 'Consultez la page « Urgences & conseils » du site : elle indique, incident par incident, que faire en attendant et quand appeler. En cas de doute, appelez le cabinet au {{telephone}}. Choc, dent cassée ou gonflement en dehors des horaires : composez le 15.';
 const SAMEDI_ANSWER = 'Non, le cabinet est fermé le samedi et le dimanche. Vous pouvez réserver en ligne sur Doctolib à toute heure. Horaires complets : {{horaires}}';
 
 const faqSeed = [
@@ -65,12 +67,12 @@ const faqSeed = [
   ['Traitements', 'Combien de temps dure un traitement ?', 'Cela dépend de la situation : 6 à 12 mois pour un traitement précoce chez l’enfant, 12 à 24 mois en général avec des bagues, 6 à 18 mois avec des aligneurs. La durée estimée vous est indiquée lors de la présentation du plan de traitement.', 0],
   ['Traitements', 'Qu’est-ce que la contention ?', 'Après le traitement, la contention maintient les dents en place : un fil collé invisible derrière les dents et/ou une gouttière à porter la nuit, avec un suivi annuel.', 0],
   ['Traitements', 'Je serre ou grince des dents la nuit : que faire ?', 'Il s’agit peut-être de bruxisme. Une gouttière de libération occlusale, fabriquée sur mesure et portée la nuit, protège l’émail et détend les muscles de la mâchoire. Un examen au cabinet permet de le confirmer.', 0],
-  ['Pendant le traitement', 'Mon appareil est abîmé ou j’ai une douleur inhabituelle : que faire ?', 'Appelez le cabinet au {{telephone}} : le secrétariat vous indiquera la marche à suivre et, si besoin, un rendez-vous. L’assistant en ligne ne peut pas donner d’avis sur votre situation.', 1],
+  ['Pendant le traitement', 'Mon appareil est abîmé ou j’ai une douleur inhabituelle : que faire ?', APPAREIL_ANSWER, 1],
   ['Pendant le traitement', 'Comment se brosser les dents avec des bagues ?', 'Le Dr Wanono montre la technique de brossage adaptée aux bagues et aux aligneurs dans la vidéo « Brossage orthodontique », sur la page Vidéos & conseils.', 0],
 ];
 
 const videoSeed = [
-  ['a_F1uMbP8hs', 'On vient de me poser des bagues : tout ce que je dois savoir', 'Que faire les premiers jours après la pose des bagues ?', 'Les premiers jours après la pose, les bons gestes, la gestion de l’inconfort.', 'videos', 10],
+  ['a_F1uMbP8hs', 'On vient de me poser des bagues : tout ce que je dois savoir', 'Que faire les premiers jours après la pose des bagues ?', 'Les premiers jours après la pose, les bons gestes, la gestion de l’inconfort.', 'urgences', 10],
   ['iwyNQ-X6LPg', 'Brossage orthodontique', 'Comment se brosser les dents avec un appareil ?', 'La technique de brossage adaptée aux bagues et aux aligneurs, au quotidien.', 'videos', 20],
   ['d_lsU-omwqM', 'La radio panoramique', 'À quoi sert la radio panoramique du bilan ?', 'Ce que montre cet examen réalisé lors du bilan orthodontique.', 'parcours', 30],
   ['KfCspl_PUGQ', 'Des « bagues » sur des dents de lait !', 'Peut-on mettre un appareil sur des dents de lait ?', 'Pourquoi et quand on traite parfois avant l’arrivée des dents définitives.', 'precoce', 40],
@@ -96,7 +98,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 4;
+const DATA_VERSION = 5;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -107,6 +109,7 @@ const CHECKLIST = [
   { id: 'linguale', label: 'Orthodontie linguale : confirmer qu’elle est proposée au cabinet.', done: false },
   { id: 'mentions', label: 'Mentions légales : RPPS, Ordre, directeur de la publication.', done: false },
   { id: 'photos', label: 'Photos en basse définition à remplacer (scanner, aligneurs, avant/après 1 et 4, logo).', done: false },
+  { id: 'urgences', label: 'Page « Urgences & conseils » : consignes à valider par les praticiens (cire, fil, gouttière, contention, numéro 15).', done: false },
   { id: 'blog', label: 'Article de blog d’exemple rédigé à partir des textes du cabinet : relire ou retirer.', done: false },
 ];
 
@@ -200,9 +203,30 @@ async function migrateV4() {
   console.log('[seed] Données mises à jour (version 4 : photos floutées, confidentialité).');
 }
 
+/** v5 — page Urgences & conseils : FAQ, vidéo, liste de validation. */
+function migrateV5() {
+  const version = getSetting('data_version', 1);
+  if (version >= 5 || !getSetting('seeded_collections')) return;
+  for (const r of db.prepare('SELECT id, published FROM faq').all()) {
+    const d = JSON.parse(r.published || 'null');
+    if (d && d.answer === APPAREIL_ANSWER_OLD) db.prepare('UPDATE faq SET published = ? WHERE id = ?').run(S({ ...d, answer: APPAREIL_ANSWER }), r.id);
+  }
+  db.prepare("UPDATE videos SET placement = 'urgences' WHERE youtube_id = 'a_F1uMbP8hs' AND placement = 'videos'").run();
+  const list = getSetting('checklist', []) || [];
+  if (!list.some((c) => c.id === 'urgences')) {
+    const item = CHECKLIST.find((c) => c.id === 'urgences');
+    const i = list.findIndex((c) => c.id === 'blog');
+    list.splice(i >= 0 ? i : list.length, 0, item);
+    setSetting('checklist', list, 'mise à jour');
+  }
+  setSetting('data_version', 5, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 5 : page Urgences & conseils).');
+}
+
 async function seed() {
   migrate();
   await migrateV4();
+  migrateV5();
   // Coordonnées
   if (!getSetting('practice')) setSetting('practice', defaultPractice, 'système');
 

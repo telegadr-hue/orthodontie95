@@ -116,6 +116,7 @@ function home(ctx) {
     ['Je serre ou je grince des dents.', 'La gouttière de libération occlusale.', 'bruxisme'],
     ['C’est ma première consultation.', 'Déroulé, durée, ce qu’il faut prévoir.', 'parcours'],
     ['Combien cela va-t-il coûter ?', 'Honoraires indicatifs et remboursements.', 'honoraires'],
+    ['Mon appareil est décollé ou me blesse.', 'Que faire en attendant, et quand appeler.', 'urgences'],
   ];
   const body = html`
 <section class="hero wrap">
@@ -514,6 +515,78 @@ ${ctaBand(p, 'Une *question* ?', 'Prenez rendez-vous pour en parler avec votre o
   });
 }
 
+// ---------------------------------------------------------------- Urgences & conseils
+const LEVELS = {
+  urgent: { label: 'Urgence', cls: 'lvl-urgent' },
+  call: { label: 'Appelez le cabinet', cls: 'lvl-call' },
+  wait: { label: 'Peut attendre', cls: 'lvl-wait' },
+};
+function levelOf(text) {
+  const t = String(text || '').trim().toLowerCase();
+  if (t.startsWith('urgence')) return 'urgent';
+  if (t.startsWith('appelez') || t.includes('appelez le cabinet rapidement')) return 'call';
+  return 'wait';
+}
+const applianceKey = (a) => String(a || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '') || 'tous';
+
+function urgences(ctx) {
+  const p = ctx.practice;
+  const c = store.pageContent('urgences', ctx.preview);
+  const rows = (c.situations || []).filter((r) => r[0]);
+  const appliances = [...new Set(rows.map((r) => r[1]).filter((a) => a && applianceKey(a) !== 'tous'))];
+  const vids = store.videos('urgences');
+  const trail = [{ label: pages.urgences.title, href: pages.urgences.path }];
+  const body = html`
+${crumbs(trail)}
+<header class="page-head wrap urg-head">
+  <div class="page-head-text">
+    <p class="kicker">${c.hero_kicker}</p>
+    <h1>${em(c.hero_title)}</h1>
+    <p class="lead">${c.hero_lead}</p>
+    <div class="hero-actions"><a class="btn btn-primary btn-large" href="${store.telHref(p.phone)}">${icon.phone} Appeler le ${p.phone}</a></div>
+  </div>
+  <aside class="urg-alert" aria-labelledby="urg-alert-title">
+    <p class="urg-alert-tag">!</p>
+    <h2 id="urg-alert-title">${c.alert_title}</h2>
+    <div class="prose">${rich(c.alert_text, p)}</div>
+  </aside>
+</header>
+
+<section class="wrap urg-list" aria-labelledby="urg-list-title">
+  <div class="urg-toolbar">
+    <h2 id="urg-list-title" class="section-title">Que se passe-t-il ?</h2>
+    <div class="urg-filters" role="group" aria-label="Filtrer par appareil" data-urg-filters>
+      <button type="button" aria-pressed="true" data-urg-filter="">Tous les appareils</button>
+      ${appliances.map((a) => html`<button type="button" aria-pressed="false" data-urg-filter="${applianceKey(a)}">${a}</button>`)}
+    </div>
+    <ul class="urg-legend" aria-label="Légende">
+      ${Object.values(LEVELS).map((l) => html`<li><span class="lvl-dot ${l.cls}" aria-hidden="true"></span>${l.label}</li>`)}
+    </ul>
+  </div>
+  <div class="urg-items">
+    ${rows.map((r, i) => { const lv = LEVELS[levelOf(r[3])]; return html`<details class="urg-item" id="incident-${i + 1}" data-urg-appliance="${applianceKey(r[1])}"${levelOf(r[3]) === 'urgent' ? raw(' open') : ''}>
+      <summary><span class="lvl-dot ${lv.cls}" aria-hidden="true"></span><span class="urg-title">${r[0]}</span><span class="urg-tags"><span class="urg-tag">${r[1] || 'Tous'}</span><span class="urg-level ${lv.cls}">${lv.label}</span></span></summary>
+      <div class="urg-body">
+        <div><h3>En attendant</h3><p>${r[2]}</p></div>
+        <div><h3>Quand appeler</h3><p>${r[3]}</p>${levelOf(r[3]) !== 'wait' ? html`<a class="text-link" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a>` : ''}</div>
+      </div>
+    </details>`; })}
+  </div>
+</section>
+
+<section class="wrap urg-tips">
+  <div class="urg-kit"><h2>${em(c.kit_title)}</h2><div class="prose">${rich(c.kit_text, p)}</div></div>
+  <div class="urg-prev"><h2>${em(c.prevention_title)}</h2><div class="prose">${rich(c.prevention_text, p)}</div></div>
+</section>
+
+<div class="wrap">${videoQuestions(vids)}</div>
+${ctaBand(p, 'Un doute ? *Appelez-nous.*', 'Le secrétariat vous indique la marche à suivre et, si besoin, vous propose un rendez-vous rapidement.')}`;
+  return layout({ ...base(ctx, 'urgences', c), body, ld: [crumbsLd(trail), {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: rows.map((r) => ({ '@type': 'Question', name: `${r[0]} : que faire ?`, acceptedAnswer: { '@type': 'Answer', text: `${r[2]} ${r[3]}` } })),
+  }] });
+}
+
 // ---------------------------------------------------------------- FAQ
 function faqPage(ctx) {
   const p = ctx.practice;
@@ -583,4 +656,4 @@ function notFound(ctx) {
   return layout({ practice: ctx.practice, title: 'Page introuvable | Orthodontie Montmorency', description: '', path: '/404', body, noindex: true });
 }
 
-module.exports = { home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };
+module.exports = { urgences, home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };

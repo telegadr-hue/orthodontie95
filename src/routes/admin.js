@@ -634,7 +634,7 @@ router.post('/avant-apres', (req, res) => saveCase(req, res, null));
 router.post('/avant-apres/:id', (req, res, next) => { const row = db.prepare('SELECT * FROM cases WHERE id = ?').get(Number(req.params.id)); if (!row) return next(); saveCase(req, res, row); });
 
 // ================================================================ Vidéos
-const placements = [['videos', 'Page Vidéos uniquement'], ...Object.entries(pages).filter(([k, p]) => p.treatment || ['traitements', 'parcours'].includes(k)).map(([k, p]) => [k, `Page « ${p.title} » (et page Vidéos)`])];
+const placements = [['videos', 'Page Vidéos uniquement'], ...Object.entries(pages).filter(([k, p]) => p.treatment || ['traitements', 'parcours', 'urgences'].includes(k)).map(([k, p]) => [k, `Page « ${p.title} » (et page Vidéos)`])];
 function youtubeId(s) {
   const t = String(s || '').trim();
   const m = t.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);

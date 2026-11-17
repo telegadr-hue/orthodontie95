@@ -73,6 +73,9 @@ function knowledge({ preview = false } = {}) {
     return `### ${pages[k].title} (page ${pages[k].path})\n${c.lead}\n${store.plain(c.facts)}`;
   }).join('\n\n');
   const parcours = store.pageContent('parcours', preview);
+  const urg = store.pageContent('urgences', preview);
+  const urgText = [`Urgence vraie : ${store.plain(store.fill(urg.alert_text, p, 'text'))}`,
+    ...(urg.situations || []).filter((r) => r[0]).map((r) => `- ${r[0]} (${r[1]}) — en attendant : ${r[2]} — quand appeler : ${r[3]}`)].join('\n');
   const practiceText = [
     `Cabinet : ${p.name} (${p.practitioners}), orthodontistes à exercice exclusif.`,
     `Adresse : ${store.addressLine(p)}. Accès : ${store.accessLine(p)}`,
@@ -81,7 +84,7 @@ function knowledge({ preview = false } = {}) {
     `Prise de rendez-vous : en ligne sur Doctolib (bouton « Prendre rendez-vous ») ou par téléphone.`,
   ].join('\n');
   const parcoursText = [1, 2, 3].map((n) => `Étape ${n} — ${parcours[`step${n}_title`]} (${parcours[`step${n}_meta`]}) : ${store.plain(parcours[`step${n}_text`])}`).join('\n');
-  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}` };
+  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}\n\n## Urgences et incidents d'appareil (page ${pages.urgences.path})\n${urgText}` };
 }
 
 function rankFaq(question, faq) {
@@ -107,6 +110,7 @@ RÈGLES STRICTES :
 2. Si l'information sur le cabinet n'y figure pas, dis-le simplement et invite à contacter le cabinet au ${kb.p.phone}.${st.allowGeneral ? `
 2 bis. Tu peux expliquer en termes généraux et prudents des notions d'orthodontie (ce qu'est une malocclusion, une béance, un appareil, une contention, le déroulé habituel d'un traitement…), en restant factuel et sans chiffre précis non fourni ci-dessus. Termine alors par une phrase du type « Chaque situation est différente : seul un examen au cabinet permet de conclure. »` : ''}
 3. Si la question porte sur la situation médicale d'une personne (symptômes, douleur, diagnostic, « mon enfant a… », « est-ce que j'ai besoin… », choix d'un traitement pour soi), ne donne aucun avis : explique que seul un examen au cabinet permet de répondre et invite à prendre rendez-vous ou à appeler le ${kb.p.phone}.
+3 bis. Pour un incident d'appareil (bague décollée, fil qui pique, gouttière perdue ou cassée, contention décollée…), reprends les consignes de la section « Urgences et incidents d'appareil » : que faire en attendant et quand appeler, et mentionne la page « Urgences & conseils ». En cas d'urgence vraie (choc, dent cassée ou déplacée, gonflement, fièvre), donne d'abord le téléphone du cabinet et le 15 en dehors des horaires.
 4. Si l'utilisateur partage des données personnelles ou de santé, rappelle-lui de ne pas le faire.
 5. Si une entrée marquée OFFICIELLE répond directement à la question, réponds UNIQUEMENT par la balise [[FAQ:id]] (par ex. [[FAQ:12]]), sans rien ajouter.
 6. Les informations de la FAQ priment sur tout le reste ; en cas de contradiction, suis la FAQ.
