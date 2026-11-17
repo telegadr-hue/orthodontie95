@@ -36,6 +36,8 @@ const defaultPractice = {
   showDoorCode: false,
   doctolibUrl: DOCTOLIB,
   youtubeUrl: 'https://www.youtube.com/@jeromew9038',
+  instagramUrl: 'https://www.instagram.com/orthodontiemontmorency',
+  facebookUrl: 'https://www.facebook.com/profile.php?id=61590309714274',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=99+avenue+Charles+de+Gaulle+95160+Montmorency',
   lat: '48.977373',
   lng: '2.313908',
@@ -100,7 +102,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 8;
+const DATA_VERSION = 9;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -287,8 +289,19 @@ async function seedArticles() {
   if (n) console.log(`[seed] ${n} article(s) de blog proposés en brouillon.`);
 }
 
+/** v9 — comptes Instagram et Facebook du cabinet. */
+function migrateV9() {
+  const version = getSetting('data_version', 1);
+  if (version >= 9 || !getSetting('practice')) return;
+  const p = getSetting('practice');
+  setSetting('practice', { ...p, instagramUrl: p.instagramUrl || 'https://www.instagram.com/orthodontiemontmorency', facebookUrl: p.facebookUrl || 'https://www.facebook.com/profile.php?id=61590309714274' }, 'mise à jour');
+  setSetting('data_version', 9, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 9 : Instagram et Facebook).');
+}
+
 async function seed() {
   migrate();
+  migrateV9();
   await migrateV4();
   migrateV5();
   migrateV6();

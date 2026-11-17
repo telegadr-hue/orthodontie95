@@ -246,6 +246,8 @@ router.get('/coordonnees', (req, res) => {
       ${A.field('name', 'Nom du cabinet', p.name, { required: true })}
       ${A.field('practitioners', 'Praticiens', p.practitioners)}
       ${A.field('youtubeUrl', 'Chaîne YouTube', p.youtubeUrl, { type: 'url' })}
+      ${A.field('instagramUrl', 'Compte Instagram', p.instagramUrl, { type: 'url' })}
+      ${A.field('facebookUrl', 'Page Facebook', p.facebookUrl, { type: 'url', help: 'Laissez un champ vide pour masquer le lien sur le site.' })}
     </section>
     <div class="a-sticky-actions"><button class="a-btn" type="submit">Enregistrer et mettre en ligne</button></div>
   </form>`);
@@ -260,7 +262,7 @@ router.post('/coordonnees', (req, res) => {
     name: t('name') || p.name, practitioners: t('practitioners'), phone: t('phone') || p.phone, email: t('email'),
     street: t('street') || p.street, postalCode: t('postalCode'), city: t('city'), access: t('access'),
     doorCode: t('doorCode'), showDoorCode: !!b.showDoorCode,
-    doctolibUrl: url('doctolibUrl', p.doctolibUrl), mapsUrl: url('mapsUrl', p.mapsUrl), youtubeUrl: url('youtubeUrl', p.youtubeUrl),
+    doctolibUrl: url('doctolibUrl', p.doctolibUrl), mapsUrl: url('mapsUrl', p.mapsUrl), youtubeUrl: url('youtubeUrl', p.youtubeUrl), instagramUrl: t('instagramUrl') ? url('instagramUrl', p.instagramUrl) : '', facebookUrl: t('facebookUrl') ? url('facebookUrl', p.facebookUrl) : '',
     lat: t('lat'), lng: t('lng'),
     hours: p.hours.map((h, i) => ({ day: h.day, text: t(`hour_${i}`) || 'Fermé' })),
     hoursNote: t('hoursNote'), hoursConfirmed: !!b.hoursConfirmed,

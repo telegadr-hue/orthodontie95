@@ -1,6 +1,6 @@
 # Guide rapide de l'espace cabinet
 
-Adresse : **/admin** en fin d'adresse du site (lien « Espace cabinet » en bas de chaque page).
+Adresse : ajoutez **/admin** à l'adresse du site (par exemple https://orthodontiste95.fr/admin) et enregistrez-la dans vos favoris. Il n'y a volontairement pas de lien visible sur le site.
 Fonctionne sur ordinateur, tablette et téléphone. Chaque membre de l'équipe a son propre compte
 (menu *Comptes de l'équipe*, réservé aux administrateurs).
 
@@ -38,7 +38,7 @@ cadrage : il restera visible sur mobile comme sur ordinateur.
 
 ## Horaires, téléphone, adresse, Doctolib
 
-*Coordonnées & horaires* : un seul écran, repris partout (en-tête, pied de page, page Accès, bulle Q, Google).
+*Coordonnées & horaires* : un seul écran, repris partout (en-tête, pied de page, page Accès, bulle Q, Google), y compris les liens Instagram, Facebook et YouTube (laisser un champ vide masque le lien).
 **Enregistrer et mettre en ligne** publie directement.
 
 ## Faire progresser la bulle Q

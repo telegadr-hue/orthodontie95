@@ -800,3 +800,17 @@ body.menu-open .bar { backdrop-filter: none; -webkit-backdrop-filter: none; back
 /* Contrastes (audit d'accessibilité) */
 .footer-title { color: rgba(255, 255, 255, .62); }
 .site-footer .muted { color: rgba(255, 255, 255, .62); }
+
+/* Réseaux sociaux */
+.social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.social a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px 8px 10px; border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 520; transition: background .2s, box-shadow .2s; }
+.social-footer { margin: 0 0 24px; }
+.social-footer a { color: #fff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.social-footer a:hover { background: rgba(255, 255, 255, .16); }
+.social-contact a { color: var(--ink); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.social-contact a:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* Pied de page : la bulle « Une question ? » ne recouvre plus les liens du bas */
+@media (min-width: 900px) { .site-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom)); } }
+.social-footer a { width: 44px; height: 44px; padding: 0; justify-content: center; }
+.social-footer a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.q-fab { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 40px -14px rgba(12, 23, 39, .6); }

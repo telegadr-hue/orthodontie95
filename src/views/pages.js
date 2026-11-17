@@ -4,7 +4,7 @@ const { html, raw, esc } = require('../html');
 const { pages, treatmentKeys } = require('../content');
 const { picture, mediaUrl } = require('../media');
 const store = require('../store');
-const { layout, rdvButton, icon, businessLd } = require('./layout');
+const { layout, rdvButton, icon, businessLd, socialLinks } = require('./layout');
 
 const rich = (s, p) => raw(store.fill(s || '', p, 'html'));
 /** Titre : un mot entre *astérisques* est mis en valeur (italique éditorial). */
@@ -679,6 +679,7 @@ ${pageHead(c, { actions: html`<div class="hero-actions">${rdvButton(p, 'btn btn-
     <h2>Téléphone & e-mail</h2>
     <p><a class="big-link" href="${store.telHref(p.phone)}">${p.phone}</a><br><a href="mailto:${p.email}">${p.email}</a></p>
     <p class="small muted">Merci de ne pas transmettre d’informations médicales par e-mail : parlons-en au téléphone ou en consultation.</p>
+    ${p.instagramUrl || p.facebookUrl ? html`<h2>Suivez le cabinet</h2>${socialLinks(p, 'social social-contact')}` : ''}
   </div>
   <div class="contact-block">
     <h2>Horaires</h2>

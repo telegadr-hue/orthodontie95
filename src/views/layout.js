@@ -14,6 +14,17 @@ const icon = {
   send: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'),
 };
 
+const social = {
+  instagram: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>'),
+  facebook: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg>'),
+  youtube: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>'),
+};
+function socialLinks(p, cls = 'social') {
+  const items = [['instagram', 'Instagram', p.instagramUrl], ['facebook', 'Facebook', p.facebookUrl], ['youtube', 'YouTube', p.youtubeUrl]].filter((x) => x[2]);
+  if (!items.length) return '';
+  return html`<ul class="${cls}" aria-label="Réseaux sociaux">${items.map(([k, label, url]) => html`<li><a href="${url}" target="_blank" rel="noopener" aria-label="${label} (nouvel onglet)">${social[k]}<span>${label}</span></a></li>`)}</ul>`;
+}
+
 const logo = raw(`<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" width="38" height="38"><rect width="40" height="40" rx="12" fill="var(--ink)"/><path d="M11 31V19.5a9 9 0 0 1 18 0V31" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15.2 22.6c1.5 2.1 3.1 3.1 4.8 3.1s3.3-1 4.8-3.1" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>`);
 
 function rdvButton(p, cls = 'btn btn-primary', label = 'Prendre rendez-vous') {
@@ -87,6 +98,7 @@ function footer(p, blocksFooter = {}) {
     <div class="footer-brand">
       <a class="brand brand-light" href="/">${logo}<span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span></a>
       <p class="footer-quote">Au service de votre sourire, et bien plus, depuis 2004.</p>
+      ${socialLinks(p, 'social social-footer')}
       ${rdvButton(p, 'btn btn-primary')}
     </div>
     <div>
@@ -114,13 +126,12 @@ function footer(p, blocksFooter = {}) {
         <li><a href="${pages.premiere.path}">Préparer ma 1re consultation</a></li>
         <li><a href="${pages.urgences.path}">Urgences & conseils</a></li>
         <li><a href="${pages.videos.path}">Vidéos & conseils</a></li>
-        <li><a href="${p.youtubeUrl}" target="_blank" rel="noopener">Chaîne YouTube ${icon.external}</a></li>
       </ul>
     </div>
   </div>
   <div class="wrap footer-legal">
     <p>© ${new Date().getFullYear()} ${p.name} — Orthodontistes qualifiés, exercice exclusif.</p>
-    <p><a href="${pages.mentions.path}">Mentions légales</a> · <a href="${pages.confidentialite.path}">Confidentialité</a> · <a href="/admin">Espace cabinet</a></p>
+    <p><a href="${pages.mentions.path}">Mentions légales</a> · <a href="${pages.confidentialite.path}">Confidentialité</a></p>
   </div>
 </footer>`;
 }
@@ -193,7 +204,7 @@ function businessLd(p, image) {
     geo: p.lat && p.lng ? { '@type': 'GeoCoordinates', latitude: Number(p.lat), longitude: Number(p.lng) } : undefined,
     openingHoursSpecification: opening,
     areaServed: ['Montmorency', 'Enghien-les-Bains', 'Soisy-sous-Montmorency', 'Deuil-la-Barre', 'Groslay', 'Saint-Gratien'].map((n) => ({ '@type': 'City', name: n })),
-    sameAs: [p.youtubeUrl].filter(Boolean),
+    sameAs: [p.instagramUrl, p.facebookUrl, p.youtubeUrl].filter(Boolean),
   };
 }
 
@@ -244,4 +255,4 @@ ${chat(p)}
 </html>`;
 }
 
-module.exports = { layout, rdvButton, icon, businessLd, jsonLd, navItems };
+module.exports = { socialLinks, layout, rdvButton, icon, businessLd, jsonLd, navItems };
