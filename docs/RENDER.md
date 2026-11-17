@@ -17,6 +17,21 @@ Contenus, comptes et photos sont conservés lors des redéploiements.
 | Health Check Path | `/healthz` |
 | Auto-Deploy | On Commit |
 
+### Variante : service créé en mode Docker
+
+Si le service a été créé avec **Language = Docker**, Render utilise le `Dockerfile` du dépôt :
+
+| Réglage | Valeur |
+|---|---|
+| Language | `Docker` |
+| Dockerfile Path | `./Dockerfile` |
+| Docker Build Context Directory | `.` |
+| Docker Command | *(vide : le Dockerfile lance `node server.js`)* |
+| Health Check Path | `/healthz` |
+
+Le disque et les variables d'environnement sont les mêmes (`NODE_ENV`, `NODE_VERSION` et `DATA_DIR` sont
+déjà définis dans l'image, les renseigner aussi dans Render est sans effet gênant).
+
 ## 2. Ajouter le disque persistant (onglet *Disks*)
 
 | Réglage | Valeur |
