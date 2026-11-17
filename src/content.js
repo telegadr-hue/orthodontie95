@@ -11,7 +11,7 @@ const T = (label, def, help) => ({ type: 'text', label, default: def, help: help
 const A = (label, def, help) => ({ type: 'textarea', label, default: def, help });
 const R = (label, def, help) => ({ type: 'rich', label, default: def, help });
 const I = (label, seedImage, alt, help) => ({ type: 'image', label, seedImage, alt, help });
-const ROWS = (label, columns, def, help) => ({ type: 'rows', label, columns, default: def, help });
+const ROWS = (label, columns, def, help, opts = {}) => ({ type: 'rows', label, columns, default: def, help, long: opts.long || [] });
 
 const TREATMENT_FACTS_HELP = 'Une information par ligne, sous la forme « Intitulé : valeur ».';
 
@@ -36,6 +36,14 @@ const pages = {
       ]),
       start_title: T('Titre « Par où commencer »', 'Par où *commencer* ?'),
       start_lead: A('Introduction « Par où commencer »', 'Choisissez la situation qui vous ressemble : nous vous expliquons ce qui se passe ensuite.'),
+      start_items: ROWS('Liste « Par où commencer »', ['Question', 'Réponse courte', 'Lien (adresse de la page, ex. /contact)'], [
+        ['Mon enfant a 6 ou 7 ans : faut-il déjà consulter ?', 'Un bilan de croissance, rarement un appareil.', '/orthodontie-enfant-traitement-precoce-montmorency'],
+        ['Adulte, je voudrais un traitement discret.', 'Aligneurs transparents ou bagues céramiques.', '/invisalign-aligneurs-invisibles-montmorency'],
+        ['Je serre ou je grince des dents.', 'La gouttière de libération occlusale.', '/bruxisme-gouttiere-occlusale-montmorency'],
+        ['C’est ma première consultation.', 'Déroulé, durée, ce qu’il faut prévoir.', '/preparer-premiere-consultation-orthodontiste'],
+        ['Combien cela va-t-il coûter ?', 'Honoraires indicatifs et remboursements.', '/honoraires-tarifs-orthodontie-montmorency'],
+        ['Mon appareil est décollé ou me blesse.', 'Que faire en attendant, et quand appeler.', '/urgences-appareil-orthodontique'],
+      ], 'Une ligne par situation. Les flèches changent l’ordre.', { long: [] }),
       metier_kicker: T('Accroche « Notre métier »', 'Notre métier'),
       metier_title: T('Titre « Notre métier »', "L'orthodontie, *et rien d'autre*."),
       metier_text: R('Texte « Notre métier »', "<p>Nous sommes orthodontistes exclusifs : aucun autre acte dentaire. Notre seule mission est d'aligner les dents et d'harmoniser les sourires, avec des protocoles cliniques éprouvés : bagues métal ou céramique, aligneurs transparents, scanner 3D.</p>"),
@@ -410,6 +418,49 @@ const pages = {
     },
   },
 
+  premiere: {
+    path: '/preparer-premiere-consultation-orthodontiste',
+    title: 'Préparer ma première consultation',
+    nav: 'Préparer ma première consultation',
+    seo: {
+      title: 'Préparer sa première consultation chez l’orthodontiste | Montmorency',
+      description: "Documents à apporter, déroulé, durée, tarif et remboursement : la check-list pour préparer votre première consultation au cabinet d'orthodontie de Montmorency.",
+    },
+    sections: {
+      hero_kicker: T('Accroche', 'Première consultation'),
+      hero_title: T('Titre', 'Préparer votre *première consultation*.'),
+      hero_lead: A('Introduction', 'Une check-list simple à garder sur votre téléphone ou à imprimer : ce qu’il faut apporter, comment se passe le rendez-vous, et ce qui vient ensuite.'),
+      print_button: T('Bouton d’impression', 'Imprimer ou enregistrer en PDF'),
+      bring_title: T('Titre « À apporter »', 'À apporter'),
+      bring_items: ROWS('Liste « À apporter »', ['Élément', 'Pourquoi'], [
+        ['Carte Vitale (ou attestation de droits)', 'Pour la prise en charge par l’Assurance maladie.'],
+        ['Carte de mutuelle', 'Pour préparer le devis à transmettre à votre complémentaire santé.'],
+        ['Courrier ou avis de votre dentiste, s’il vous a orienté', 'Pour connaître la raison de la consultation.'],
+        ['Radiographies dentaires récentes, si vous en avez', 'Elles peuvent éviter de refaire un examen.'],
+        ['La liste de vos traitements en cours et antécédents médicaux', 'Certains médicaments ou problèmes de santé comptent pour le traitement.'],
+        ['Pour un enfant : le carnet de santé', 'Pour suivre sa croissance et ses antécédents.'],
+      ], 'Une ligne par élément. Les flèches changent l’ordre.', { long: [1] }),
+      who_title: T('Titre « Qui vient ? »', 'Qui *vient* ?'),
+      who_text: R('Texte « Qui vient ? »', "<p>Pour un patient mineur, la présence d'un parent (ou du représentant légal) est indispensable : c'est lui qui donne son accord au traitement.</p><p>Vous pouvez venir accompagné(e) d'un proche si vous le souhaitez.</p>"),
+      during_title: T('Titre « Pendant le rendez-vous »', 'Pendant le *rendez-vous*'),
+      during_text: R('Texte « Pendant le rendez-vous »', "<ul><li>Durée : 15 à 20 minutes.</li><li>L'orthodontiste écoute votre demande, examine les dents, les mâchoires et le visage.</li><li>Vous savez à la fin si un traitement est utile et à quel moment. S'il est trop tôt, notamment chez l'enfant, une simple surveillance est proposée.</li><li>Si un traitement est envisagé, un bilan complet (empreintes 3D, radiographies, photos) est programmé.</li></ul>"),
+      questions_title: T('Titre « Questions à poser »', 'Les questions à *poser*'),
+      questions_items: ROWS('Questions à poser (une par ligne)', ['Question'], [
+        ['Un traitement est-il nécessaire, et quand faut-il le commencer ?'],
+        ['Quelles sont les options possibles (bagues, aligneurs…) dans mon cas ?'],
+        ['Combien de temps durera le traitement, et à quel rythme seront les rendez-vous ?'],
+        ['Quel sera le coût total, et quelle part sera remboursée ?'],
+        ['Que se passera-t-il après le traitement (contention) ?'],
+      ], 'Les flèches changent l’ordre.', { long: [] }),
+      cost_title: T('Titre « Tarif et remboursement »', 'Tarif et *remboursement*'),
+      cost_text: R('Texte « Tarif et remboursement »', "<p>Les tarifs de la consultation et du bilan sont rappelés ci-contre. Avant 16 ans, les traitements commencés sont pris en charge en partie par l'Assurance maladie, sur accord préalable. Un devis détaillé vous est remis avant tout traitement, à transmettre à votre mutuelle.</p>"),
+      after_title: T('Titre « Et ensuite ? »', 'Et *ensuite* ?'),
+      after_text: R('Texte « Et ensuite ? »', "<p>Après le bilan, l'orthodontiste vous présente le diagnostic, les solutions possibles et le devis. Le traitement ne commence jamais sans votre accord.</p>"),
+      cta_title: T('Titre encadré final', 'Prêt(e) pour *votre rendez-vous* ?'),
+      cta_text: A('Texte encadré final', 'Réservez en ligne à toute heure, ou appelez le secrétariat aux horaires d’ouverture.'),
+    },
+  },
+
   urgences: {
     path: '/urgences-appareil-orthodontique',
     title: 'Urgences & conseils pendant le traitement',
@@ -436,11 +487,21 @@ const pages = {
         ['Le fil de contention est décollé ou cassé', 'Contention', 'Ne tirez pas dessus. Si vous avez une gouttière de contention, portez-la jour et nuit en attendant le rendez-vous.', 'Appelez le cabinet rapidement : les dents peuvent se déplacer.'],
         ['Un disjoncteur ou un appareil amovible est décollé ou cassé', 'Appareil d’enfant', 'Ne forcez pas. Conservez les morceaux. Pour un disjoncteur, n’activez plus la vis tant que le cabinet ne l’a pas vu.', 'Appelez le cabinet.'],
         ['Choc sur les dents, dent cassée ou déplacée, gonflement', 'Tous', 'Voir l’encadré « Urgence vraie » en haut de page.', 'Urgence : appelez le cabinet immédiatement, ou le 15 en dehors des horaires.'],
-      ], 'Colonne « Quand appeler » : commencez par « Urgence » pour une pastille rouge, « Appelez » pour une pastille orange, sinon la pastille est verte (peut attendre). Colonne « Appareil » : Bagues, Aligneurs, Contention, Appareil d’enfant ou Tous.'),
+      ], 'Colonne « Quand appeler » : commencez par « Urgence » pour une pastille rouge, « Appelez » pour une pastille orange, sinon la pastille est verte (peut attendre). Colonne « Appareil » : Bagues, Aligneurs, Contention, Appareil d’enfant ou Tous. Les flèches changent l’ordre d’affichage.', { long: [2, 3] }),
+      list_title: T('Titre de la liste', 'Que se passe-t-il ?'),
+      filter_all: T('Bouton « tous les appareils »', 'Tous les appareils'),
+      label_urgent: T('Libellé pastille rouge', 'Urgence'),
+      label_call: T('Libellé pastille orange', 'Appelez le cabinet'),
+      label_wait: T('Libellé pastille verte', 'Peut attendre'),
+      col_wait: T('Intitulé « En attendant »', 'En attendant'),
+      col_call: T('Intitulé « Quand appeler »', 'Quand appeler'),
+      call_button: T('Bouton d’appel (le numéro est ajouté automatiquement)', 'Appeler le'),
       kit_title: T('Titre trousse', 'La trousse à garder *sur soi*'),
       kit_text: R('Contenu trousse', "<ul><li>De la cire orthodontique (remise au cabinet ou en pharmacie).</li><li>Une brosse à dents de voyage et des brossettes interdentaires.</li><li>Un petit miroir.</li><li>Le boîtier de vos gouttières, pour ne jamais les envelopper dans une serviette.</li><li>Votre antalgique habituel.</li></ul>"),
       prevention_title: T('Titre prévention', 'Éviter *les incidents*'),
       prevention_text: R('Conseils de prévention', "<ul><li>Évitez les aliments durs ou collants (caramels, chewing-gums, croûtes de pain dur) et coupez les fruits durs en petits morceaux.</li><li>Ne mordillez pas stylos ni ongles.</li><li>Portez un protège-dents pour les sports de contact.</li><li>Retirez vos gouttières pour manger et boire autre chose que de l’eau.</li></ul>"),
+      cta_title: T('Titre encadré final', 'Un doute ? *Appelez-nous.*'),
+      cta_text: A('Texte encadré final', 'Le secrétariat vous indique la marche à suivre et, si besoin, vous propose un rendez-vous rapidement.'),
     },
   },
 

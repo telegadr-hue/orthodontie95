@@ -29,7 +29,10 @@ function navItems() {
       { key: 'avantapres', href: pages.avantapres.path, label: 'Avant / après' },
       { key: 'urgences', href: pages.urgences.path, label: 'Urgences & conseils' },
     ] },
-    { key: 'parcours', href: pages.parcours.path, label: '1re consultation' },
+    { key: 'parcours', href: pages.parcours.path, label: '1re consultation', children: [
+      { key: 'parcours', href: pages.parcours.path, label: 'Le parcours de soins' },
+      { key: 'premiere', href: pages.premiere.path, label: 'Préparer ma première consultation' },
+    ] },
     { key: 'honoraires', href: pages.honoraires.path, label: 'Honoraires' },
     { key: 'videos', href: pages.videos.path, label: 'Vidéos & conseils', short: true },
     { key: 'blog', href: pages.blog.path, label: 'Blog' },
@@ -108,6 +111,7 @@ function footer(p, blocksFooter = {}) {
         <li><a href="${pages.traitements.path}">Traitements</a></li>
         <li><a href="${pages.avantapres.path}">Avant / après</a></li>
         <li><a href="${pages.faq.path}">Questions fréquentes</a></li>
+        <li><a href="${pages.premiere.path}">Préparer ma 1re consultation</a></li>
         <li><a href="${pages.urgences.path}">Urgences & conseils</a></li>
         <li><a href="${pages.videos.path}">Vidéos & conseils</a></li>
         <li><a href="${p.youtubeUrl}" target="_blank" rel="noopener">Chaîne YouTube ${icon.external}</a></li>

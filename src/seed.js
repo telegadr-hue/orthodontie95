@@ -46,6 +46,7 @@ const defaultPractice = {
 
 const APPAREIL_ANSWER_OLD = 'Appelez le cabinet au {{telephone}} : le secrétariat vous indiquera la marche à suivre et, si besoin, un rendez-vous. L’assistant en ligne ne peut pas donner d’avis sur votre situation.';
 const APPAREIL_ANSWER = 'Consultez la page « Urgences & conseils » du site : elle indique, incident par incident, que faire en attendant et quand appeler. En cas de doute, appelez le cabinet au {{telephone}}. Choc, dent cassée ou gonflement en dehors des horaires : composez le 15.';
+const BRING_ANSWER = 'Pensez à apporter votre carte Vitale, votre carte de mutuelle, le courrier de votre dentiste s’il vous a orienté, vos radiographies récentes si vous en avez, la liste de vos traitements en cours et, pour un enfant, son carnet de santé. Un parent doit accompagner un patient mineur. La check-list complète est sur la page « Préparer ma première consultation ».';
 const SAMEDI_ANSWER = 'Non, le cabinet est fermé le samedi et le dimanche. Vous pouvez réserver en ligne sur Doctolib à toute heure. Horaires complets : {{horaires}}';
 
 const faqSeed = [
@@ -54,6 +55,7 @@ const faqSeed = [
   ['Rendez-vous & accès', 'Où se trouve le cabinet et comment y accéder ?', 'Le cabinet se trouve au {{adresse}}. {{acces}}', 1],
   ['Rendez-vous & accès', 'Le cabinet est-il ouvert le samedi ?', SAMEDI_ANSWER, 0],
   ['Première consultation', 'Comment se passe la première consultation ?', 'La consultation initiale dure en général 15 à 20 minutes. Le praticien écoute votre demande, examine les dents, les mâchoires et le visage, puis indique si un traitement est nécessaire et à quel moment. S’il est trop tôt, notamment chez l’enfant, une surveillance est proposée tous les 6, 9 ou 12 mois.', 0],
+  ['Première consultation', 'Que dois-je apporter à la première consultation ?', BRING_ANSWER, 0],
   ['Première consultation', 'Combien coûte la première consultation ?', 'La première consultation est à 23 €. Le bilan orthodontique complet (empreintes 3D, radiographies, plan de traitement) est à 180 €.', 1],
   ['Première consultation', 'Que comprend le bilan orthodontique ?', 'Le bilan comprend des empreintes numériques réalisées avec une caméra 3D (sans pâte), une radiographie panoramique et une téléradiographie de profil, ainsi que des photos des dents et du visage. L’orthodontiste analyse ensuite ces données et vous présente ses conclusions et un devis lors d’un rendez-vous dédié.', 0],
   ['Enfants', 'À quel âge faut-il faire consulter son enfant ?', 'Un premier bilan est recommandé dès 6 ou 7 ans. Seuls 15 % environ des enfants vus à cet âge ont besoin d’un traitement immédiat ; pour les autres, une simple surveillance suffit.', 0],
@@ -98,17 +100,18 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 5;
+const DATA_VERSION = 6;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
   { id: 'code', label: 'Code d’entrée (2018) : à afficher publiquement ou non (masqué pour le moment).', done: false },
   { id: 'tarifs', label: 'Relire la grille d’honoraires et le texte sur les remboursements.', done: false },
-  { id: 'faq', label: 'Relire les 20 questions de la FAQ et cocher « réponse officielle » pour celles à citer mot pour mot.', done: false },
+  { id: 'faq', label: 'Relire les questions de la FAQ et cocher « réponse officielle » pour celles à citer mot pour mot.', done: false },
   { id: 'bios', label: 'Relire les biographies des praticiens (orthographe « Narcisa » / « Narcissa », diplômes).', done: false },
   { id: 'linguale', label: 'Orthodontie linguale : confirmer qu’elle est proposée au cabinet.', done: false },
   { id: 'mentions', label: 'Mentions légales : RPPS, Ordre, directeur de la publication.', done: false },
   { id: 'photos', label: 'Photos en basse définition à remplacer (scanner, aligneurs, avant/après 1 et 4, logo).', done: false },
+  { id: 'premiere', label: 'Page « Préparer ma première consultation » : documents à apporter, présence d’un parent, déroulé.', done: false },
   { id: 'urgences', label: 'Page « Urgences & conseils » : consignes à valider par les praticiens (cire, fil, gouttière, contention, numéro 15).', done: false },
   { id: 'blog', label: 'Article de blog d’exemple rédigé à partir des textes du cabinet : relire ou retirer.', done: false },
 ];
@@ -223,10 +226,31 @@ function migrateV5() {
   console.log('[seed] Données mises à jour (version 5 : page Urgences & conseils).');
 }
 
+/** v6 — page Préparer ma première consultation : question de FAQ, liste de validation. */
+function migrateV6() {
+  const version = getSetting('data_version', 1);
+  if (version >= 6 || !getSetting('seeded_collections')) return;
+  const exists = db.prepare('SELECT published FROM faq').all().some((r) => (JSON.parse(r.published || 'null') || {}).question === 'Que dois-je apporter à la première consultation ?');
+  if (!exists) {
+    const row = db.prepare("SELECT MIN(sort) s FROM faq WHERE category = 'Première consultation'").get();
+    db.prepare('INSERT INTO faq (category, sort, verbatim, published, updated_at, updated_by) VALUES (?,?,?,?,datetime(\'now\'),?)')
+      .run('Première consultation', Math.max(1, (row?.s || 60) - 5), 0, S({ question: 'Que dois-je apporter à la première consultation ?', answer: BRING_ANSWER }), 'mise à jour');
+  }
+  const list = getSetting('checklist', []) || [];
+  if (!list.some((c) => c.id === 'premiere')) {
+    const i = list.findIndex((c) => c.id === 'urgences');
+    list.splice(i >= 0 ? i : list.length, 0, CHECKLIST.find((c) => c.id === 'premiere'));
+    setSetting('checklist', list, 'mise à jour');
+  }
+  setSetting('data_version', 6, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 6 : page Préparer ma première consultation).');
+}
+
 async function seed() {
   migrate();
   await migrateV4();
   migrateV5();
+  migrateV6();
   // Coordonnées
   if (!getSetting('practice')) setSetting('practice', defaultPractice, 'système');
 

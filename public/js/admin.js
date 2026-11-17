@@ -36,19 +36,24 @@
   $$('[data-rows]').forEach(function (fs) {
     var body = $('[data-rows-body]', fs);
     fs.addEventListener('click', function (e) {
+      var row = e.target.closest('[data-row]');
       var rm = e.target.closest('[data-row-remove]');
       if (rm) {
         var rows = $$('[data-row]', body);
-        if (rows.length > 1) rm.closest('[data-row]').remove();
-        else $$('input', rows[0]).forEach(function (i) { i.value = ''; });
+        if (rows.length > 1) row.remove();
+        else $$('input, textarea', rows[0]).forEach(function (i) { i.value = ''; });
         markDirty();
-      }
-      if (e.target.closest('[data-row-add]')) {
+      } else if (e.target.closest('[data-row-up]') && row.previousElementSibling) {
+        body.insertBefore(row, row.previousElementSibling); markDirty(); e.target.focus();
+      } else if (e.target.closest('[data-row-down]') && row.nextElementSibling) {
+        body.insertBefore(row.nextElementSibling, row); markDirty(); e.target.focus();
+      } else if (e.target.closest('[data-row-add]')) {
         var last = $$('[data-row]', body).pop();
         var clone = last.cloneNode(true);
-        $$('input', clone).forEach(function (i) { i.value = ''; });
+        $$('input, textarea', clone).forEach(function (i) { i.value = ''; });
         body.appendChild(clone);
-        $('input', clone).focus();
+        $('input, textarea', clone).focus();
+        markDirty();
       }
     });
   });

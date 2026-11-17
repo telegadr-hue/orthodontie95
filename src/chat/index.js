@@ -74,6 +74,9 @@ function knowledge({ preview = false } = {}) {
   }).join('\n\n');
   const parcours = store.pageContent('parcours', preview);
   const urg = store.pageContent('urgences', preview);
+  const prem = store.pageContent('premiere', preview);
+  const premText = [`À apporter : ${(prem.bring_items || []).filter((r) => r[0]).map((r) => r[0]).join(' ; ')}.`,
+    `Qui vient : ${store.plain(prem.who_text)}`, `Pendant le rendez-vous : ${store.plain(prem.during_text)}`].join('\n');
   const urgText = [`Urgence vraie : ${store.plain(store.fill(urg.alert_text, p, 'text'))}`,
     ...(urg.situations || []).filter((r) => r[0]).map((r) => `- ${r[0]} (${r[1]}) — en attendant : ${r[2]} — quand appeler : ${r[3]}`)].join('\n');
   const practiceText = [
@@ -84,7 +87,7 @@ function knowledge({ preview = false } = {}) {
     `Prise de rendez-vous : en ligne sur Doctolib (bouton « Prendre rendez-vous ») ou par téléphone.`,
   ].join('\n');
   const parcoursText = [1, 2, 3].map((n) => `Étape ${n} — ${parcours[`step${n}_title`]} (${parcours[`step${n}_meta`]}) : ${store.plain(parcours[`step${n}_text`])}`).join('\n');
-  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}\n\n## Urgences et incidents d'appareil (page ${pages.urgences.path})\n${urgText}` };
+  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}\n\n## Préparer la première consultation (page ${pages.premiere.path})\n${premText}\n\n## Urgences et incidents d'appareil (page ${pages.urgences.path})\n${urgText}` };
 }
 
 function rankFaq(question, faq) {

@@ -30,6 +30,7 @@ const routes = {
   faq: (ctx) => views.faqPage(ctx),
   contact: (ctx) => views.contact(ctx),
   urgences: (ctx) => views.urgences(ctx),
+  premiere: (ctx) => views.premiere(ctx),
   mentions: (ctx) => views.simple(ctx, 'mentions'),
   confidentialite: (ctx) => views.simple(ctx, 'confidentialite'),
 };

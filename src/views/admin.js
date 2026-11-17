@@ -101,8 +101,28 @@ function imageField(name, label, value, library, opts = {}) {
 </fieldset>`;
 }
 
-function rowsField(name, label, rows, columns, help) {
+function rowsField(name, label, rows, columns, help, opts = {}) {
   const list = rows && rows.length ? rows : [columns.map(() => '')];
+  const long = opts.long || [];
+  if (long.length) {
+    // Présentation en fiches : une fiche par ligne, colonnes longues en zones de texte, ordre modifiable
+    return html`<fieldset class="a-field a-rows a-rows-cards" data-rows="${name}">
+  <legend>${label}</legend>
+  ${help ? html`<p class="a-help">${help}</p>` : ''}
+  <div class="a-rows-body" data-rows-body>
+    ${list.map((r) => html`<div class="a-row-card" data-row>
+      <div class="a-row-card-head"><span class="a-row-num"></span>
+        <button type="button" class="a-icon-btn" data-row-up aria-label="Monter">↑</button>
+        <button type="button" class="a-icon-btn" data-row-down aria-label="Descendre">↓</button>
+        <button type="button" class="a-icon-btn" data-row-remove aria-label="Supprimer">×</button></div>
+      ${columns.map((c, i) => html`<label class="a-row-field"><span>${c}</span>${long.includes(i)
+        ? html`<textarea name="${name}__c${i}" rows="3">${r[i] || ''}</textarea>`
+        : html`<input type="text" name="${name}__c${i}" value="${r[i] || ''}">`}</label>`)}
+    </div>`)}
+  </div>
+  <button type="button" class="a-btn a-btn-secondary a-btn-small" data-row-add>+ Ajouter une ligne</button>
+</fieldset>`;
+  }
   return html`<fieldset class="a-field a-rows" data-rows="${name}" data-cols="${columns.length}">
   <legend>${label}</legend>
   ${help ? html`<p class="a-help">${help}</p>` : ''}
@@ -124,7 +144,7 @@ function pageList(pending) {
   const groups = [
     ['Pages principales', ['accueil', 'cabinet', 'traitements', 'parcours', 'honoraires', 'contact']],
     ['Pages traitements', treatmentKeys],
-    ['Rubriques', ['urgences', 'avantapres', 'videos', 'blog', 'faq']],
+    ['Rubriques', ['premiere', 'urgences', 'avantapres', 'videos', 'blog', 'faq']],
     ['Pages légales', ['mentions', 'confidentialite']],
   ];
   return groups.map(([title, keys]) => html`<section class="a-card"><h2>${title}</h2><ul class="a-list">

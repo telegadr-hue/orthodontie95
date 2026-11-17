@@ -77,6 +77,9 @@
     });
   });
 
+  // ---------------------------------------------------------------- Impression (check-list première consultation)
+  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+
   // ---------------------------------------------------------------- Urgences : filtre par appareil
   var urgFilters = $('[data-urg-filters]');
   if (urgFilters) {

@@ -182,3 +182,13 @@ trix-editor h1 { font-size: 1.3rem; }
 .a-conv-a { color: var(--soft); margin: 0 0 12px; border-left: 3px solid var(--line); padding-left: 12px; }
 .a-highlight { border-color: var(--gold); background: #fffaf3; }
 .a-row-actions form { display: inline-flex; gap: 6px; }
+.a-rows-cards .a-rows-body { counter-reset: row; display: grid; gap: 10px; margin-bottom: 10px; }
+.a-row-card { counter-increment: row; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fcfbf9; display: grid; gap: 10px; }
+.a-row-card-head { display: flex; align-items: center; gap: 6px; }
+.a-row-num { margin-right: auto; font-weight: 700; color: var(--ink); }
+.a-row-num::before { content: 'Ligne ' counter(row); }
+.a-row-card .a-icon-btn { width: 36px; height: 36px; font-size: 1.05rem; }
+.a-row-field { display: grid; gap: 4px; }
+.a-row-field > span { font-size: .82rem; font-weight: 600; color: var(--soft); }
+.a-row-field input, .a-row-field textarea { width: 100%; min-height: 42px; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; color: var(--ink); background: #fff; resize: vertical; }
+.a-row-field input:focus, .a-row-field textarea:focus { outline: none; border-color: var(--gold-ink); }

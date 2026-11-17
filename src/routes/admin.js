@@ -231,7 +231,7 @@ router.get('/pages/:key', (req, res, next) => {
     const name = `f_${f}`;
     const label = html`${def.label}${pending.includes(f) ? html` <span class="a-badge a-badge-draft">modifié</span>` : ''}`;
     if (def.type === 'image') return A.imageField(name, label, value, lib);
-    if (def.type === 'rows') return A.rowsField(name, label, value, def.columns, def.help);
+    if (def.type === 'rows') return A.rowsField(name, label, value, def.columns, def.help, { long: def.long });
     return A.field(name, label, value, { type: def.type === 'text' ? 'text' : def.type, help: def.help, rows: def.type === 'textarea' ? 3 : undefined, counter: def.seo ? (f === 'seo_title' ? 60 : 155) : undefined });
   };
   const content = Object.entries(page.sections).filter(([, d]) => !d.seo);

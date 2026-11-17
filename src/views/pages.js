@@ -110,14 +110,6 @@ function home(ctx) {
   const cs = store.cases(ctx.preview)[0];
   const post = store.publishedPosts()[0];
   const st = store.todayStatus(p);
-  const starts = [
-    ['Mon enfant a 6 ou 7 ans : faut-il déjà consulter ?', 'Un bilan de croissance, rarement un appareil.', 'precoce'],
-    ['Adulte, je voudrais un traitement discret.', 'Aligneurs transparents ou bagues céramiques.', 'invisalign'],
-    ['Je serre ou je grince des dents.', 'La gouttière de libération occlusale.', 'bruxisme'],
-    ['C’est ma première consultation.', 'Déroulé, durée, ce qu’il faut prévoir.', 'parcours'],
-    ['Combien cela va-t-il coûter ?', 'Honoraires indicatifs et remboursements.', 'honoraires'],
-    ['Mon appareil est décollé ou me blesse.', 'Que faire en attendant, et quand appeler.', 'urgences'],
-  ];
   const body = html`
 <section class="hero wrap">
   <div class="hero-text">
@@ -147,7 +139,7 @@ function home(ctx) {
     <p>${c.start_lead}</p>
   </div>
   <ol class="start-list">
-    ${starts.map(([q, a, k]) => html`<li><a href="${pages[k].path}"><span class="start-q">${q}</span><span class="start-a">${a}</span>${icon.arrow}</a></li>`)}
+    ${(c.start_items || []).filter((r) => r[0]).map(([q, a, href]) => html`<li><a href="${/^\/(?!\/)/.test(href || '') ? href : '/'}"><span class="start-q">${q}</span><span class="start-a">${a}</span>${icon.arrow}</a></li>`)}
   </ol>
 </section>
 
@@ -391,6 +383,7 @@ ${pageHead(c, { actions: html`<div class="hero-actions">${rdvButton(p, 'btn btn-
   <div class="prepare-box">
     <h2>${c.prepare_title}</h2>
     <div class="prose">${rich(c.prepare_text, p)}</div>
+    <a class="text-link" href="${pages.premiere.path}">La check-list complète à imprimer ${icon.arrow}</a>
   </div>
   <dl class="prepare-fees">
     ${fees.slice(0, 2).map((f) => html`<div><dt>${f[0]}</dt><dd>${f[2]}</dd></div>`)}
@@ -515,12 +508,63 @@ ${ctaBand(p, 'Une *question* ?', 'Prenez rendez-vous pour en parler avec votre o
   });
 }
 
+// ---------------------------------------------------------------- Préparer ma première consultation
+function premiere(ctx) {
+  const p = ctx.practice;
+  const c = store.pageContent('premiere', ctx.preview);
+  const fees = (store.pageContent('honoraires', ctx.preview).fees || []).slice(0, 2);
+  const st = store.todayStatus(p);
+  const trail = [{ label: pages.parcours.title, href: pages.parcours.path }, { label: pages.premiere.title, href: pages.premiere.path }];
+  const check = (text, extra) => html`<li><label class="chk"><input type="checkbox"><span class="chk-box" aria-hidden="true"></span><span><span class="chk-text">${text}</span>${extra ? html`<span class="chk-why">${extra}</span>` : ''}</span></label></li>`;
+  const body = html`
+${crumbs(trail)}
+<div class="print-only print-head">
+  <p><strong>${p.name}</strong> — ${store.addressLine(p)} — ${p.phone}</p>
+  <p>${store.accessLine(p)}</p>
+</div>
+${pageHead(c, { actions: html`<div class="hero-actions no-print">${rdvButton(p, 'btn btn-primary btn-large')}<button type="button" class="btn btn-ghost btn-large" data-print>${c.print_button}</button></div>` })}
+<div class="wrap prep-grid">
+  <div class="prep-main">
+    <section class="prep-block">
+      <h2>${em(c.bring_title)}</h2>
+      <ul class="chk-list">${(c.bring_items || []).filter((r) => r[0]).map((r) => check(r[0], r[1]))}</ul>
+    </section>
+    <section class="prep-block prep-two">
+      <div><h2>${em(c.who_title)}</h2><div class="prose">${rich(c.who_text, p)}</div></div>
+      <div><h2>${em(c.during_title)}</h2><div class="prose">${rich(c.during_text, p)}</div></div>
+    </section>
+    <section class="prep-block">
+      <h2>${em(c.questions_title)}</h2>
+      <ul class="chk-list chk-questions">${(c.questions_items || []).filter((r) => r[0]).map((r) => check(r[0]))}</ul>
+    </section>
+    <section class="prep-block prep-two">
+      <div><h2>${em(c.cost_title)}</h2><div class="prose">${rich(c.cost_text, p)}</div></div>
+      <div><h2>${em(c.after_title)}</h2><div class="prose">${rich(c.after_text, p)}</div><a class="text-link no-print" href="${pages.parcours.path}">Le parcours de soins en détail ${icon.arrow}</a></div>
+    </section>
+  </div>
+  <aside class="prep-aside">
+    <div class="prep-card">
+      <p class="prep-card-label">Votre rendez-vous</p>
+      <dl class="prep-fees">${fees.map((f) => html`<div><dt>${f[0]}</dt><dd>${f[2]}</dd></div>`)}</dl>
+      <p class="prep-addr">${icon.pin} <span>${p.street}, ${p.postalCode} ${p.city}<br><span class="muted">${store.accessLine(p)}</span></span></p>
+      <p class="prep-today"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} : ${st.text}</p>
+      <div class="no-print prep-actions">${rdvButton(p, 'btn btn-primary btn-block')}<a class="btn btn-ghost btn-block" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a></div>
+      <a class="text-link no-print" href="${pages.contact.path}">Plan d’accès et horaires ${icon.arrow}</a>
+    </div>
+  </aside>
+</div>
+${ctaBand(p, c.cta_title, c.cta_text)}`;
+  return layout({ ...base(ctx, 'premiere', c), body, ld: [crumbsLd(trail), {
+    '@context': 'https://schema.org', '@type': 'HowTo', name: plainTitle(c.hero_title), description: c.hero_lead, inLanguage: 'fr-FR',
+    supply: (c.bring_items || []).filter((r) => r[0]).map((r) => ({ '@type': 'HowToSupply', name: r[0] })),
+    step: [{ '@type': 'HowToStep', name: plainTitle(c.bring_title), text: (c.bring_items || []).map((r) => r[0]).join(', ') },
+      { '@type': 'HowToStep', name: plainTitle(c.during_title), text: store.plain(c.during_text) },
+      { '@type': 'HowToStep', name: plainTitle(c.after_title), text: store.plain(c.after_text) }],
+  }] });
+}
+
 // ---------------------------------------------------------------- Urgences & conseils
-const LEVELS = {
-  urgent: { label: 'Urgence', cls: 'lvl-urgent' },
-  call: { label: 'Appelez le cabinet', cls: 'lvl-call' },
-  wait: { label: 'Peut attendre', cls: 'lvl-wait' },
-};
+const LEVEL_CLS = { urgent: 'lvl-urgent', call: 'lvl-call', wait: 'lvl-wait' };
 function levelOf(text) {
   const t = String(text || '').trim().toLowerCase();
   if (t.startsWith('urgence')) return 'urgent';
@@ -533,6 +577,7 @@ function urgences(ctx) {
   const p = ctx.practice;
   const c = store.pageContent('urgences', ctx.preview);
   const rows = (c.situations || []).filter((r) => r[0]);
+  const LEVELS = { urgent: { label: c.label_urgent, cls: LEVEL_CLS.urgent }, call: { label: c.label_call, cls: LEVEL_CLS.call }, wait: { label: c.label_wait, cls: LEVEL_CLS.wait } };
   const appliances = [...new Set(rows.map((r) => r[1]).filter((a) => a && applianceKey(a) !== 'tous'))];
   const vids = store.videos('urgences');
   const trail = [{ label: pages.urgences.title, href: pages.urgences.path }];
@@ -543,7 +588,7 @@ ${crumbs(trail)}
     <p class="kicker">${c.hero_kicker}</p>
     <h1>${em(c.hero_title)}</h1>
     <p class="lead">${c.hero_lead}</p>
-    <div class="hero-actions"><a class="btn btn-primary btn-large" href="${store.telHref(p.phone)}">${icon.phone} Appeler le ${p.phone}</a></div>
+    <div class="hero-actions"><a class="btn btn-primary btn-large" href="${store.telHref(p.phone)}">${icon.phone} ${c.call_button} ${p.phone}</a></div>
   </div>
   <aside class="urg-alert" aria-labelledby="urg-alert-title">
     <p class="urg-alert-tag">!</p>
@@ -554,9 +599,9 @@ ${crumbs(trail)}
 
 <section class="wrap urg-list" aria-labelledby="urg-list-title">
   <div class="urg-toolbar">
-    <h2 id="urg-list-title" class="section-title">Que se passe-t-il ?</h2>
+    <h2 id="urg-list-title" class="section-title">${em(c.list_title)}</h2>
     <div class="urg-filters" role="group" aria-label="Filtrer par appareil" data-urg-filters>
-      <button type="button" aria-pressed="true" data-urg-filter="">Tous les appareils</button>
+      <button type="button" aria-pressed="true" data-urg-filter="">${c.filter_all}</button>
       ${appliances.map((a) => html`<button type="button" aria-pressed="false" data-urg-filter="${applianceKey(a)}">${a}</button>`)}
     </div>
     <ul class="urg-legend" aria-label="Légende">
@@ -567,8 +612,8 @@ ${crumbs(trail)}
     ${rows.map((r, i) => { const lv = LEVELS[levelOf(r[3])]; return html`<details class="urg-item" id="incident-${i + 1}" data-urg-appliance="${applianceKey(r[1])}"${levelOf(r[3]) === 'urgent' ? raw(' open') : ''}>
       <summary><span class="lvl-dot ${lv.cls}" aria-hidden="true"></span><span class="urg-title">${r[0]}</span><span class="urg-tags"><span class="urg-tag">${r[1] || 'Tous'}</span><span class="urg-level ${lv.cls}">${lv.label}</span></span></summary>
       <div class="urg-body">
-        <div><h3>En attendant</h3><p>${r[2]}</p></div>
-        <div><h3>Quand appeler</h3><p>${r[3]}</p>${levelOf(r[3]) !== 'wait' ? html`<a class="text-link" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a>` : ''}</div>
+        <div><h3>${c.col_wait}</h3><p>${r[2]}</p></div>
+        <div><h3>${c.col_call}</h3><p>${r[3]}</p>${levelOf(r[3]) !== 'wait' ? html`<a class="text-link" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a>` : ''}</div>
       </div>
     </details>`; })}
   </div>
@@ -580,7 +625,7 @@ ${crumbs(trail)}
 </section>
 
 <div class="wrap">${videoQuestions(vids)}</div>
-${ctaBand(p, 'Un doute ? *Appelez-nous.*', 'Le secrétariat vous indique la marche à suivre et, si besoin, vous propose un rendez-vous rapidement.')}`;
+${ctaBand(p, c.cta_title, c.cta_text)}`;
   return layout({ ...base(ctx, 'urgences', c), body, ld: [crumbsLd(trail), {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: rows.map((r) => ({ '@type': 'Question', name: `${r[0]} : que faire ?`, acceptedAnswer: { '@type': 'Answer', text: `${r[2]} ${r[3]}` } })),
@@ -656,4 +701,4 @@ function notFound(ctx) {
   return layout({ practice: ctx.practice, title: 'Page introuvable | Orthodontie Montmorency', description: '', path: '/404', body, noindex: true });
 }
 
-module.exports = { urgences, home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };
+module.exports = { premiere, urgences, home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };
