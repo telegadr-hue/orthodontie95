@@ -68,17 +68,21 @@ radiographie, scanner, soins en cours, 4 cas avant/après.
 `téléchargement (12/13/26).jpeg`, `images.jpeg`, la photo « Vitaly Gariev », le visuel « Bureau de dentiste »,
 et la photo de l'article Wix d'exemple.
 
-## Contenus à valider avant publication
+## Décisions du cabinet (17 novembre 2026)
 
-Ils figurent aussi dans la liste à cocher du tableau de bord de l'espace cabinet.
+- **Horaires confirmés** : lundi 11h–18h30 ; mardi 10h–19h30 ; mercredi 9h–13h30 / 14h30–19h30 ; jeudi fermé ; vendredi 10h–19h30 ; samedi et dimanche fermés.
+- **Lien Doctolib confirmé** (fiche « …Telegat et Wanono et Laura Benchabat »).
+- **Mentions officielles reprises** : Invisalign® Diamond Provider, 4,9/5 avis vérifiés, + de 10 000 sourires accompagnés depuis 2004, avis patients de la maquette.
+- **Avant/après** : les 4 cas sont publiés (accords patients confirmés).
+- **Code d'entrée 2018** : décision reportée, masqué pour le moment.
 
-- **Horaires** : « Lun – Ven · 10h – 19h » dans l'en-tête, « Fermé Dimanche & Jeudi » et « Samedi sur RDV » dans le pied de page, « 9h – 19h » sur la page Contact. Saisis provisoirement : lundi, mardi, mercredi, vendredi 10h–19h ; jeudi fermé ; samedi sur rendez-vous.
-- **Lien Doctolib** (voir plus haut, la fiche mentionne aussi Laura Benchabat).
-- **Code d'entrée 2018** : affiché sur la maquette, masqué par défaut.
-- **Honoraires** et texte sur les remboursements.
-- **20 réponses de la FAQ**, rédigées à partir des textes de la maquette.
-- **Avant/après** : accord écrit des patients ; le cas « Traitement adulte par aligneurs » (visage reconnaissable) est masqué.
-- **Praticiens** : orthographe « Narcisa » (Doctolib) / « Narcissa » (ancien lien) ; diplômes ; la mention « Invisalign® Diamond Provider », le « 4,9/5 avis vérifiés », le « + de 10 000 sourires » et le témoignage patient de la maquette ne sont pas repris tant qu'ils ne sont pas justifiés (règles de communication des professions de santé).
-- **Orthodontie linguale** : confirmer qu'elle est proposée.
-- **Mentions légales** : RPPS, inscription à l'Ordre, directeur de la publication.
-- **Article de blog d'exemple** (« Faut-il consulter un orthodontiste dès 7 ans ? »), rédigé à partir des textes du cabinet.
+## Contenus à relire par le cabinet
+
+Tous les contenus sont en ligne ; ils figurent dans la liste à cocher du tableau de bord.
+
+- Honoraires et texte sur les remboursements.
+- Les 20 réponses de la FAQ (cocher « réponse officielle » pour les citations mot pour mot).
+- Orthodontie linguale : confirmer qu'elle est proposée.
+- Orthographe « Narcisa » (Doctolib) / « Narcissa » (ancien lien), biographies et diplômes.
+- Mentions légales : RPPS, inscription à l'Ordre, directeur de la publication.
+- Article de blog d'exemple (« Faut-il consulter un orthodontiste dès 7 ans ? »).

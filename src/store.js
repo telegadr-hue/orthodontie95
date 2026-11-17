@@ -48,14 +48,23 @@ function todayStatus(p, date) {
   const { day, minutes } = parisNow(date);
   const h = p.hours.find((x) => x.day === day);
   if (!h) return { day, text: '', open: false };
-  const m = h.text.match(/(\d{1,2})\s*h\s*(\d{2})?\s*[–-]\s*(\d{1,2})\s*h\s*(\d{2})?/);
-  let open = false;
-  if (m) {
-    const start = Number(m[1]) * 60 + Number(m[2] || 0);
-    const end = Number(m[3]) * 60 + Number(m[4] || 0);
-    open = minutes >= start && minutes < end;
+  const list = hourRanges(h.text);
+  const open = list.some((r) => minutes >= r.start && minutes < r.end);
+  return { day, text: h.text, open, hasRange: list.length > 0 };
+}
+/** « 9h – 13h30 / 14h30 – 19h30 » → [{start, end, opens:'09:00', closes:'13:30'}, …] (minutes depuis minuit) */
+function hourRanges(text) {
+  const out = [];
+  const re = /(\d{1,2})\s*[h:]\s*(\d{2})?\s*[–-]\s*(\d{1,2})\s*[h:]\s*(\d{2})?/g;
+  let m;
+  while ((m = re.exec(String(text || '')))) {
+    const pad = (n) => String(n).padStart(2, '0');
+    out.push({
+      start: Number(m[1]) * 60 + Number(m[2] || 0), end: Number(m[3]) * 60 + Number(m[4] || 0),
+      opens: `${pad(m[1])}:${m[2] || '00'}`, closes: `${pad(m[3])}:${m[4] || '00'}`,
+    });
   }
-  return { day, text: h.text, open, hasRange: !!m };
+  return out;
 }
 
 /** Remplace {{telephone}}, {{adresse}}, {{acces}}, {{horaires}}, {{doctolib}}, {{email}} */
@@ -129,6 +138,6 @@ function postBySlug(slug, preview = false) {
 }
 
 module.exports = {
-  cleanRich, plain, practice, addressLine, accessLine, hoursText, telHref, todayStatus, fill, DAYS,
+  cleanRich, plain, practice, addressLine, accessLine, hoursText, telHref, todayStatus, hourRanges, fill, DAYS,
   pageContent, pendingDrafts, faqList, videos, cases, publishedPosts, postBySlug, postFromRow,
 };

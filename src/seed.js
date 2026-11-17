@@ -12,6 +12,17 @@ const SEED_DIR = path.join(__dirname, '..', 'seed', 'images');
 
 const DOCTOLIB = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true';
 
+// Horaires confirmés par le cabinet (novembre 2026)
+const CONFIRMED_HOURS = [
+  { day: 'Lundi', text: '11h – 18h30' },
+  { day: 'Mardi', text: '10h – 19h30' },
+  { day: 'Mercredi', text: '9h – 13h30 / 14h30 – 19h30' },
+  { day: 'Jeudi', text: 'Fermé' },
+  { day: 'Vendredi', text: '10h – 19h30' },
+  { day: 'Samedi', text: 'Fermé' },
+  { day: 'Dimanche', text: 'Fermé' },
+];
+
 const defaultPractice = {
   name: "Cabinet d'orthodontie Wanono & Telegat",
   practitioners: 'Dr Jérôme Wanono & Dr Narcisa Telegat',
@@ -28,24 +39,18 @@ const defaultPractice = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=99+avenue+Charles+de+Gaulle+95160+Montmorency',
   lat: '48.977373',
   lng: '2.313908',
-  hours: [
-    { day: 'Lundi', text: '10h – 19h' },
-    { day: 'Mardi', text: '10h – 19h' },
-    { day: 'Mercredi', text: '10h – 19h' },
-    { day: 'Jeudi', text: 'Fermé' },
-    { day: 'Vendredi', text: '10h – 19h' },
-    { day: 'Samedi', text: 'Sur rendez-vous' },
-    { day: 'Dimanche', text: 'Fermé' },
-  ],
+  hours: CONFIRMED_HOURS,
   hoursNote: 'Prise de rendez-vous en ligne 24 h/24 sur Doctolib.',
-  hoursConfirmed: false,
+  hoursConfirmed: true,
 };
+
+const SAMEDI_ANSWER = 'Non, le cabinet est fermé le samedi et le dimanche. Vous pouvez réserver en ligne sur Doctolib à toute heure. Horaires complets : {{horaires}}';
 
 const faqSeed = [
   ['Rendez-vous & accès', 'Comment prendre rendez-vous ?', 'Le plus simple est de réserver en ligne sur Doctolib, à toute heure : {{doctolib}}. Vous pouvez aussi appeler le secrétariat au {{telephone}} pendant les horaires d’ouverture.', 1],
   ['Rendez-vous & accès', 'Quels sont les horaires du cabinet ?', 'Le cabinet est ouvert : {{horaires}}', 1],
   ['Rendez-vous & accès', 'Où se trouve le cabinet et comment y accéder ?', 'Le cabinet se trouve au {{adresse}}. {{acces}}', 1],
-  ['Rendez-vous & accès', 'Le cabinet est-il ouvert le samedi ?', 'Le samedi, le cabinet reçoit uniquement sur rendez-vous. Horaires complets : {{horaires}}', 0],
+  ['Rendez-vous & accès', 'Le cabinet est-il ouvert le samedi ?', SAMEDI_ANSWER, 0],
   ['Première consultation', 'Comment se passe la première consultation ?', 'La consultation initiale dure en général 15 à 20 minutes. Le praticien écoute votre demande, examine les dents, les mâchoires et le visage, puis indique si un traitement est nécessaire et à quel moment. S’il est trop tôt, notamment chez l’enfant, une surveillance est proposée tous les 6, 9 ou 12 mois.', 0],
   ['Première consultation', 'Combien coûte la première consultation ?', 'La première consultation est à 23 €. Le bilan orthodontique complet (empreintes 3D, radiographies, plan de traitement) est à 180 €.', 1],
   ['Première consultation', 'Que comprend le bilan orthodontique ?', 'Le bilan comprend des empreintes numériques réalisées avec une caméra 3D (sans pâte), une radiographie panoramique et une téléradiographie de profil, ainsi que des photos des dents et du visage. L’orthodontiste analyse ensuite ces données et vous présente ses conclusions et un devis lors d’un rendez-vous dédié.', 0],
@@ -78,7 +83,7 @@ const caseSeed = [
   { img: 'cas1', title: 'Alignement complet', text: 'Encombrement des dents corrigé par un traitement orthodontique complet.', active: 1 },
   { img: 'cas2', title: 'Correction du sourire', text: 'Harmonisation de l’alignement et du sourire.', active: 1 },
   { img: 'cas4', title: 'Harmonisation', text: 'Fermeture des espaces et alignement des incisives.', active: 1 },
-  { img: 'cas3', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents. Visage reconnaissable : publication soumise à l’accord écrit du patient.', active: 0 },
+  { img: 'cas3', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
 ];
 
 async function seedImage(name, alt, map) {
@@ -91,7 +96,69 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
+const DATA_VERSION = 2;
+const CHECKLIST = [
+  { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
+  { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
+  { id: 'code', label: 'Code d’entrée (2018) : à afficher publiquement ou non (masqué pour le moment).', done: false },
+  { id: 'tarifs', label: 'Relire la grille d’honoraires et le texte sur les remboursements.', done: false },
+  { id: 'faq', label: 'Relire les 20 questions de la FAQ et cocher « réponse officielle » pour celles à citer mot pour mot.', done: false },
+  { id: 'bios', label: 'Relire les biographies des praticiens (orthographe « Narcisa » / « Narcissa », diplômes).', done: false },
+  { id: 'linguale', label: 'Orthodontie linguale : confirmer qu’elle est proposée au cabinet.', done: false },
+  { id: 'mentions', label: 'Mentions légales : RPPS, Ordre, directeur de la publication.', done: false },
+  { id: 'photos', label: 'Photos en basse définition à remplacer (scanner, aligneurs, avant/après 1 et 4, logo).', done: false },
+  { id: 'blog', label: 'Article de blog d’exemple rédigé à partir des textes du cabinet : relire ou retirer.', done: false },
+];
+
+/**
+ * Mises à jour des données d'une installation existante (ex. base déjà créée sur Render).
+ * Ne remplace jamais un contenu modifié par le cabinet : seulement les valeurs encore identiques à l'ancienne valeur par défaut.
+ */
+function migrate() {
+  const version = getSetting('data_version', 1);
+  if (version >= DATA_VERSION || !getSetting('practice')) return;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // v2 — horaires confirmés, mentions officielles, cas n°3 publié, liste de validation
+  const p = getSetting('practice');
+  const OLD_HOURS = [['Lundi', '10h – 19h'], ['Mardi', '10h – 19h'], ['Mercredi', '10h – 19h'], ['Jeudi', 'Fermé'], ['Vendredi', '10h – 19h'], ['Samedi', 'Sur rendez-vous'], ['Dimanche', 'Fermé']];
+  if (same(p.hours.map((h) => [h.day, h.text]), OLD_HOURS)) setSetting('practice', { ...p, hours: CONFIRMED_HOURS, hoursConfirmed: true }, 'mise à jour');
+
+  const blockUpdates = [
+    ['accueil.facts', [['Depuis 2004', 'à Montmorency'], ['2', 'orthodontistes exclusifs'], ['100 %', 'empreintes numériques'], ['24 h/24', 'prise de rendez-vous Doctolib']]],
+    ['accueil.cabinet_text', 'Un environnement clinique pensé pour votre confort et la précision de chaque geste, au cœur de Montmorency : stérilisation certifiée, empreintes optiques sans pâte, salles de soins privatives.'],
+    ['invisalign.facts', 'Port : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général'],
+  ];
+  for (const [key, oldValue] of blockUpdates) {
+    const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
+    const [pg, field] = key.split('.');
+    if (row && same(JSON.parse(row.published), oldValue)) {
+      db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S(pages[pg].sections[field].default), 'mise à jour', key);
+    }
+  }
+
+  for (const r of db.prepare('SELECT id, published FROM faq').all()) {
+    const d = JSON.parse(r.published || 'null');
+    if (d && d.answer === 'Le samedi, le cabinet reçoit uniquement sur rendez-vous. Horaires complets : {{horaires}}') {
+      db.prepare('UPDATE faq SET published = ? WHERE id = ?').run(S({ ...d, answer: SAMEDI_ANSWER }), r.id);
+    }
+  }
+
+  for (const r of db.prepare('SELECT id, published FROM cases').all()) {
+    const d = JSON.parse(r.published || 'null');
+    if (d && d.title === 'Traitement adulte par aligneurs') {
+      db.prepare('UPDATE cases SET active = 1, published = ? WHERE id = ?').run(S({ ...d, text: 'Traitement adulte par aligneurs transparents.' }), r.id);
+    }
+  }
+
+  const done = new Map((getSetting('checklist', []) || []).map((c) => [c.id, c.done]));
+  setSetting('checklist', CHECKLIST.map((c) => ({ ...c, done: c.done || !!done.get(c.id) })), 'mise à jour');
+  setSetting('data_version', DATA_VERSION, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 2).');
+}
+
 async function seed() {
+  migrate();
   // Coordonnées
   if (!getSetting('practice')) setSetting('practice', defaultPractice, 'système');
 
@@ -147,21 +214,9 @@ async function seed() {
     setSetting('seeded_collections', true, 'système');
   }
 
-  if (!getSetting('checklist')) {
-    setSetting('checklist', [
-      { id: 'horaires', label: 'Horaires : la maquette indique « lundi à vendredi » dans l’en-tête, une fermeture le jeudi dans le pied de page, 10h–19h en en-tête et 9h–19h sur la page Contact.', done: false },
-      { id: 'doctolib', label: 'Lien Doctolib : l’ancien lien redirige vers une fiche « cabinet des docteurs Narcisa Telegat et Jérôme Wanono et Laura Benchabat ». Confirmer le lien à utiliser.', done: false },
-      { id: 'code', label: 'Code d’entrée (2018) : à afficher publiquement ou non (masqué par défaut).', done: false },
-      { id: 'tarifs', label: 'Grille d’honoraires et texte sur les remboursements.', done: false },
-      { id: 'faq', label: 'Relire les 20 questions de la FAQ et cocher « réponse officielle » pour celles à citer mot pour mot.', done: false },
-      { id: 'avantapres', label: 'Avant/après : accord écrit des patients ; le cas « Traitement adulte par aligneurs » (visage reconnaissable) est masqué.', done: false },
-      { id: 'bios', label: 'Biographies et titres des praticiens (orthographe « Narcisa », diplômes, « Invisalign Diamond Provider » non repris).', done: false },
-      { id: 'linguale', label: 'Orthodontie linguale : confirmer qu’elle est proposée au cabinet.', done: false },
-      { id: 'mentions', label: 'Mentions légales : RPPS, Ordre, directeur de la publication.', done: false },
-      { id: 'photos', label: 'Photos en basse définition à remplacer (scanner, aligneurs, avant/après, logo).', done: false },
-      { id: 'blog', label: 'Article de blog d’exemple rédigé à partir des textes du cabinet : relire ou retirer.', done: false },
-    ], 'système');
-  }
+  if (!getSetting('checklist')) setSetting('checklist', CHECKLIST, 'système');
+
+  if (!getSetting('data_version')) setSetting('data_version', DATA_VERSION, 'système');
 
   await ensureAdmin();
 }

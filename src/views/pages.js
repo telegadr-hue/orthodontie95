@@ -208,6 +208,15 @@ ${cs ? html`<section class="ba-teaser wrap">
   ${compare(cs)}
 </section>` : ''}
 
+${c.avis_quote ? html`<section class="reviews wrap" aria-labelledby="avis-titre">
+  <div class="reviews-head">
+    <p class="kicker" id="avis-titre">${c.avis_kicker}</p>
+    <p class="reviews-note"><span class="stars" aria-hidden="true">★★★★★</span> ${c.avis_note}</p>
+  </div>
+  <figure class="review review-main"><blockquote><p>« ${c.avis_quote} »</p></blockquote>${c.avis_author ? html`<figcaption>${c.avis_author}</figcaption>` : ''}</figure>
+  ${c.avis_quote_2 ? html`<figure class="review review-side"><blockquote><p>« ${c.avis_quote_2} »</p></blockquote>${c.avis_author_2 ? html`<figcaption>${c.avis_author_2}</figcaption>` : ''}</figure>` : ''}
+</section>` : ''}
+
 ${post ? html`<section class="latest wrap">
   <p class="kicker">Du blog</p>
   <a class="latest-post" href="/blog/${post.slug}">

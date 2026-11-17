@@ -2,7 +2,7 @@
 const config = require('../config');
 const { html, raw } = require('../html');
 const { pages, treatmentKeys } = require('../content');
-const { telHref, todayStatus, addressLine } = require('../store');
+const { telHref, todayStatus, addressLine, hourRanges } = require('../store');
 const { mediaUrl } = require('../media');
 
 const icon = {
@@ -173,8 +173,7 @@ function businessLd(p, image) {
   const dayMap = { Lundi: 'Monday', Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday', Dimanche: 'Sunday' };
   const opening = [];
   for (const h of p.hours) {
-    const m = h.text.match(/(\d{1,2})\s*h\s*(\d{2})?\s*[–-]\s*(\d{1,2})\s*h\s*(\d{2})?/);
-    if (m) opening.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[h.day], opens: `${m[1].padStart(2, '0')}:${m[2] || '00'}`, closes: `${m[3].padStart(2, '0')}:${m[4] || '00'}` });
+    for (const r of hourRanges(h.text)) opening.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[h.day], opens: r.opens, closes: r.closes });
   }
   return {
     '@context': 'https://schema.org',
