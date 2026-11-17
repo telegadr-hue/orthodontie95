@@ -117,6 +117,19 @@ CREATE TABLE IF NOT EXISTS history (
 );
 `);
 
+// Évolutions du schéma (installations existantes)
+try { db.exec('ALTER TABLE faq ADD COLUMN public INTEGER NOT NULL DEFAULT 1'); } catch { /* déjà présente */ }
+db.exec(`CREATE TABLE IF NOT EXISTS chat_log (
+  id INTEGER PRIMARY KEY,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  question TEXT NOT NULL,
+  answer TEXT,
+  source TEXT NOT NULL,
+  faq_id INTEGER,
+  status TEXT NOT NULL DEFAULT 'new',
+  corrected_faq_id INTEGER
+)`);
+
 const J = (s) => (s == null ? null : JSON.parse(s));
 const S = (o) => (o == null ? null : JSON.stringify(o));
 const now = () => new Date().toISOString();

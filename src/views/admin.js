@@ -12,6 +12,8 @@ const NAV = [
   ['/admin/pages', 'Textes & photos', 'pages'],
   ['/admin/blog', 'Blog', 'blog'],
   ['/admin/faq', 'FAQ & bulle Q', 'faq'],
+  ['/admin/conversations', 'Conversations de Q', 'conversations'],
+  ['/admin/assistant', 'Réglages de Q', 'assistant'],
   ['/admin/avant-apres', 'Avant / après', 'cases'],
   ['/admin/videos', 'Vidéos', 'videos'],
   ['/admin/medias', 'Photos', 'medias'],
@@ -113,7 +115,7 @@ function rowsField(name, label, rows, columns, help) {
 }
 
 function statusBadge(s) {
-  const map = { published: ['Publié', 'ok'], draft: ['Brouillon', 'draft'], unpublished: ['Retiré du site', 'off'], pending: ['Modifications non publiées', 'draft'], inactive: ['Désactivée', 'off'], official: ['Réponse officielle', 'gold'] };
+  const map = { published: ['Publié', 'ok'], draft: ['Brouillon', 'draft'], unpublished: ['Retiré du site', 'off'], pending: ['Modifications non publiées', 'draft'], inactive: ['Désactivée', 'off'], official: ['Réponse officielle', 'gold'], internal: ['Bulle seulement', 'off'] };
   const [label, cls] = map[s] || [s, ''];
   return html`<span class="a-badge a-badge-${cls}">${label}</span>`;
 }

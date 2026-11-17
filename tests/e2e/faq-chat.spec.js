@@ -73,3 +73,39 @@ test('la bulle bloque les données personnelles sans les envoyer', async ({ page
   const answer = await askBubble(page, 'Bonjour, je m’appelle Marie, mon numéro est 06 12 34 56 78');
   await expect(answer).toContainText('n\'a pas été envoyé');
 });
+
+test('apprentissage : une conversation corrigée dans l’administration est reprise par Q', async ({ page, context }) => {
+  const visitor = await (await context.browser().newContext()).newPage();
+  let answer = await askBubble(visitor, 'Proposez-vous des séances le dimanche matin ?');
+  await expect(answer).toBeVisible();
+
+  await login(page);
+  await page.goto('/admin');
+  await expect(page.getByRole('link', { name: /conversation\(s\) à relire/ })).toBeVisible();
+  await page.goto('/admin/conversations');
+  const card = page.locator('.a-conv', { hasText: 'Proposez-vous des séances le dimanche matin ?' });
+  await card.getByRole('link', { name: 'Corriger' }).click();
+  await page.getByLabel('Bonne réponse').fill('Non, le cabinet est fermé le dimanche (réponse corrigée).');
+  await page.getByRole('button', { name: 'Enregistrer : Q répondra ainsi' }).click();
+  await expect(page.locator('.a-flash')).toContainText('Correction enregistrée');
+
+  answer = await askBubble(visitor, 'Proposez-vous des séances le dimanche matin ?');
+  await expect(answer).toContainText('réponse corrigée');
+  await expect(answer).toContainText('Réponse officielle du cabinet');
+  // Réponse réservée à la bulle : absente de la page publique
+  await visitor.goto('/questions-frequentes');
+  await expect(visitor.locator('.faq-groups')).not.toContainText('réponse corrigée');
+});
+
+test('réglages de Q : les informations internes sont utilisées sans être publiées', async ({ page, context }) => {
+  const visitor = await (await context.browser().newContext()).newPage();
+  await login(page);
+  await page.goto('/admin/assistant');
+  await page.getByLabel('Informations validées par le cabinet').fill('Paiement accepté : carte bancaire, chèque et espèces.');
+  await page.getByLabel(/Autoriser Q à expliquer des notions générales/).check();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  const answer = await askBubble(visitor, 'Le paiement par carte bancaire est-il accepté ?');
+  await expect(answer).toContainText('carte bancaire, chèque et espèces');
+  await visitor.goto('/questions-frequentes');
+  await expect(visitor.locator('main')).not.toContainText('espèces');
+});

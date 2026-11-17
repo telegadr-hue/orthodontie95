@@ -40,3 +40,19 @@ cadrage : il restera visible sur mobile comme sur ordinateur.
 
 *Coordonnées & horaires* : un seul écran, repris partout (en-tête, pied de page, page Accès, bulle Q, Google).
 **Enregistrer et mettre en ligne** publie directement.
+
+## Faire progresser la bulle Q
+
+**Conversations de Q** : toutes les questions posées (sans données personnelles, conservées 90 jours).
+
+- **Corriger** : écrivez la bonne réponse. Q l'utilisera pour les prochaines questions semblables
+  (cochée « Réponse officielle », elle est citée mot pour mot). Par défaut, elle n'apparaît pas sur la page
+  Questions fréquentes ; cochez la case pour l'y afficher.
+- **Réponse correcte** / **Ignorer** : la conversation sort de la liste « À relire ».
+- Le tableau de bord indique le nombre de conversations à relire.
+
+**Réglages de Q** :
+
+- *Informations pratiques pour Q* : paiement, parking, tiers payant, urgences… Q s'en sert, le site ne les affiche pas.
+- *Questions générales d'orthodontie* : autorise Q à expliquer des notions (« Qu'est-ce qu'une béance ? »),
+  toujours avec un rappel que seul un examen au cabinet permet de conclure.

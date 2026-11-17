@@ -103,11 +103,11 @@ function pendingDrafts(pageKey) {
 }
 
 // ---------- FAQ
-function faqList({ preview = false, includeInactive = false } = {}) {
+function faqList({ preview = false, includeInactive = false, publicOnly = false } = {}) {
   return db.prepare('SELECT * FROM faq ORDER BY sort, id').all().map((r) => {
     const data = preview && r.draft ? J(r.draft) : J(r.published);
-    return { id: r.id, category: r.category, sort: r.sort, active: !!r.active, verbatim: !!r.verbatim, hasDraft: !!r.draft, published: J(r.published), draft: J(r.draft), ...(data || {}) };
-  }).filter((f) => f.question && (includeInactive || f.active));
+    return { id: r.id, category: r.category, sort: r.sort, active: !!r.active, verbatim: !!r.verbatim, isPublic: r.public !== 0, hasDraft: !!r.draft, published: J(r.published), draft: J(r.draft), ...(data || {}) };
+  }).filter((f) => f.question && (includeInactive || f.active) && (!publicOnly || f.isPublic));
 }
 
 // ---------- Vidéos, cas, articles

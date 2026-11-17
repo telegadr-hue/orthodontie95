@@ -133,7 +133,7 @@ function chat(p) {
     <div><h2 id="q-title">Questions pratiques</h2><p>Réponses issues des informations du cabinet</p></div>
     <button type="button" class="q-close" data-q-close aria-label="Fermer l’assistant">${icon.close}</button>
   </header>
-  <p class="q-warning"><strong>Ne saisissez aucune donnée personnelle ou de santé</strong> (nom, date de naissance, symptômes…). Pour votre situation personnelle, contactez le cabinet.</p>
+  <p class="q-warning"><strong>Ne saisissez aucune donnée personnelle ou de santé</strong> (nom, date de naissance, symptômes…). Pour votre situation personnelle, contactez le cabinet. <a href="/confidentialite">Confidentialité</a></p>
   <div class="q-log" data-q-log aria-live="polite">
     <div class="q-msg q-bot"><p>Bonjour ! Je réponds aux questions pratiques : horaires, accès, première consultation, traitements proposés, tarifs.</p></div>
     <div class="q-suggestions" data-q-suggestions>

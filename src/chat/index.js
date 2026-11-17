@@ -7,7 +7,7 @@
  *    de citer une réponse officielle via [[FAQ:id]] (remplacée par le texte exact côté serveur).
  */
 const config = require('../config');
-const { db } = require('../db');
+const { db, getSetting } = require('../db');
 const store = require('../store');
 const { pages, treatmentKeys } = require('../content');
 
@@ -91,14 +91,21 @@ function rankFaq(question, faq) {
 
 const VERBATIM_THRESHOLD = 0.62;
 
+function assistantSettings() {
+  return { notes: '', allowGeneral: false, ...(getSetting('assistant', {}) || {}) };
+}
+
 function systemPrompt(kb) {
+  const st = assistantSettings();
+  const notes = String(st.notes || '').trim();
   const faqText = kb.faq.map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
   return `Tu es « Q », l'assistant du site du cabinet d'orthodontie Wanono & Telegat à Montmorency.
 Tu réponds en français, de façon chaleureuse, claire et brève (3 phrases maximum, sans liste à rallonge).
 
 RÈGLES STRICTES :
-1. Utilise UNIQUEMENT les informations ci-dessous (FAQ et informations du cabinet). N'invente jamais un tarif, un horaire, un délai, un nom, un traitement ou un conseil médical.
-2. Si l'information n'y figure pas, dis-le simplement et invite à contacter le cabinet au ${kb.p.phone}.
+1. Pour tout ce qui concerne le cabinet (tarifs, horaires, délais, paiement, accès, équipe, traitements proposés), utilise UNIQUEMENT les informations ci-dessous. N'invente jamais un tarif, un horaire, un délai, un nom, un moyen de paiement ou un service.
+2. Si l'information sur le cabinet n'y figure pas, dis-le simplement et invite à contacter le cabinet au ${kb.p.phone}.${st.allowGeneral ? `
+2 bis. Tu peux expliquer en termes généraux et prudents des notions d'orthodontie (ce qu'est une malocclusion, une béance, un appareil, une contention, le déroulé habituel d'un traitement…), en restant factuel et sans chiffre précis non fourni ci-dessus. Termine alors par une phrase du type « Chaque situation est différente : seul un examen au cabinet permet de conclure. »` : ''}
 3. Si la question porte sur la situation médicale d'une personne (symptômes, douleur, diagnostic, « mon enfant a… », « est-ce que j'ai besoin… », choix d'un traitement pour soi), ne donne aucun avis : explique que seul un examen au cabinet permet de répondre et invite à prendre rendez-vous ou à appeler le ${kb.p.phone}.
 4. Si l'utilisateur partage des données personnelles ou de santé, rappelle-lui de ne pas le faire.
 5. Si une entrée marquée OFFICIELLE répond directement à la question, réponds UNIQUEMENT par la balise [[FAQ:id]] (par ex. [[FAQ:12]]), sans rien ajouter.
@@ -110,7 +117,10 @@ RÈGLES STRICTES :
 ${faqText}
 
 === INFORMATIONS DU CABINET ===
-${kb.text}`;
+${kb.text}${notes ? `
+
+=== INFORMATIONS PRATIQUES VALIDÉES PAR LE CABINET (non publiées sur le site, utilisables dans tes réponses) ===
+${store.fill(notes, kb.p, 'text')}` : ''}`;
 }
 
 // Modèles préférés, dans l'ordre (le catalogue Groq évolue : les modèles retirés renvoient 404)
@@ -199,7 +209,7 @@ function cleanHistory(history) {
  * Réponse à une question. Retourne { answer, source, faqId? } ou { fallback: true, reason, answer? }
  * opts: preview (brouillons FAQ), admin (pas de limite par IP), ip
  */
-async function answer(message, history, opts = {}) {
+async function respond(message, history, opts = {}) {
   const msg = String(message || '').trim().slice(0, 400);
   if (!msg) return { fallback: true, reason: 'empty' };
 
@@ -245,4 +255,19 @@ async function answer(message, history, opts = {}) {
   return { source: 'ai', answer: text.slice(0, 1200) };
 }
 
-module.exports = { answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };
+const LOG_DAYS = 90;
+/** Réponse + journal (questions publiques uniquement, sans données personnelles, conservées 90 jours). */
+async function answer(message, history, opts = {}) {
+  const out = await respond(message, history, opts);
+  if (opts.log && out.source !== 'privacy' && out.reason !== 'empty') {
+    try {
+      const q = String(message || '').trim().slice(0, 400);
+      out.logId = db.prepare('INSERT INTO chat_log (question, answer, source, faq_id) VALUES (?,?,?,?)')
+        .run(q, out.answer || null, out.fallback ? `fallback:${out.reason}` : out.source, out.faqId || null).lastInsertRowid;
+      if (Math.random() < 0.05) db.prepare(`DELETE FROM chat_log WHERE created_at < datetime('now', '-${LOG_DAYS} days')`).run();
+    } catch (e) { console.warn('[chat] journal :', e.message); }
+  }
+  return out;
+}
+
+module.exports = { assistantSettings, LOG_DAYS, answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };

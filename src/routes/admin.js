@@ -34,6 +34,7 @@ const FLASH = {
   uploaded: 'Photo(s) ajoutée(s).',
   created: 'Créé.',
   toggled: 'Statut modifié.',
+  learned: 'Correction enregistrée : Q utilisera cette réponse pour les prochaines questions semblables.',
 };
 
 function render(req, res, title, active, body, opts = {}) {
@@ -121,6 +122,7 @@ router.get('/', (req, res) => {
   const pendingPages = db.prepare('SELECT COUNT(*) n FROM blocks WHERE draft IS NOT NULL').get().n;
   const drafts = db.prepare("SELECT COUNT(*) n FROM posts WHERE status = 'draft' OR draft IS NOT NULL").get().n;
   const faqDrafts = db.prepare('SELECT COUNT(*) n FROM faq WHERE draft IS NOT NULL').get().n;
+  const toReview = db.prepare("SELECT COUNT(*) n FROM chat_log WHERE status = 'new'").get().n;
   render(req, res, 'Tableau de bord', 'dashboard', html`
   <h1>Bonjour ${req.user.name.split(' ')[0]}</h1>
   <p class="a-lead">Que souhaitez-vous faire ?</p>
@@ -130,6 +132,7 @@ router.get('/', (req, res) => {
     <a class="a-action" href="/admin/faq"><strong>Corriger une réponse de la bulle</strong><span>FAQ et test de l’assistant Q</span></a>
     <a class="a-action" href="/admin/pages"><strong>Changer un texte ou une photo</strong><span>Toutes les pages du site</span></a>
   </div>
+  ${toReview ? html`<section class="a-card a-highlight"><h2>Bulle Q</h2><p><a href="/admin/conversations">${toReview} conversation(s) à relire</a> : corrigez une réponse et Q l’utilisera pour les prochaines questions.</p></section>` : ''}
   ${pendingPages || drafts || faqDrafts ? html`<section class="a-card"><h2>En attente de publication</h2><ul class="a-plain">
     ${pendingPages ? html`<li><a href="/admin/pages">${pendingPages} champ(s) de page modifié(s) non publié(s)</a></li>` : ''}
     ${drafts ? html`<li><a href="/admin/blog">${drafts} article(s) en brouillon</a></li>` : ''}
@@ -393,7 +396,7 @@ router.get('/faq', (req, res) => {
     <div>
       ${cats.map((cat) => html`<section class="a-card"><h2>${cat}</h2><ul class="a-list">
         ${all.filter((f) => f.category === cat).map((r) => { const d = J(r.draft) || J(r.published) || {}; return html`<li><a href="/admin/faq/${r.id}"><span>${d.question || '(sans question)'}</span>
-          ${!r.published ? A.statusBadge('draft') : ''}${r.draft && r.published ? A.statusBadge('pending') : ''}${!r.active ? A.statusBadge('inactive') : ''}${r.verbatim ? A.statusBadge('official') : ''}</a></li>`; })}
+          ${!r.published ? A.statusBadge('draft') : ''}${r.draft && r.published ? A.statusBadge('pending') : ''}${!r.active ? A.statusBadge('inactive') : ''}${r.verbatim ? A.statusBadge('official') : ''}${r.public === 0 ? A.statusBadge('internal') : ''}</a></li>`; })}
       </ul></section>`)}
     </div>
     <div>${A.chatTester(req.csrf)}</div>
@@ -415,6 +418,7 @@ function faqForm(req, res, row) {
         ${A.field('question', 'Question', d.question, { required: true })}
         ${A.field('answer', 'Réponse', d.answer, { type: 'textarea', rows: 7, required: true, help: 'Texte simple. Vous pouvez insérer {{telephone}}, {{adresse}}, {{acces}}, {{horaires}}, {{doctolib}} ou {{email}} : ils seront remplacés automatiquement par les coordonnées à jour.' })}
         ${A.field('verbatim', 'Réponse officielle : la bulle la cite mot pour mot, sans reformulation', row ? row.verbatim : 0, { type: 'checkbox' })}
+        ${A.field('public', 'Afficher aussi sur la page « Questions fréquentes » du site', row ? row.public !== 0 : 1, { type: 'checkbox', help: 'Décoché : seule la bulle Q connaît cette réponse.' })}
         <div class="a-two">${A.field('category', 'Thème', row ? row.category : 'Général', { list: 'cats' })}${A.field('sort', 'Ordre d’affichage', row ? row.sort : 100, { type: 'number' })}</div>
         <datalist id="cats">${cats.map((c) => html`<option value="${c}">`)}</datalist>
       </section>
@@ -441,10 +445,10 @@ function saveFaq(req, res, row) {
   if (row && action === 'toggle') { db.prepare('UPDATE faq SET active = 1 - active, updated_at = ?, updated_by = ? WHERE id = ?').run(now(), who(req), row.id); return res.redirect(`/admin/faq/${row.id}?ok=toggled`); }
   if (row && action === 'discard') { db.prepare('UPDATE faq SET draft = NULL WHERE id = ?').run(row.id); return res.redirect(`/admin/faq/${row.id}?ok=discarded`); }
   const data = { question: String(req.body.question || '').trim(), answer: String(req.body.answer || '').trim() };
-  const meta = [String(req.body.category || 'Général').trim() || 'Général', Number(req.body.sort) || 100, req.body.verbatim ? 1 : 0];
+  const meta = [String(req.body.category || 'Général').trim() || 'Général', Number(req.body.sort) || 100, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0];
   let id = row?.id;
-  if (!row) id = db.prepare('INSERT INTO faq (category, sort, verbatim, draft, updated_at, updated_by) VALUES (?,?,?,?,?,?)').run(...meta, S(data), now(), who(req)).lastInsertRowid;
-  else db.prepare('UPDATE faq SET category = ?, sort = ?, verbatim = ?, draft = ?, updated_at = ?, updated_by = ? WHERE id = ?').run(...meta, S(data), now(), who(req), row.id);
+  if (!row) id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, draft, updated_at, updated_by) VALUES (?,?,?,?,?,?,?)').run(...meta, S(data), now(), who(req)).lastInsertRowid;
+  else db.prepare('UPDATE faq SET category = ?, sort = ?, verbatim = ?, public = ?, draft = ?, updated_at = ?, updated_by = ? WHERE id = ?').run(...meta, S(data), now(), who(req), row.id);
   if (action === 'publish') {
     db.prepare('UPDATE faq SET published = draft, draft = NULL WHERE id = ?').run(id);
     logHistory('faq', id, 'publish', data, who(req));
@@ -464,6 +468,118 @@ router.post('/api/chat-test', express.json({ limit: '8kb' }), async (req, res) =
     const out = await chat.answer(req.body?.message, [], { preview: !!req.body?.preview, admin: true, ip: req.ip });
     res.json(out);
   } catch (e) { res.json({ fallback: true, reason: 'unavailable' }); }
+});
+
+// ================================================================ Conversations de Q (apprentissage)
+const SOURCE_LABEL = { faq: ['Réponse officielle', 'gold'], ai: ['Rédigée par Q', 'ok'], 'fallback:unconfigured': ['Sans réponse (clé absente)', 'off'], 'fallback:quota': ['Sans réponse (limite atteinte)', 'off'], 'fallback:ip': ['Sans réponse (trop de questions)', 'off'], 'fallback:unavailable': ['Sans réponse (service indisponible)', 'off'] };
+const STATUS_LABEL = { new: ['À relire', 'draft'], reviewed: ['Validée', 'ok'], corrected: ['Corrigée', 'gold'], ignored: ['Ignorée', 'off'] };
+const badge = (map, k) => { const [l, c] = map[k] || [k, '']; return html`<span class="a-badge a-badge-${c}">${l}</span>`; };
+const dt = (s) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(`${s}Z`));
+
+router.get('/conversations', (req, res) => {
+  const filtre = ['new', 'all', 'corrected'].includes(req.query.filtre) ? req.query.filtre : 'new';
+  const where = filtre === 'all' ? '' : `WHERE status = '${filtre}'`;
+  const rows = db.prepare(`SELECT * FROM chat_log ${where} ORDER BY id DESC LIMIT 200`).all();
+  const counts = Object.fromEntries(db.prepare('SELECT status, COUNT(*) n FROM chat_log GROUP BY status').all().map((r) => [r.status, r.n]));
+  render(req, res, 'Conversations de Q', 'conversations', html`
+  <h1>Conversations de Q</h1>
+  <p class="a-lead">Les questions posées à la bulle (sans données personnelles, conservées ${chat.LOG_DAYS} jours). Si une réponse ne convient pas, cliquez sur « Corriger » : votre réponse sera utilisée pour les prochaines questions semblables.</p>
+  <nav class="a-tabs" aria-label="Filtre">
+    <a href="?filtre=new"${filtre === 'new' ? raw(' aria-current="page"') : ''}>À relire (${counts.new || 0})</a>
+    <a href="?filtre=corrected"${filtre === 'corrected' ? raw(' aria-current="page"') : ''}>Corrigées (${counts.corrected || 0})</a>
+    <a href="?filtre=all"${filtre === 'all' ? raw(' aria-current="page"') : ''}>Toutes</a>
+  </nav>
+  ${rows.length ? html`<div class="a-convs">${rows.map((r) => html`<article class="a-card a-conv">
+    <header><span class="a-dim">${dt(r.created_at)}</span> ${badge(SOURCE_LABEL, r.source)} ${badge(STATUS_LABEL, r.status)}</header>
+    <p class="a-conv-q">${r.question}</p>
+    <p class="a-pre a-conv-a">${r.answer || '— Q n’a pas pu répondre : le visiteur a vu la FAQ et les coordonnées.'}</p>
+    <div class="a-row-actions">
+      <a class="a-btn a-btn-small" href="/admin/conversations/${r.id}">Corriger</a>
+      ${r.status === 'new' ? html`<form method="post" action="/admin/conversations/${r.id}">${A.csrfField(req.csrf)}<button class="a-btn a-btn-secondary a-btn-small" name="action" value="ok">Réponse correcte</button> <button class="a-btn a-btn-ghost a-btn-small" name="action" value="ignore">Ignorer</button></form>` : ''}
+    </div>
+  </article>`)}</div>` : html`<section class="a-card"><p class="a-empty">Rien à relire pour le moment.</p></section>`}`, { wide: true });
+});
+
+router.get('/conversations/:id', (req, res, next) => {
+  const r = db.prepare('SELECT * FROM chat_log WHERE id = ?').get(Number(req.params.id));
+  if (!r) return next();
+  const linked = r.faq_id ? db.prepare('SELECT * FROM faq WHERE id = ?').get(r.faq_id) : null;
+  const cats = [...new Set(db.prepare('SELECT category FROM faq').all().map((x) => x.category))];
+  render(req, res, 'Corriger une réponse', 'conversations', html`
+  <p class="a-back"><a href="/admin/conversations">← Conversations</a></p>
+  <h1>Corriger une réponse</h1>
+  <div class="a-cols">
+    <div>
+      <section class="a-card">
+        <p class="a-dim">${dt(r.created_at)} · ${badge(SOURCE_LABEL, r.source)}</p>
+        <h2>Question du visiteur</h2><p class="a-conv-q">${r.question}</p>
+        <h2>Réponse donnée par Q</h2><p class="a-pre">${r.answer || '— (aucune réponse)'}</p>
+        ${linked ? html`<p class="a-flash a-flash-warn">Cette réponse vient de la question officielle « ${(J(linked.published) || {}).question} ». Pour la changer partout, <a href="/admin/faq/${linked.id}">modifiez cette question</a>.</p>` : ''}
+      </section>
+      <form method="post" action="/admin/conversations/${r.id}" class="a-form">${A.csrfField(req.csrf)}
+        <section class="a-card">
+          <h2>Ce que Q doit répondre à l’avenir</h2>
+          ${A.field('question', 'Question (vous pouvez la reformuler de façon générale)', r.question, { required: true })}
+          ${A.field('answer', 'Bonne réponse', r.answer || '', { type: 'textarea', rows: 6, required: true, help: 'Vous pouvez utiliser {{telephone}}, {{adresse}}, {{horaires}}, {{doctolib}}.' })}
+          ${A.field('verbatim', 'Réponse officielle : Q la cite mot pour mot', 1, { type: 'checkbox' })}
+          ${A.field('public', 'Afficher aussi sur la page « Questions fréquentes » du site', 0, { type: 'checkbox' })}
+          ${A.field('category', 'Thème', 'Ajoutées depuis la bulle', { list: 'cats' })}
+          <datalist id="cats">${cats.map((c) => html`<option value="${c}">`)}</datalist>
+        </section>
+        <div class="a-sticky-actions">
+          <button class="a-btn" name="action" value="correct">Enregistrer : Q répondra ainsi</button>
+          <button class="a-btn a-btn-secondary" name="action" value="ok">La réponse était correcte</button>
+          <button class="a-btn a-btn-ghost" name="action" value="ignore">Ignorer</button>
+          <button class="a-btn a-btn-danger" name="action" value="delete" data-confirm="Supprimer cette conversation du journal ?">Supprimer</button>
+        </div>
+      </form>
+    </div>
+    <div>${A.chatTester(req.csrf, { title: 'Vérifier la nouvelle réponse', preview: false })}</div>
+  </div>`, { wide: true });
+});
+
+router.post('/conversations/:id', (req, res, next) => {
+  const r = db.prepare('SELECT * FROM chat_log WHERE id = ?').get(Number(req.params.id));
+  if (!r) return next();
+  const action = req.body.action;
+  if (action === 'delete') { db.prepare('DELETE FROM chat_log WHERE id = ?').run(r.id); return res.redirect('/admin/conversations?ok=deleted'); }
+  if (action === 'ok' || action === 'ignore') {
+    db.prepare('UPDATE chat_log SET status = ? WHERE id = ?').run(action === 'ok' ? 'reviewed' : 'ignored', r.id);
+    return res.redirect('/admin/conversations?ok=toggled');
+  }
+  const data = { question: String(req.body.question || r.question).trim(), answer: String(req.body.answer || '').trim() };
+  if (!data.answer) return res.redirect(`/admin/conversations/${r.id}`);
+  const id = db.prepare('INSERT INTO faq (category, sort, verbatim, public, published, updated_at, updated_by) VALUES (?,?,?,?,?,?,?)')
+    .run(String(req.body.category || 'Ajoutées depuis la bulle').trim() || 'Ajoutées depuis la bulle', 900, req.body.verbatim ? 1 : 0, req.body.public ? 1 : 0, S(data), now(), who(req)).lastInsertRowid;
+  logHistory('faq', id, 'publish', data, who(req));
+  db.prepare("UPDATE chat_log SET status = 'corrected', corrected_faq_id = ? WHERE id = ?").run(id, r.id);
+  res.redirect(`/admin/conversations/${r.id}?ok=learned`);
+});
+
+// ================================================================ Réglages de Q
+router.get('/assistant', (req, res) => {
+  const st = chat.assistantSettings();
+  render(req, res, 'Réglages de Q', 'assistant', html`
+  <h1>Réglages de Q</h1>
+  <div class="a-cols">
+    <form method="post" class="a-form">${A.csrfField(req.csrf)}
+      <section class="a-card">
+        <h2>Informations pratiques pour Q</h2>
+        <p class="a-help">Ces informations ne sont pas affichées sur le site : seule la bulle Q les connaît. Écrivez simplement, une information par ligne.</p>
+        ${A.field('notes', 'Informations validées par le cabinet', st.notes, { type: 'textarea', rows: 12, help: 'Exemples : « Paiement : carte bancaire, chèque et espèces. » « Parking gratuit dans la rue des Sablons. » « Tiers payant : oui avec la plupart des mutuelles. » « En cas d’appareil cassé hors horaires : laisser un message, rappel le jour ouvré suivant. »' })}
+      </section>
+      <section class="a-card">
+        <h2>Questions générales d’orthodontie</h2>
+        ${A.field('allowGeneral', 'Autoriser Q à expliquer des notions générales d’orthodontie (ex. « Qu’est-ce qu’une béance ? »)', st.allowGeneral, { type: 'checkbox', help: 'Q reste prudent, ne donne jamais d’avis sur un cas personnel et rappelle que seul un examen au cabinet permet de conclure. Les tarifs, horaires et services restent limités aux informations du cabinet.' })}
+      </section>
+      <div class="a-sticky-actions"><button class="a-btn" type="submit">Enregistrer</button></div>
+    </form>
+    <div>${A.chatTester(req.csrf, { title: 'Tester Q', preview: false })}</div>
+  </div>`, { wide: true });
+});
+router.post('/assistant', (req, res) => {
+  setSetting('assistant', { notes: String(req.body.notes || '').trim().slice(0, 6000), allowGeneral: !!req.body.allowGeneral }, who(req));
+  res.redirect('/admin/assistant?ok=published');
 });
 
 // ================================================================ Avant / après

@@ -49,7 +49,8 @@ router.get('/post/:slug', (req, res) => res.redirect(301, `/blog/${encodeURIComp
 // ---------------------------------------------------------------- Bulle Q
 router.post('/api/chat', express.json({ limit: '8kb' }), async (req, res) => {
   try {
-    const out = await chat.answer(req.body?.message, req.body?.history, { ip: req.ip });
+    const out = await chat.answer(req.body?.message, req.body?.history, { ip: req.ip, log: true });
+    delete out.logId;
     res.set('Cache-Control', 'no-store').json(out);
   } catch (e) {
     console.error('[chat]', e);

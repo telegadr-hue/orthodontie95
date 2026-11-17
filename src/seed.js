@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const config = require('./config');
 const { db, S, getSetting, setSetting, seedBlock } = require('./db');
-const { ingest, getMedia } = require('./media');
+const { ingest, getMedia, removeMediaFiles } = require('./media');
 const { pages } = require('./content');
 
 const SEED_DIR = path.join(__dirname, '..', 'seed', 'images');
@@ -83,7 +83,7 @@ const caseSeed = [
   { img: 'cas1', title: 'Alignement complet', text: 'Encombrement des dents corrigé par un traitement orthodontique complet.', active: 1 },
   { img: 'cas2', title: 'Correction du sourire', text: 'Harmonisation de l’alignement et du sourire.', active: 1 },
   { img: 'cas4', title: 'Harmonisation', text: 'Fermeture des espaces et alignement des incisives.', active: 1 },
-  { img: 'cas3', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
+  { img: 'cas3', suffix: '-floute', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
 ];
 
 async function seedImage(name, alt, map) {
@@ -96,7 +96,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -116,7 +116,7 @@ const CHECKLIST = [
  */
 function migrate() {
   const version = getSetting('data_version', 1);
-  if (version >= DATA_VERSION || !getSetting('practice')) return;
+  if (version >= 3 || !getSetting('practice')) return;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (version < 2) migrateV2(same);
   // v3 — nouvelle charte : mots mis en valeur dans les titres (*mot*), si le titre n'a pas été modifié
@@ -129,8 +129,8 @@ function migrate() {
       if (row && JSON.parse(row.published) === legacy) db.prepare('UPDATE blocks SET published = ? WHERE key = ?').run(S(def.default), key);
     }
   }
-  setSetting('data_version', DATA_VERSION, 'mise à jour');
-  console.log(`[seed] Données mises à jour (version ${DATA_VERSION}).`);
+  setSetting('data_version', 3, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 3).');
 }
 
 function migrateV2(same) {
@@ -171,8 +171,38 @@ function migrateV2(same) {
   setSetting('checklist', CHECKLIST.map((c) => ({ ...c, done: c.done || !!done.get(c.id) })), 'mise à jour');
 }
 
+const OLD_PRIVACY = 'Vos questions sont transmises au service Groq pour générer une réponse ; elles ne sont pas conservées par le cabinet.';
+
+/** v4 — yeux floutés sur le cas avant/après n°3 ; politique de confidentialité (journal des questions). */
+async function migrateV4() {
+  const version = getSetting('data_version', 1);
+  if (version >= 4 || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  for (const r of db.prepare('SELECT id, published, draft FROM cases').all()) {
+    const d = JSON.parse(r.published || 'null');
+    if (!d || d.title !== 'Traitement adulte par aligneurs') continue;
+    const before = await seedImage('cas3-avant-floute', `${d.title} — avant traitement`, map);
+    const after = await seedImage('cas3-apres-floute', `${d.title} — après traitement`, map);
+    const old = [d.before, d.after];
+    db.prepare('UPDATE cases SET published = ?, draft = NULL WHERE id = ?').run(S({ ...d, before, after }), r.id);
+    // Les photos non floutées sont supprimées (fichiers et médiathèque)
+    for (const id of old) {
+      if (!id || id === before || id === after) continue;
+      const m = getMedia(id);
+      if (m) { removeMediaFiles(m); db.prepare('DELETE FROM media WHERE id = ?').run(id); }
+    }
+  }
+  const row = db.prepare("SELECT published FROM blocks WHERE key = 'confidentialite.body'").get();
+  if (row && JSON.parse(row.published).includes(OLD_PRIVACY)) {
+    db.prepare("UPDATE blocks SET published = ? WHERE key = 'confidentialite.body'").run(S(pages.confidentialite.sections.body.default));
+  }
+  setSetting('data_version', Math.max(4, getSetting('data_version', 1)), 'mise à jour');
+  console.log('[seed] Données mises à jour (version 4 : photos floutées, confidentialité).');
+}
+
 async function seed() {
   migrate();
+  await migrateV4();
   // Coordonnées
   if (!getSetting('practice')) setSetting('practice', defaultPractice, 'système');
 
@@ -201,8 +231,8 @@ async function seed() {
     const insCase = db.prepare('INSERT INTO cases (sort, active, published, updated_at, updated_by) VALUES (?,?,?,datetime(\'now\'),?)');
     let i = 0;
     for (const c of caseSeed) {
-      const before = await seedImage(`${c.img}-avant`, `${c.title} — avant traitement`, map);
-      const after = await seedImage(`${c.img}-apres`, `${c.title} — après traitement`, map);
+      const before = await seedImage(`${c.img}-avant${c.suffix || ''}`, `${c.title} — avant traitement`, map);
+      const after = await seedImage(`${c.img}-apres${c.suffix || ''}`, `${c.title} — après traitement`, map);
       insCase.run(++i * 10, c.active, S({ title: c.title, text: c.text, before, after }), 'import maquette');
     }
 

@@ -23,7 +23,14 @@ http.createServer((req, res) => {
       const s = words.filter((w) => question.includes(w)).length;
       if (s > score) { score = s; best = e; }
     }
-    const content = best ? `D'après le cabinet : ${best[3].trim()}` : "Je n'ai pas cette information, contactez le cabinet.";
+    // Informations pratiques internes (réglages de Q)
+    const notes = (system.split('=== INFORMATIONS PRATIQUES VALIDÉES PAR LE CABINET')[1] || '').split('\n').slice(1).filter(Boolean);
+    let noteHit = null; let noteScore = 1;
+    for (const line of notes) {
+      const sc = norm(line).split(' ').filter((w) => w.length > 3 && question.includes(w)).length;
+      if (sc > noteScore) { noteScore = sc; noteHit = line; }
+    }
+    const content = noteHit && noteScore >= score ? `Oui : ${noteHit}` : best ? `D'après le cabinet : ${best[3].trim()}` : "Je n'ai pas cette information, contactez le cabinet.";
     res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content } }] }));
   });
 }).listen(port, () => console.log(`mock groq ${port}`));

@@ -518,7 +518,7 @@ ${ctaBand(p, 'Une *question* ?', 'Prenez rendez-vous pour en parler avec votre o
 function faqPage(ctx) {
   const p = ctx.practice;
   const c = store.pageContent('faq', ctx.preview);
-  const list = store.faqList({ preview: ctx.preview });
+  const list = store.faqList({ preview: ctx.preview, publicOnly: true });
   const cats = [...new Set(list.map((f) => f.category))];
   const body = html`
 ${crumbs([{ label: 'Questions fréquentes', href: pages.faq.path }])}

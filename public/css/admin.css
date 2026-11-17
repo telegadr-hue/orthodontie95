@@ -172,3 +172,13 @@ trix-editor h1 { font-size: 1.3rem; }
   .a-row .a-icon-btn { grid-column: 2; grid-row: 1; }
   .a-row { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
 }
+.a-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.a-tabs a { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-size: .92rem; }
+.a-tabs a[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.a-convs { display: grid; gap: 12px; }
+.a-conv { margin: 0; }
+.a-conv header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.a-conv-q { font-weight: 650; color: var(--ink); font-size: 1.05rem; margin: 0 0 8px; }
+.a-conv-a { color: var(--soft); margin: 0 0 12px; border-left: 3px solid var(--line); padding-left: 12px; }
+.a-highlight { border-color: var(--gold); background: #fffaf3; }
+.a-row-actions form { display: inline-flex; gap: 6px; }
