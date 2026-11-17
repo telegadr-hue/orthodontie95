@@ -4,6 +4,19 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // ---------------------------------------------------------------- Apparition au défilement (sous la ligne de flottaison uniquement)
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var targets = $$('main > section > .wrap > *, main > section:not(.doctors):not(.journey):not(.visit):not(.cta-band) > *, .steps > li, .doctor, .vq, .faq-group, .fee, .compare');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    var vh = window.innerHeight;
+    targets.forEach(function (el) {
+      if (el.getBoundingClientRect().top > vh) { el.setAttribute('data-reveal', ''); io.observe(el); }
+    });
+    document.documentElement.classList.add('js');
+  }
+
   // ---------------------------------------------------------------- En-tête
   var header = $('[data-header]');
   var onScroll = function () { if (header) header.classList.toggle('is-scrolled', window.scrollY > 8); };
@@ -38,7 +51,7 @@
     if (menu && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
     if (panel && !panel.hidden) closeChat(true);
   });
-  window.addEventListener('resize', function () { if (window.innerWidth >= 1280 && menu && menu.classList.contains('is-open')) setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 1366 && menu && menu.classList.contains('is-open')) setMenu(false); });
 
   // ---------------------------------------------------------------- Avant / après
   $$('[data-compare]').forEach(function (fig) {

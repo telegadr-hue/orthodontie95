@@ -51,7 +51,9 @@ if (!config.indexing) app.use((_req, res, next) => { res.set('X-Robots-Tag', 'no
 // Fichiers statiques
 const long = { maxAge: '365d', immutable: true };
 app.use('/media', express.static(config.mediaDir, { ...long, fallthrough: false }));
-app.use('/fonts', express.static(path.join(__dirname, 'node_modules/@fontsource/cormorant-garamond/files'), long));
+for (const pkg of ['@fontsource-variable/inter-tight', '@fontsource/instrument-serif', '@fontsource/cormorant-garamond']) {
+  app.use('/fonts', express.static(path.join(__dirname, 'node_modules', pkg, 'files'), long));
+}
 app.use('/fonts', express.static(path.join(__dirname, 'node_modules/@fontsource-variable/inter/files'), long));
 app.use('/vendor/trix', express.static(path.join(__dirname, 'node_modules/trix/dist'), { maxAge: '30d' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: config.isProd ? '30d' : 0 }));

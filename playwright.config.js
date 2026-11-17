@@ -30,6 +30,8 @@ module.exports = defineConfig({
       env: {
         PORT: String(PORT), DATA_DIR: dataDir, NODE_ENV: 'test',
         GROQ_API_KEY: 'test-key', GROQ_API_BASE: `http://127.0.0.1:${MOCK}/v1`,
+        // Anciens noms de modèles retirés par Groq : le serveur doit trouver seul un modèle disponible
+        GROQ_MODEL: 'llama-3.3-70b-versatile', GROQ_FALLBACK_MODEL: 'llama-3.1-8b-instant',
         ADMIN_EMAIL: 'admin@exemple.fr', ADMIN_INITIAL_PASSWORD: 'motdepasse-test',
         CHAT_PER_IP_HOURLY: '1000',
       },

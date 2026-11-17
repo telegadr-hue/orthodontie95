@@ -7,6 +7,9 @@ const store = require('../store');
 const { layout, rdvButton, icon, businessLd } = require('./layout');
 
 const rich = (s, p) => raw(store.fill(s || '', p, 'html'));
+/** Titre : un mot entre *astérisques* est mis en valeur (italique éditorial). */
+const em = (s) => raw(esc(s || '').replace(/\*([^*]+)\*/g, '<em>$1</em>'));
+const plainTitle = (s) => String(s || '').replace(/\*/g, '');
 const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
 const facts = (s) => lines(s).map((l) => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['', l]; });
 const img = (field, opts = {}) => (field && field.media ? picture(field.media, { alt: field.alt, ...opts }) : '');
@@ -42,7 +45,7 @@ function pageHead(c, opts = {}) {
   return html`<header class="page-head wrap${opts.image ? ' has-image' : ''}">
     <div class="page-head-text">
       ${c.hero_kicker ? html`<p class="kicker">${c.hero_kicker}</p>` : ''}
-      <h1>${c.hero_title}</h1>
+      <h1>${em(c.hero_title)}</h1>
       ${c.hero_lead ? html`<p class="lead">${c.hero_lead}</p>` : ''}
       ${opts.actions || ''}
     </div>
@@ -53,7 +56,7 @@ function pageHead(c, opts = {}) {
 function ctaBand(p, title, text) {
   return html`<section class="cta-band">
     <div class="wrap cta-inner">
-      <div><h2>${title}</h2><p>${text}</p></div>
+      <div><h2>${em(title)}</h2><p>${text}</p></div>
       <div class="cta-actions">${rdvButton(p, 'btn btn-primary btn-large')}<a class="btn btn-light" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a></div>
     </div>
   </section>`;
@@ -63,7 +66,7 @@ function videoBlock(v, opts = {}) {
   return html`<figure class="video${opts.compact ? ' video-compact' : ''}">
     <button type="button" class="yt" data-yt="${v.youtube_id}" aria-label="Lire la vidéo : ${v.title}">
       <img src="https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-      <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="56" height="40"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.3 1.4 26.5 1.4 26.5 1.4s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z" fill="#0f1d2e" fill-opacity=".85"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>
+      <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
     </button>
     <figcaption>${v.title}<span class="muted"> · vidéo YouTube, chargée au clic</span></figcaption>
   </figure>`;
@@ -118,15 +121,19 @@ function home(ctx) {
 <section class="hero wrap">
   <div class="hero-text">
     <p class="kicker">${c.hero_kicker}</p>
-    <h1>${c.hero_title}</h1>
+    <h1>${em(c.hero_title)}</h1>
     <p class="lead">${c.hero_lead}</p>
     <div class="hero-actions">
       ${rdvButton(p, 'btn btn-primary btn-large')}
       <a class="btn btn-ghost btn-large" href="${pages.traitements.path}">Découvrir les traitements</a>
     </div>
-    <p class="hero-meta"><span class="dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} : ${st.text} · <a href="${store.telHref(p.phone)}">${p.phone}</a></p>
+    <p class="hero-meta">${icon.phone} <a href="${store.telHref(p.phone)}">${p.phone}</a><span aria-hidden="true">·</span><span>${store.addressLine(p)}</span></p>
   </div>
-  <div class="hero-media">${img(c.hero_image, { sizes: '(min-width: 900px) 46vw, 100vw', eager: true, className: 'arch' })}</div>
+  <div class="hero-media">
+    ${img(c.hero_image, { sizes: '(min-width: 900px) 46vw, 100vw', eager: true, className: 'hero-img' })}
+    <span class="glass glass-status"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.hasRange ? (st.open ? 'Ouvert maintenant' : 'Fermé actuellement') : st.day} · ${st.text}</span>
+    <div class="hero-badges">${(c.facts || []).slice(2, 4).map(([a, b]) => html`<span class="glass"><strong>${a}</strong> ${b}</span>`)}</div>
+  </div>
 </section>
 
 <section class="facts wrap" aria-label="Le cabinet en bref">
@@ -135,7 +142,7 @@ function home(ctx) {
 
 <section class="start wrap">
   <div class="start-intro">
-    <h2>${c.start_title}</h2>
+    <h2>${em(c.start_title)}</h2>
     <p>${c.start_lead}</p>
   </div>
   <ol class="start-list">
@@ -147,7 +154,7 @@ function home(ctx) {
   <div class="split-media">${img(c.metier_image, { sizes: '(min-width: 900px) 42vw, 100vw', className: 'cover', ratio: '4/5' })}</div>
   <div class="split-text">
     <p class="kicker">${c.metier_kicker}</p>
-    <h2>${c.metier_title}</h2>
+    <h2>${em(c.metier_title)}</h2>
     <div class="prose">${rich(c.metier_text, p)}</div>
     <ul class="link-list">
       <li><a href="${pages.traitements.path}">Bagues métal ou céramique ${icon.arrow}</a></li>
@@ -161,12 +168,15 @@ function home(ctx) {
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">${c.praticiens_kicker}</p>
-      <h2>${c.praticiens_title}</h2>
+      <h2>${em(c.praticiens_title)}</h2>
       <p>${c.praticiens_text}</p>
     </div>
     <div class="doctor-pair">
-      <a class="doctor" href="${pages.cabinet.path}#dr-wanono">${img(cab.wanono_photo, { sizes: '(min-width: 900px) 30vw, 80vw', className: 'cover', ratio: '4/5' })}<span class="doctor-name">${cab.wanono_name}</span><span class="doctor-role">${lines(cab.wanono_facts)[0] || cab.wanono_role}</span></a>
-      <a class="doctor doctor-offset" href="${pages.cabinet.path}#dr-telegat">${img(cab.telegat_photo, { sizes: '(min-width: 900px) 30vw, 80vw', className: 'cover', ratio: '4/5' })}<span class="doctor-name">${cab.telegat_name}</span><span class="doctor-role">${lines(cab.telegat_facts)[0] || cab.telegat_role}</span></a>
+      ${[['dr-wanono', cab.wanono_photo, cab.wanono_name, cab.wanono_role, cab.wanono_facts], ['dr-telegat', cab.telegat_photo, cab.telegat_name, cab.telegat_role, cab.telegat_facts]].map(([id, ph, name, role, f]) => html`<a class="doctor" href="${pages.cabinet.path}#${id}">
+        <span class="doctor-media">${img(ph, { sizes: '(min-width: 900px) 30vw, 90vw', className: 'cover', ratio: '4/5' })}
+          <span class="glass doctor-tag"><span class="doctor-name">${name}</span><span class="doctor-role">${lines(f)[0] || role}</span></span></span>
+        <span class="doctor-more">${role} ${icon.arrow}</span>
+      </a>`)}
     </div>
     <blockquote class="quote"><p>« ${c.philosophie} »</p><footer>Drs Wanono & Telegat</footer></blockquote>
   </div>
@@ -180,7 +190,7 @@ function home(ctx) {
   </div>
   <div class="mosaic-text">
     <p class="kicker">${c.cabinet_kicker}</p>
-    <h2>${c.cabinet_title}</h2>
+    <h2>${em(c.cabinet_title)}</h2>
     <p>${c.cabinet_text}</p>
     <a class="text-link" href="${pages.cabinet.path}">Découvrir le cabinet et l’équipe ${icon.arrow}</a>
   </div>
@@ -190,7 +200,7 @@ function home(ctx) {
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">${c.parcours_kicker}</p>
-      <h2>${c.parcours_title}</h2>
+      <h2>${em(c.parcours_title)}</h2>
       <p>${c.parcours_lead}</p>
     </div>
     ${journeySteps(ctx)}
@@ -201,7 +211,7 @@ function home(ctx) {
 ${cs ? html`<section class="ba-teaser wrap">
   <div class="ba-text">
     <p class="kicker">${c.avantapres_kicker}</p>
-    <h2>${c.avantapres_title}</h2>
+    <h2>${em(c.avantapres_title)}</h2>
     <p>Cas réels traités au cabinet, publiés avec l’accord des patients. Faites glisser le curseur pour comparer.</p>
     <a class="text-link" href="${pages.avantapres.path}">Voir tous les cas ${icon.arrow}</a>
   </div>
@@ -236,9 +246,9 @@ function journeySteps(ctx) {
   const fees = store.pageContent('honoraires', ctx.preview).fees || [];
   const price = (i) => (fees[i] ? fees[i][2] : '');
   return html`<ol class="steps">
-    <li><span class="step-n">1</span><h3>${pc.step1_title}</h3><p class="step-meta">${pc.step1_meta}${price(0) ? html` · ${price(0)}` : ''}</p></li>
-    <li><span class="step-n">2</span><h3>${pc.step2_title}</h3><p class="step-meta">${pc.step2_meta}${price(1) ? html` · ${price(1)}` : ''}</p></li>
-    <li><span class="step-n">3</span><h3>${pc.step3_title}</h3><p class="step-meta">${pc.step3_meta}</p></li>
+    <li><span class="step-n">01</span><h3>${pc.step1_title}</h3><p class="step-meta">${pc.step1_meta}${price(0) ? html` · ${price(0)}` : ''}</p></li>
+    <li><span class="step-n">02</span><h3>${pc.step2_title}</h3><p class="step-meta">${pc.step2_meta}${price(1) ? html` · ${price(1)}` : ''}</p></li>
+    <li><span class="step-n">03</span><h3>${pc.step3_title}</h3><p class="step-meta">${pc.step3_meta}</p></li>
   </ol>`;
 }
 
@@ -246,7 +256,7 @@ function visitSection(p, title, text) {
   return html`<section class="visit">
   <div class="wrap visit-grid">
     <div class="visit-main">
-      <h2>${title}</h2>
+      <h2>${em(title)}</h2>
       <p>${text}</p>
       <div class="visit-actions">${rdvButton(p, 'btn btn-primary btn-large')}<a class="btn btn-light btn-large" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a></div>
     </div>
@@ -285,10 +295,10 @@ ${pageHead(c, { image: c.hero_image, ratio: '7/6' })}
   ${doctor('dr-telegat', c.telegat_name, c.telegat_role, c.telegat_facts, c.telegat_bio, c.telegat_photo)}
 </section>
 <section class="plateau wrap">
-  <div class="plateau-text"><h2>${c.plateau_title}</h2><div class="prose">${rich(c.plateau_text, p)}</div></div>
+  <div class="plateau-text"><h2>${em(c.plateau_title)}</h2><div class="prose">${rich(c.plateau_text, p)}</div></div>
   <div class="gallery">${gallery.map((g, i) => html`<div class="g g${i + 1}">${img(g, { sizes: '(min-width: 900px) 30vw, 50vw', className: 'cover' })}</div>`)}</div>
 </section>
-${ctaBand(p, 'Rencontrer l’équipe', 'Première consultation de 15 à 20 minutes, pour faire le point sur votre demande.')}`;
+${ctaBand(p, 'Rencontrer *l’équipe*', 'Première consultation de 15 à 20 minutes, pour faire le point sur votre demande.')}`;
   return layout({ ...base(ctx, 'cabinet', c), body, image: c.hero_image && c.hero_image.media, ld: [crumbsLd([{ label: pages.cabinet.title, href: pages.cabinet.path }])] });
 }
 
@@ -318,7 +328,7 @@ ${pageHead(c)}
 </section>
 <section class="split wrap">
   <div class="split-media">${img(c.adulte_image, { sizes: '(min-width: 900px) 42vw, 100vw', className: 'cover', ratio: '4/3' })}</div>
-  <div class="split-text"><h2>${c.adulte_title}</h2><div class="prose">${rich(c.adulte_text, p)}</div><a class="text-link" href="${pages.avantapres.path}">Voir des cas avant / après ${icon.arrow}</a></div>
+  <div class="split-text"><h2>${em(c.adulte_title)}</h2><div class="prose">${rich(c.adulte_text, p)}</div><a class="text-link" href="${pages.avantapres.path}">Voir des cas avant / après ${icon.arrow}</a></div>
 </section>
 <div class="wrap">${videoQuestions(vids)}</div>
 ${ctaBand(p, c.cta_title, c.cta_text)}`;
@@ -335,7 +345,7 @@ function treatment(ctx, key) {
   const body = html`
 ${crumbs(trail)}
 <header class="page-head wrap has-image">
-  <div class="page-head-text"><p class="kicker">Traitements</p><h1>${c.title}</h1><p class="lead">${c.lead}</p></div>
+  <div class="page-head-text"><p class="kicker">Traitements</p><h1>${em(c.title)}</h1><p class="lead">${c.lead}</p></div>
   <div class="page-head-media">${img(c.image, { sizes: '(min-width: 900px) 40vw, 100vw', eager: true, className: 'cover', ratio: '4/3' })}</div>
 </header>
 <div class="wrap article-grid">
@@ -351,9 +361,9 @@ ${crumbs(trail)}
   </aside>
 </div>
 <div class="wrap">${videoQuestions(vids)}</div>
-${ctaBand(p, 'Et si c’était votre prochain sourire ?', 'Lors du bilan, nous simulons le résultat en 3D avant tout engagement.')}`;
+${ctaBand(p, 'Et si c’était votre *prochain sourire* ?', 'Lors du bilan, nous simulons le résultat en 3D avant tout engagement.')}`;
   return layout({ ...base(ctx, key, c), body, image: c.image && c.image.media, ld: [crumbsLd(trail), {
-    '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: c.title, description: c.seo_description, url: config.siteUrl + pages[key].path,
+    '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: plainTitle(c.title), description: c.seo_description, url: config.siteUrl + pages[key].path,
     about: { '@type': 'MedicalProcedure', name: pages[key].title }, publisher: { '@id': `${config.siteUrl}/#cabinet` }, inLanguage: 'fr-FR',
   }] });
 }
@@ -365,7 +375,7 @@ function parcours(ctx) {
   const fees = store.pageContent('honoraires', ctx.preview).fees || [];
   const vids = store.videos('parcours');
   const step = (n, extra) => html`<li class="tstep">
-    <div class="tstep-n" aria-hidden="true">${n}</div>
+    <div class="tstep-n" aria-hidden="true">0${n}</div>
     <div class="tstep-body">
       <p class="kicker">Étape ${n} · ${c[`step${n}_meta`]}</p>
       <h2>${c[`step${n}_title`]}</h2>
@@ -412,7 +422,7 @@ ${pageHead(c)}
     <a class="text-link" href="${pages.faq.path}">Questions fréquentes ${icon.arrow}</a>
   </aside>
 </section>
-${ctaBand(p, 'Un devis personnalisé', 'Le devis détaillé vous est remis lors de la présentation du plan de traitement.')}`;
+${ctaBand(p, 'Un devis *personnalisé*', 'Le devis détaillé vous est remis lors de la présentation du plan de traitement.')}`;
   return layout({ ...base(ctx, 'honoraires', c), body, ld: [crumbsLd([{ label: 'Honoraires', href: pages.honoraires.path }])] });
 }
 
@@ -428,7 +438,7 @@ ${pageHead(c)}
   ${list.length ? list.map((cs) => compare(cs, { sizes: '(min-width: 900px) 46vw, 100vw' })) : html`<p>Les cas seront publiés prochainement.</p>`}
 </section>
 <p class="wrap small muted">Chaque traitement est unique : les résultats présentés ne constituent pas une garantie de résultat.</p>
-${ctaBand(p, 'Et si c’était votre prochain sourire ?', 'Lors du bilan, nous simulons le résultat en 3D avant tout engagement.')}`;
+${ctaBand(p, 'Et si c’était votre *prochain sourire* ?', 'Lors du bilan, nous simulons le résultat en 3D avant tout engagement.')}`;
   return layout({ ...base(ctx, 'avantapres', c), body });
 }
 
@@ -451,7 +461,7 @@ ${pageHead(c, { actions: html`<a class="text-link" href="${p.youtubeUrl}" target
     ${videoBlock(v)}
   </article>`)}
 </section>
-${ctaBand(p, 'Une question sur votre traitement ?', 'Les vidéos ne remplacent pas une consultation : parlons-en au cabinet.')}`;
+${ctaBand(p, 'Une question sur *votre traitement* ?', 'Les vidéos ne remplacent pas une consultation : parlons-en au cabinet.')}`;
   return layout({ ...base(ctx, 'videos', c), body });
 }
 
@@ -489,7 +499,7 @@ ${crumbs([{ label: 'Blog', href: '/blog' }, { label: post.title, href: path }])}
   <div class="prose prose-long post-body">${rich(post.body, p)}</div>
   <p class="post-back"><a class="text-link" href="/blog">Tous les articles ${icon.arrow}</a></p>
 </article>
-${ctaBand(p, 'Une question ?', 'Prenez rendez-vous pour en parler avec votre orthodontiste.')}`;
+${ctaBand(p, 'Une *question* ?', 'Prenez rendez-vous pour en parler avec votre orthodontiste.')}`;
   return layout({
     practice: p, preview: ctx.preview, adminLink: `/admin/blog/${post.id}`,
     title: post.seo_title || `${post.title} | Orthodontie Montmorency`,
@@ -521,7 +531,7 @@ ${pageHead(c)}
     </section>`)}
   </div>
 </div>
-${ctaBand(p, 'Vous ne trouvez pas votre réponse ?', 'Appelez le secrétariat ou posez votre question pratique à l’assistant Q.')}`;
+${ctaBand(p, 'Vous ne trouvez pas *votre réponse* ?', 'Appelez le secrétariat ou posez votre question pratique à l’assistant Q.')}`;
   return layout({ ...base(ctx, 'faq', c), body, ld: [{
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: list.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: store.fill(f.answer, p, 'text') } })),

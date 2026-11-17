@@ -56,14 +56,16 @@ Render fait une sauvegarde automatique quotidienne du disque.
 | `ADMIN_EMAIL` | e-mail du premier administrateur | utilisé au premier démarrage seulement |
 | `ADMIN_INITIAL_PASSWORD` | mot de passe provisoire | secret ; il est demandé de le changer à la première connexion |
 | `GROQ_API_KEY` | clé de console.groq.com | **secret, reste côté serveur** |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | modifiable sans toucher au code |
-| `GROQ_FALLBACK_MODEL` | `llama-3.1-8b-instant` | utilisé si le premier modèle est saturé |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | modifiable sans toucher au code |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | utilisé si le premier modèle est saturé |
 | `CHAT_DAILY_LIMIT` | `600` | réponses générées par jour, tout le site |
 | `CHAT_PER_MINUTE_LIMIT` | `20` | sous la limite Groq de 30 requêtes/minute |
 | `CHAT_PER_IP_HOURLY` | `12` | questions par visiteur et par heure |
 
 Vérifiez dans la console Groq (*Settings → Limits*) les quotas de votre compte et les noms de modèles
 disponibles : les deux noms ci-dessus se changent dans Render, sans redéployer le code.
+Si un modèle est retiré par Groq (erreur 404), le serveur interroge la liste des modèles disponibles
+pour la clé et en choisit un automatiquement (le nom retenu apparaît dans les journaux Render).
 Au-delà des limites, ou si Groq ne répond pas, la bulle affiche la FAQ et les coordonnées du cabinet.
 Les réponses officielles (cochées « mot pour mot » dans la FAQ) sont données sans appel à Groq.
 

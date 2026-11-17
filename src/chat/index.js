@@ -113,24 +113,80 @@ ${faqText}
 ${kb.text}`;
 }
 
-async function callGroq(messages, model) {
+// Modèles préférés, dans l'ordre (le catalogue Groq évolue : les modèles retirés renvoient 404)
+const PREFERRED = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'moonshotai/kimi-k2-instruct', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+let discovered = null; // modèles disponibles, découverts en cas de 404
+let discoveredAt = 0;
+
+function bodyFor(model, messages, minimal = false) {
+  const body = { model, messages, temperature: 0.2 };
+  if (minimal) return { ...body, max_completion_tokens: 1200 };
+  if (/gpt-oss/.test(model)) Object.assign(body, { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 1200 });
+  else if (/qwen3/.test(model)) Object.assign(body, { reasoning_format: 'hidden', max_completion_tokens: 1200 });
+  else body.max_completion_tokens = 400;
+  return body;
+}
+
+async function callGroq(messages, model, minimal = false) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), config.groq.timeoutMs);
   try {
     const res = await fetch(`${config.groq.base}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.groq.apiKey}` },
-      body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 320 }),
+      body: JSON.stringify(bodyFor(model, messages, minimal)),
       signal: ctrl.signal,
     });
     if (!res.ok) {
-      const err = new Error(`Groq HTTP ${res.status}`);
+      let detail = '';
+      try { detail = (await res.json())?.error?.message || ''; } catch { /* corps vide */ }
+      const err = new Error(`Groq HTTP ${res.status} (modèle ${model})${detail ? ` : ${detail}` : ''}`);
       err.status = res.status;
       throw err;
     }
     const data = await res.json();
     return String(data.choices?.[0]?.message?.content || '').trim();
   } finally { clearTimeout(timer); }
+}
+
+/** Liste des modèles de discussion disponibles pour la clé (mise en cache 6 h). */
+async function availableModels() {
+  if (discovered && Date.now() - discoveredAt < 6 * 3600_000) return discovered;
+  const res = await fetch(`${config.groq.base}/models`, { headers: { Authorization: `Bearer ${config.groq.apiKey}` } });
+  if (!res.ok) throw new Error(`Groq /models HTTP ${res.status}`);
+  const ids = ((await res.json()).data || []).filter((m) => m.active !== false).map((m) => m.id)
+    .filter((id) => !/whisper|guard|tts|playai|orpheus|distil|compound|safeguard|prompt-guard/i.test(id));
+  discovered = [...PREFERRED.filter((id) => ids.includes(id)), ...ids.filter((id) => !PREFERRED.includes(id))];
+  discoveredAt = Date.now();
+  console.log('[chat] Modèles Groq disponibles :', discovered.join(', '));
+  return discovered;
+}
+
+/** Essaie le modèle configuré, puis le modèle de secours, puis les modèles réellement disponibles. */
+async function generate(messages) {
+  const tried = new Set();
+  let lastErr;
+  const attempt = async (model) => {
+    if (!model || tried.has(model)) return null;
+    tried.add(model);
+    try { return await callGroq(messages, model); } catch (e) {
+      lastErr = e; console.warn('[chat]', e.message);
+      if (e.status !== 400) return null;
+      // Paramètre optionnel refusé : nouvel essai avec une requête minimale
+      try { return await callGroq(messages, model, true); } catch (e2) { lastErr = e2; console.warn('[chat]', e2.message); return null; }
+    }
+  };
+  let text = await attempt(config.groq.model);
+  if (text) return text;
+  if (lastErr && lastErr.status === 401) throw lastErr; // clé invalide : inutile d'insister
+  text = await attempt(config.groq.fallbackModel);
+  if (text) return text;
+  if (lastErr && [400, 404].includes(lastErr.status)) {
+    try {
+      for (const m of (await availableModels()).slice(0, 3)) { text = await attempt(m); if (text) return text; }
+    } catch (e) { console.warn('[chat]', e.message); }
+  }
+  throw lastErr || new Error('Groq : aucune réponse');
 }
 
 function cleanHistory(history) {
@@ -171,16 +227,11 @@ async function answer(message, history, opts = {}) {
   let text;
   try {
     countUsage();
-    text = await callGroq(messages, config.groq.model);
+    text = await generate(messages);
   } catch (e) {
-    if (config.groq.fallbackModel && config.groq.fallbackModel !== config.groq.model && (e.status === 429 || e.status >= 500 || e.status === 404 || e.status === 400)) {
-      try { text = await callGroq(messages, config.groq.fallbackModel); } catch (e2) { e = e2; }
-    }
-    if (!text) {
-      console.warn('[chat] Groq indisponible :', e.message);
-      countUsage('fallbacks');
-      return { fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
-    }
+    console.warn('[chat] Groq indisponible :', e.message);
+    countUsage('fallbacks');
+    return { fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) };
   }
 
   const tag = text.match(/\[\[\s*FAQ\s*:\s*(\d+)\s*\]\]/i);

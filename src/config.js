@@ -35,8 +35,8 @@ module.exports = {
   groq: {
     apiKey: process.env.GROQ_API_KEY || '',
     base: (process.env.GROQ_API_BASE || 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
-    model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-    fallbackModel: process.env.GROQ_FALLBACK_MODEL || 'llama-3.1-8b-instant',
+    model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+    fallbackModel: process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-20b',
     timeoutMs: int(process.env.GROQ_TIMEOUT_MS, 15000),
   },
   chat: {

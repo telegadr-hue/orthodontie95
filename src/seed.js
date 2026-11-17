@@ -96,7 +96,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -118,6 +118,22 @@ function migrate() {
   const version = getSetting('data_version', 1);
   if (version >= DATA_VERSION || !getSetting('practice')) return;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (version < 2) migrateV2(same);
+  // v3 — nouvelle charte : mots mis en valeur dans les titres (*mot*), si le titre n'a pas été modifié
+  for (const [pg, page] of Object.entries(pages)) {
+    for (const [field, def] of Object.entries(page.sections)) {
+      if (def.type !== 'text' || !String(def.default).includes('*')) continue;
+      const key = `${pg}.${field}`;
+      const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
+      const legacy = String(def.default).replace(/\*/g, '').replace('deux scanners, une imagerie dédiée', 'deux scanners intra-oraux, une imagerie dédiée');
+      if (row && JSON.parse(row.published) === legacy) db.prepare('UPDATE blocks SET published = ? WHERE key = ?').run(S(def.default), key);
+    }
+  }
+  setSetting('data_version', DATA_VERSION, 'mise à jour');
+  console.log(`[seed] Données mises à jour (version ${DATA_VERSION}).`);
+}
+
+function migrateV2(same) {
 
   // v2 — horaires confirmés, mentions officielles, cas n°3 publié, liste de validation
   const p = getSetting('practice');
@@ -153,8 +169,6 @@ function migrate() {
 
   const done = new Map((getSetting('checklist', []) || []).map((c) => [c.id, c.done]));
   setSetting('checklist', CHECKLIST.map((c) => ({ ...c, done: c.done || !!done.get(c.id) })), 'mise à jour');
-  setSetting('data_version', DATA_VERSION, 'mise à jour');
-  console.log('[seed] Données mises à jour (version 2).');
 }
 
 async function seed() {

@@ -6,7 +6,8 @@
  * Les textes peuvent contenir {{telephone}}, {{adresse}}, {{horaires}}, {{doctolib}} : remplacés par les coordonnées.
  */
 
-const T = (label, def, help) => ({ type: 'text', label, default: def, help });
+const TITLE_HELP = 'Astuce : entourez un ou deux mots d’astérisques (*comme ceci*) pour les mettre en valeur.';
+const T = (label, def, help) => ({ type: 'text', label, default: def, help: help || (/titre/i.test(label) ? TITLE_HELP : undefined) });
 const A = (label, def, help) => ({ type: 'textarea', label, default: def, help });
 const R = (label, def, help) => ({ type: 'rich', label, default: def, help });
 const I = (label, seedImage, alt, help) => ({ type: 'image', label, seedImage, alt, help });
@@ -24,7 +25,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche au-dessus du titre', "Orthodontie exclusive · Montmorency"),
-      hero_title: T('Titre principal', 'Au service de votre sourire, et bien plus encore.'),
+      hero_title: T('Titre principal', 'Au service de votre *sourire*, et bien plus encore.'),
       hero_lead: A('Texte d’introduction', "Les Drs Jérôme Wanono et Narcisa Telegat sont orthodontistes exclusifs depuis plus de vingt ans. Enfants, adolescents et adultes sont accueillis dans un cabinet entièrement numérique, au cœur du Val-d'Oise."),
       hero_image: I('Photo principale', 'bureau-consultation', 'Bureau de consultation du cabinet, une praticienne échange avec une patiente'),
       facts: ROWS('Repères chiffrés', ['Chiffre', 'Libellé'], [
@@ -33,34 +34,34 @@ const pages = {
         ['Invisalign®', 'Diamond Provider'],
         ['4,9 / 5', 'avis patients vérifiés'],
       ]),
-      start_title: T('Titre « Par où commencer »', 'Par où commencer ?'),
+      start_title: T('Titre « Par où commencer »', 'Par où *commencer* ?'),
       start_lead: A('Introduction « Par où commencer »', 'Choisissez la situation qui vous ressemble : nous vous expliquons ce qui se passe ensuite.'),
       metier_kicker: T('Accroche « Notre métier »', 'Notre métier'),
-      metier_title: T('Titre « Notre métier »', "L'orthodontie, et rien d'autre."),
+      metier_title: T('Titre « Notre métier »', "L'orthodontie, *et rien d'autre*."),
       metier_text: R('Texte « Notre métier »', "<p>Nous sommes orthodontistes exclusifs : aucun autre acte dentaire. Notre seule mission est d'aligner les dents et d'harmoniser les sourires, avec des protocoles cliniques éprouvés : bagues métal ou céramique, aligneurs transparents, scanner 3D.</p>"),
       metier_image: I('Photo « Notre métier »', 'soins-en-cours', 'Soins en cours dans une salle du cabinet'),
       praticiens_kicker: T('Accroche praticiens', 'Vos praticiens'),
-      praticiens_title: T('Titre praticiens', 'Deux orthodontistes exclusifs, un seul interlocuteur du début à la fin.'),
+      praticiens_title: T('Titre praticiens', 'Deux orthodontistes exclusifs, *un seul interlocuteur* du début à la fin.'),
       praticiens_text: A('Texte praticiens', 'Vous êtes suivi(e) par le même praticien tout au long de votre traitement : un engagement de continuité, de proximité et d’exigence clinique.'),
       philosophie: A('Citation « Notre philosophie »', 'Soigner avec bienveillance, écouter avec attention, et construire ensemble un sourire qui vous ressemble, durablement.'),
       cabinet_kicker: T('Accroche cabinet', 'Le cabinet'),
-      cabinet_title: T('Titre cabinet', 'Quatre salles privatives, deux scanners intra-oraux, une imagerie dédiée.'),
+      cabinet_title: T('Titre cabinet', 'Quatre salles privatives, deux scanners, *une imagerie dédiée*.'),
       cabinet_text: A('Texte cabinet', 'Un environnement clinique pensé pour votre confort et la précision de chaque geste, au cœur de Montmorency : scanners intra-oraux iTero 5D et MEDIT, stérilisation certifiée ISO 9001 (Getinge et W&H), salles de soins privatives.'),
       cabinet_image_1: I('Photo cabinet 1 (grande)', 'salle-attente', "Salle d'attente lumineuse du cabinet"),
       cabinet_image_2: I('Photo cabinet 2', 'scanner-ecran', 'Empreinte numérique 3D affichée à l’écran'),
       cabinet_image_3: I('Photo cabinet 3', 'radiographie', 'Appareil de radiographie du cabinet'),
       parcours_kicker: T('Accroche parcours', 'Première consultation'),
-      parcours_title: T('Titre parcours', 'De la première consultation à votre sourire final.'),
+      parcours_title: T('Titre parcours', 'De la première consultation à votre *sourire final*.'),
       parcours_lead: A('Texte parcours', 'Un parcours en trois temps, expliqué à chaque étape. Le traitement ne commence jamais sans votre accord.'),
       avantapres_kicker: T('Accroche avant/après', 'Avant / après'),
-      avantapres_title: T('Titre avant/après', 'Des résultats qui parlent d’eux-mêmes.'),
+      avantapres_title: T('Titre avant/après', 'Des résultats qui *parlent d’eux-mêmes*.'),
       avis_kicker: T('Accroche avis', 'Avis patients'),
       avis_note: T('Note des avis', '4,9 / 5 — avis vérifiés'),
       avis_quote: A('Avis principal', 'Une équipe d’une grande rigueur clinique, à l’écoute, et un cabinet impeccable. Trois ans après le retrait des bagues, le résultat tient parfaitement. Je recommande sans la moindre réserve.'),
       avis_author: T('Auteur de l’avis principal', 'Patiente adulte, 38 ans · traitement Invisalign'),
       avis_quote_2: A('Second avis (court)', 'Une équipe humaine, attentionnée : on se sent comme à la maison.'),
       avis_author_2: T('Auteur du second avis', 'Avis patient'),
-      contact_title: T('Titre bloc contact', 'Prêt(e) à prendre soin de votre sourire ?'),
+      contact_title: T('Titre bloc contact', 'Prêt(e) à prendre soin de *votre sourire* ?'),
       contact_text: A('Texte bloc contact', 'Réservez votre consultation en ligne, ou appelez le secrétariat pour échanger sur votre projet.'),
     },
   },
@@ -75,7 +76,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Le cabinet & l’équipe'),
-      hero_title: T('Titre', 'Une équipe dédiée à votre sourire.'),
+      hero_title: T('Titre', 'Une équipe dédiée à *votre sourire*.'),
       hero_lead: A('Introduction', "Un cabinet à taille humaine, tenu par les Drs Wanono et Telegat depuis 2004. Vous n'êtes pas un numéro : vous êtes suivi(e) par le même praticien tout au long de votre traitement."),
       hero_image: I('Photo de l’équipe', 'equipe-drs-telegat-wanono', 'Les Drs Narcisa Telegat et Jérôme Wanono'),
       wanono_name: T('Dr Wanono — nom', 'Dr Jérôme Wanono'),
@@ -88,7 +89,7 @@ const pages = {
       telegat_facts: A('Dr Telegat — repères', 'Plus de 24 ans d’exercice\nAncienne attachée de consultation à l’Hôpital de Nanterre\nInvisalign® & Angel Aligner', 'Une information par ligne.'),
       telegat_bio: R('Dr Telegat — présentation', "<p>Le Dr Telegat exerce l'orthopédie dento-faciale exclusive avec une approche douce, particulièrement appréciée des enfants et des adolescents.</p><p>Elle accompagne ses patients dans la durée, du dépistage précoce à la phase de contention, avec un haut niveau d'exigence clinique.</p>"),
       telegat_photo: I('Dr Telegat — portrait', 'dr-narcisa-telegat', 'Portrait du Dr Narcisa Telegat'),
-      plateau_title: T('Titre plateau technique', 'Un cabinet entièrement numérique.'),
+      plateau_title: T('Titre plateau technique', 'Un cabinet *entièrement numérique*.'),
       plateau_text: R('Texte plateau technique', "<p>Les empreintes sont réalisées par caméra optique 3D : pas de pâte, une réplique numérique exacte de la denture et une simulation du résultat avant tout engagement.</p><p>Stérilisation : deux stérilisateurs Getinge et W&amp;H, certifiés ISO 9001 et CE 0051 / IMQ.</p>"),
       gallery_1: I('Galerie — photo 1', 'salle-soins', 'Salle de soins du cabinet'),
       gallery_2: I('Galerie — photo 2', 'salle-attente-2', "Salle d'attente"),
@@ -109,7 +110,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Traitements'),
-      hero_title: T('Titre', 'Un sourire harmonieux, à tout âge.'),
+      hero_title: T('Titre', 'Un sourire harmonieux, *à tout âge*.'),
       hero_lead: A('Introduction', "Du premier dépistage chez l'enfant aux solutions discrètes pour l'adulte, chaque traitement est choisi après un bilan complet, selon votre situation et votre mode de vie."),
       options: ROWS('Tableau des techniques', ['Technique', 'Pour qui', 'Durée indicative', 'En bref'], [
         ['Bagues métal ou céramique (multi-attaches)', 'Enfants, ados, adultes', '12 à 24 mois', 'La référence : contrôle précis de chaque dent. La céramique est plus discrète.'],
@@ -118,10 +119,10 @@ const pages = {
         ['Traitement précoce / interceptif', 'Enfants dès 6–7 ans', '6 à 12 mois', 'Corriger tôt un problème de croissance des mâchoires.'],
         ['Contention', 'Après tout traitement', 'Long terme', 'Fil collé invisible ou gouttière de nuit, suivi annuel.'],
       ], 'Une ligne par technique.'),
-      adulte_title: T('Titre orthodontie adulte', "Adulte : il n'est jamais trop tard."),
+      adulte_title: T('Titre orthodontie adulte', "Adulte : il n'est *jamais trop tard*."),
       adulte_text: R('Texte orthodontie adulte', "<p>Aligneurs ou bagues céramiques, préparation à une prothèse ou à un implant : l'orthodontie adulte se fait en douceur, avec des solutions discrètes. Le bilan permet de vérifier que les gencives et l'os sont prêts.</p>"),
       adulte_image: I('Photo orthodontie adulte', 'bureau-consultation', 'Consultation au cabinet'),
-      cta_title: T('Titre encadré final', 'Pas sûr(e) du traitement adapté ?'),
+      cta_title: T('Titre encadré final', 'Pas sûr(e) du *traitement adapté* ?'),
       cta_text: A('Texte encadré final', 'La première consultation sert justement à cela : identifier la solution la plus adaptée à votre situation, sans engagement.'),
     },
   },
@@ -136,7 +137,7 @@ const pages = {
       description: "Faut-il consulter un orthodontiste dès 6–7 ans ? Dépistage, surveillance et traitement interceptif expliqués aux parents par le cabinet de Montmorency.",
     },
     sections: {
-      title: T('Titre', 'Traitement précoce : oui ou non ?'),
+      title: T('Titre', 'Traitement précoce : *oui ou non* ?'),
       lead: A('Introduction', "Consulter tôt ne veut pas dire repartir avec un appareil. C'est d'abord un bilan de croissance, pour vérifier que les mâchoires et les dents définitives se mettent en place sainement."),
       facts: A('En bref', 'Premier bilan : dès 6–7 ans\nTraitement immédiat : environ 15 % des enfants\nDurée d’un traitement interceptif : 6 à 12 mois\nSinon : simple surveillance', TREATMENT_FACTS_HELP),
       image: I('Photo', 'soins-en-cours', 'Un enfant pendant un rendez-vous de contrôle'),
@@ -174,7 +175,7 @@ const pages = {
       description: "Palais trop étroit, articulé croisé : le disjoncteur maxillaire sur mesure, conçu à partir d'une empreinte numérique. Âge idéal et déroulement expliqués.",
     },
     sections: {
-      title: T('Titre', 'Le disjoncteur maxillaire, pour un palais trop étroit.'),
+      title: T('Titre', 'Le disjoncteur maxillaire, pour un *palais trop étroit*.'),
       lead: A('Introduction', "Corriger un palais trop étroit chez l'enfant grâce à un disjoncteur sur mesure, conçu à partir d'une empreinte numérique."),
       facts: A('En bref', 'Âge idéal : 7 à 9 ans\nMoins efficace : après 13–14 ans\nEmpreinte : numérique, sans pâte', TREATMENT_FACTS_HELP),
       image: I('Photo', 'scanner-ecran', 'Empreinte numérique d’une arcade dentaire'),
@@ -202,7 +203,7 @@ const pages = {
       description: "Aligneurs transparents Invisalign® et Angel Aligner à Montmorency : avantages, port quotidien, durée, limites et coût, par deux orthodontistes exclusifs.",
     },
     sections: {
-      title: T('Titre', 'Aligneurs transparents Invisalign® & Angel Aligner.'),
+      title: T('Titre', 'Aligneurs transparents *Invisalign® & Angel Aligner*.'),
       lead: A('Introduction', "Des gouttières transparentes sur mesure pour aligner les dents de façon quasi invisible, planifiées par un orthodontiste exclusif."),
       facts: A('En bref', 'Cabinet : Invisalign® Diamond Provider\nPort : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
       image: I('Photo', 'aligneurs', 'Aligneurs transparents'),
@@ -233,7 +234,7 @@ const pages = {
       description: "Pourquoi extraire des prémolaires lors d'un traitement orthodontique ? Indications, risques d'un refus et choix des bagues, expliqués par vos orthodontistes.",
     },
     sections: {
-      title: T('Titre', 'Extractions de prémolaires : le choix de la santé et de la stabilité.'),
+      title: T('Titre', 'Extractions de prémolaires : le choix de la *santé et de la stabilité*.'),
       lead: A('Introduction', "Quand l'alignement seul ne suffit pas : pourquoi certaines extractions garantissent un résultat sain et durable."),
       facts: A('En bref', 'Indication : manque de place important ou dents très avancées\nNombre : 2 (en haut) ou 4 (haut et bas)\nAppareil recommandé : bagues', TREATMENT_FACTS_HELP),
       image: I('Photo', 'radiographie', 'Radiographie panoramique'),
@@ -265,7 +266,7 @@ const pages = {
       description: "Déglutition atypique, respiration buccale, tensions de la mâchoire : comment la rééducation maxillo-faciale stabilise un traitement orthodontique.",
     },
     sections: {
-      title: T('Titre', 'Orthodontie & kinésithérapie : l’alliance pour un sourire durable.'),
+      title: T('Titre', 'Orthodontie & kinésithérapie : l’alliance pour un *sourire durable*.'),
       lead: A('Introduction', 'Rééduquer la déglutition, la respiration et l’articulation de la mâchoire pour stabiliser les résultats.'),
       facts: A('En bref', 'Pour qui : déglutition atypique, respiration buccale, tensions de la mâchoire\nQuand : avant, pendant ou après le traitement\nObjectif : éviter que les dents ne bougent à nouveau', TREATMENT_FACTS_HELP),
       image: I('Photo', 'bureau-consultation', 'Consultation au cabinet'),
@@ -292,7 +293,7 @@ const pages = {
       description: "Vous serrez ou grincez des dents ? Signes d'alerte et gouttière de libération occlusale sur mesure au cabinet d'orthodontie de Montmorency.",
     },
     sections: {
-      title: T('Titre', 'Bruxisme & gouttière de libération occlusale.'),
+      title: T('Titre', 'Bruxisme & *gouttière de libération occlusale*.'),
       lead: A('Introduction', 'Vous serrez ou grincez des dents ? Une gouttière sur mesure protège vos dents et soulage la mâchoire.'),
       facts: A('En bref', 'Port : surtout la nuit\nFabrication : sur mesure, à partir d’une empreinte numérique\nObjectif : protéger l’émail et détendre les muscles', TREATMENT_FACTS_HELP),
       image: I('Photo', 'aligneurs', 'Gouttière transparente sur mesure'),
@@ -321,7 +322,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Parcours de soins'),
-      hero_title: T('Titre', 'Votre première consultation, et la suite.'),
+      hero_title: T('Titre', 'Votre première consultation, *et la suite*.'),
       hero_lead: A('Introduction', 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre et des environs.'),
       prepare_title: T('Titre « Préparer votre venue »', 'Préparer votre venue'),
       prepare_text: R('Liste « Préparer votre venue »', "<ul><li>Prenez rendez-vous sur Doctolib ou par téléphone.</li><li>Notez vos questions et ce qui vous gêne (esthétique, douleur, mastication…).</li><li>Pour un enfant, la présence d'un parent est nécessaire.</li><li>Prévoyez 15 à 20 minutes de consultation.</li></ul>", 'À compléter par le cabinet : documents à apporter (carte Vitale, mutuelle, radios récentes…).'),
@@ -334,7 +335,7 @@ const pages = {
       step3_title: T('Étape 3 — titre', 'Le plan de traitement et votre décision'),
       step3_meta: T('Étape 3 — durée', 'Explications, devis, décision partagée'),
       step3_text: R('Étape 3 — texte', "<p>L'orthodontiste vous revoit pour présenter ses conclusions : un moment d'explication et de choix partagé.</p><ul><li><strong>Le diagnostic :</strong> radios et modèles 3D à l'appui (manque de place, chevauchement, décalage des mâchoires…).</li><li><strong>Les solutions :</strong> bagues métal ou céramique, aligneurs Invisalign ou Angel Aligner, appareils amovibles ; durée estimée et rythme des contrôles.</li><li><strong>Le volet administratif :</strong> devis détaillé, consentement éclairé, prise en charge par l'Assurance maladie avant 16 ans et démarches auprès de la mutuelle.</li><li><strong>Votre décision :</strong> le traitement ne commence jamais sans votre accord.</li></ul>"),
-      cta_title: T('Titre encadré final', 'Et si c’était votre prochain sourire ?'),
+      cta_title: T('Titre encadré final', 'Et si c’était votre *prochain sourire* ?'),
       cta_text: A('Texte encadré final', 'Lors du bilan, nous simulons en 3D le résultat avant tout engagement.'),
     },
   },
@@ -349,7 +350,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Honoraires'),
-      hero_title: T('Titre', 'Tarifs & remboursements, en toute transparence.'),
+      hero_title: T('Titre', 'Tarifs & remboursements, *en toute transparence*.'),
       hero_lead: A('Introduction', 'Un devis détaillé est remis à chaque patient avant tout traitement. Les montants ci-dessous sont indicatifs.'),
       fees: ROWS('Grille tarifaire', ['Acte', 'Détail', 'Tarif'], [
         ['Première consultation', 'Examen clinique et échange', '23 €'],
@@ -374,7 +375,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Avant / après'),
-      hero_title: T('Titre', 'Des cas réels, traités au cabinet.'),
+      hero_title: T('Titre', 'Des cas réels, *traités au cabinet*.'),
       hero_lead: A('Introduction', 'Faites glisser le curseur pour comparer la situation initiale et le résultat. Chaque cas est publié avec l’accord du patient ; chaque traitement est unique.'),
     },
   },
@@ -389,7 +390,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Vidéos & conseils'),
-      hero_title: T('Titre', 'Les réponses en vidéo du Dr Wanono.'),
+      hero_title: T('Titre', 'Les réponses en vidéo *du Dr Wanono*.'),
       hero_lead: A('Introduction', 'Des explications courtes pour mieux vivre votre traitement : premiers jours avec des bagues, brossage, examens, cas fréquents chez l’enfant.'),
     },
   },
@@ -404,7 +405,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Blog'),
-      hero_title: T('Titre', 'Comprendre votre sourire.'),
+      hero_title: T('Titre', 'Comprendre *votre sourire*.'),
       hero_lead: A('Introduction', 'Conseils, explications et actualités du cabinet.'),
     },
   },
@@ -419,7 +420,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Questions fréquentes'),
-      hero_title: T('Titre', 'Vos questions, nos réponses.'),
+      hero_title: T('Titre', 'Vos questions, *nos réponses*.'),
       hero_lead: A('Introduction', 'Les réponses validées par le cabinet. Pour une question sur votre situation personnelle, contactez-nous directement.'),
     },
   },
@@ -434,7 +435,7 @@ const pages = {
     },
     sections: {
       hero_kicker: T('Accroche', 'Accès & contact'),
-      hero_title: T('Titre', 'Venir au cabinet.'),
+      hero_title: T('Titre', 'Venir *au cabinet*.'),
       hero_lead: A('Introduction', 'Prenez rendez-vous en ligne à toute heure, ou appelez le secrétariat aux horaires d’ouverture.'),
       image: I('Photo', 'equipe-drs-telegat-wanono', 'Les Drs Telegat et Wanono'),
     },

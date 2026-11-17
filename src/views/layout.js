@@ -14,7 +14,7 @@ const icon = {
   send: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'),
 };
 
-const logo = raw(`<svg class="brand-mark" viewBox="0 0 48 56" aria-hidden="true" width="34" height="40"><path d="M4 54V24a20 20 0 0 1 40 0v30" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 31c3.2 4.4 6.6 6.4 10 6.4s6.8-2 10-6.4" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round"/><path d="M24 9v6" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/></svg>`);
+const logo = raw(`<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" width="38" height="38"><rect width="40" height="40" rx="12" fill="var(--ink)"/><path d="M11 31V19.5a9 9 0 0 1 18 0V31" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15.2 22.6c1.5 2.1 3.1 3.1 4.8 3.1s3.3-1 4.8-3.1" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>`);
 
 function rdvButton(p, cls = 'btn btn-primary', label = 'Prendre rendez-vous') {
   return html`<a class="${cls}" href="${p.doctolibUrl}" target="_blank" rel="noopener" data-rdv>${label}<span class="sr-only"> sur Doctolib (nouvel onglet)</span></a>`;
@@ -42,14 +42,8 @@ function header(p, active) {
   const isActive = (it) => it.key === active || (it.children || []).some((c) => c.key === active);
   return html`
 <header class="site-header" data-header>
-  <div class="utility">
-    <div class="wrap utility-inner">
-      <span>${icon.pin} ${addressLine(p)}</span>
-      <span class="today${st.open ? ' is-open' : ''}">${st.day} : ${st.text}${st.hasRange ? (st.open ? ' · ouvert' : ' · fermé actuellement') : ''}</span>
-      <a href="${telHref(p.phone)}">${icon.phone} ${p.phone}</a>
-    </div>
-  </div>
-  <div class="wrap bar">
+  <div class="wrap header-wrap">
+  <div class="bar">
     <a class="brand" href="/" aria-label="Accueil — Cabinet d'orthodontie Wanono &amp; Telegat">
       ${logo}
       <span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span>
@@ -67,13 +61,17 @@ function header(p, active) {
       <div class="menu-extra">
         ${rdvButton(p, 'btn btn-primary btn-block')}
         <a class="btn btn-ghost btn-block" href="${telHref(p.phone)}">${icon.phone} ${p.phone}</a>
-        <p class="menu-hours">${st.day} : ${st.text}</p>
+        <p class="menu-hours"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} : ${st.text}${st.hasRange ? (st.open ? ' · ouvert' : ' · fermé actuellement') : ''}</p>
       </div>
     </nav>
-    ${rdvButton(p, 'btn btn-primary header-rdv')}
+    <div class="header-actions">
+      <a class="header-tel" href="${telHref(p.phone)}" aria-label="Appeler le ${p.phone}">${icon.phone}<span>${p.phone}</span></a>
+      ${rdvButton(p, 'btn btn-primary header-rdv')}
+    </div>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span class="menu-toggle-bars" aria-hidden="true"></span><span class="menu-toggle-label">Menu</span>
     </button>
+  </div>
   </div>
 </header>`;
 }
@@ -219,9 +217,9 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ''}
 <meta property="og:description" content="${o.description}">
 <meta property="og:url" content="${canonical}">
 ${ogImage ? html`<meta property="og:image" content="${ogImage}">` : ''}
-<meta name="theme-color" content="#0f1d2e">
+<meta name="theme-color" content="#f6f5f1">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css?v=${v}">
 ${(o.ld || []).map(jsonLd)}

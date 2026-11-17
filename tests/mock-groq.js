@@ -9,7 +9,11 @@ http.createServer((req, res) => {
   req.on('data', (c) => { body += c; });
   req.on('end', () => {
     if (req.url === '/health') return res.end('ok');
-    const { messages } = JSON.parse(body || '{}');
+    res.setHeader('Content-Type', 'application/json');
+    // Catalogue : les anciens modèles Llama sont retirés (comme chez Groq depuis août 2026)
+    if (req.url === '/v1/models') return res.end(JSON.stringify({ data: [{ id: 'whisper-large-v3' }, { id: 'openai/gpt-oss-20b' }, { id: 'openai/gpt-oss-120b' }] }));
+    const { messages, model } = JSON.parse(body || '{}');
+    if (!/gpt-oss/.test(model)) { res.statusCode = 404; return res.end(JSON.stringify({ error: { message: `The model ${model} does not exist`, code: 'model_not_found' } })); }
     const system = messages[0].content;
     const question = norm(messages[messages.length - 1].content);
     const entries = [...system.matchAll(/\[(?:FAQ|OFFICIELLE) id=(\d+)\] Q : (.*)\nR : ([\s\S]*?)(?=\n\n\[|\n\n===)/g)];
@@ -20,7 +24,6 @@ http.createServer((req, res) => {
       if (s > score) { score = s; best = e; }
     }
     const content = best ? `D'après le cabinet : ${best[3].trim()}` : "Je n'ai pas cette information, contactez le cabinet.";
-    res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content } }] }));
   });
 }).listen(port, () => console.log(`mock groq ${port}`));
