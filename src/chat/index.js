@@ -87,7 +87,39 @@ function knowledge({ preview = false } = {}) {
     `Prise de rendez-vous : en ligne sur Doctolib (bouton « Prendre rendez-vous ») ou par téléphone.`,
   ].join('\n');
   const parcoursText = [1, 2, 3].map((n) => `Étape ${n} — ${parcours[`step${n}_title`]} (${parcours[`step${n}_meta`]}) : ${store.plain(parcours[`step${n}_text`])}`).join('\n');
-  return { p, faq, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}\n\n## Préparer la première consultation (page ${pages.premiere.path})\n${premText}\n\n## Urgences et incidents d'appareil (page ${pages.urgences.path})\n${urgText}` };
+  const sections = {
+    practice: `## Coordonnées\n${practiceText}`,
+    fees: `## Honoraires indicatifs\n${fees}`,
+    options: `## Techniques proposées\n${options}`,
+    treatmentLeads: `## Traitements (résumé)\n${treatmentKeys.map((k) => `- ${pages[k].title} : ${store.pageContent(k, preview).lead}`).join('\n')}`,
+    treatments: Object.fromEntries(treatmentKeys.map((k) => { const c = store.pageContent(k, preview); return [k, `### ${pages[k].title}\n${c.lead}\n${store.plain(c.facts)}`]; })),
+    parcours: `## Parcours de soins\n${parcoursText}`,
+    premiere: `## Préparer la première consultation\n${premText}`,
+    urgences: `## Urgences et incidents d'appareil\n${urgText}`,
+  };
+  return { p, faq, sections, text: `## Coordonnées\n${practiceText}\n\n## Honoraires indicatifs\n${fees}\n\n## Techniques proposées\n${options}\n\n## Pages traitements\n${treatments}\n\n## Parcours de soins\n${parcoursText}\n\n## Préparer la première consultation (page ${pages.premiere.path})\n${premText}\n\n## Urgences et incidents d'appareil (page ${pages.urgences.path})\n${urgText}` };
+}
+
+/** Pages du site liées au texte, par pertinence décroissante. */
+function pageScores(text) {
+  const t = ` ${norm(text)} `;
+  return Object.entries(PAGE_HINTS).map(([key, words]) => [key, words.filter((w) => t.includes(` ${w}`)).length])
+    .filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+}
+
+/** Informations envoyées à l'IA pour ce message : l'essentiel + ce qui concerne la conversation (quota Groq). */
+function contextText(kb, query) {
+  const keys = pageScores(query);
+  const q = ` ${norm(query)} `;
+  const S = kb.sections;
+  const parts = [S.practice, S.fees, S.options];
+  const tk = keys.filter((k) => S.treatments[k]).slice(0, 2);
+  if (tk.length) parts.push(`## Détails\n${tk.map((k) => S.treatments[k]).join('\n\n')}`);
+  else parts.push(S.treatmentLeads);
+  if (keys.includes('parcours') || keys.includes('premiere') || /( consult| bilan| rendez| premier| premiere)/.test(q)) parts.push(S.parcours);
+  if (keys.includes('premiere') || /( apporter| document| carte vitale| premiere consultation)/.test(q)) parts.push(S.premiere);
+  if (keys.includes('urgences')) parts.push(S.urgences);
+  return parts.join('\n\n');
 }
 
 function rankFaq(question, faq) {
@@ -101,10 +133,12 @@ function assistantSettings() {
   return { notes: '', allowGeneral: true, ...(getSetting('assistant', {}) || {}) };
 }
 
-function systemPrompt(kb) {
+function systemPrompt(kb, query = '') {
   const st = assistantSettings();
   const notes = String(st.notes || '').trim();
-  const faqText = kb.faq.map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
+  // FAQ : seulement les questions les plus proches de la conversation (8 au plus)
+  const ranked = query ? rankFaq(query, kb.faq).filter((r) => r.score > 0.08).slice(0, 6).map((r) => r.f) : kb.faq;
+  const faqText = (ranked.length ? ranked : kb.faq.slice(0, 6)).map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
   return `Tu es « Q », l'assistant conversationnel du cabinet d'orthodontie Wanono & Telegat à Montmorency (Drs Jérôme Wanono et Narcisa Telegat).
 Tu mènes une vraie conversation, en français, avec chaleur et simplicité, comme un membre attentionné de l'équipe d'accueil qui veut éclairer le patient.
 
@@ -128,16 +162,16 @@ LIMITES À RESPECTER ABSOLUMENT
 8. Les informations de la FAQ priment sur tout le reste.
 9. Ne parle que du cabinet, de l'orthodontie et de la santé bucco-dentaire liée ; décline poliment les autres sujets.
 10. Pour prendre rendez-vous : bouton « Prendre rendez-vous » (Doctolib) ou téléphone. N'écris jamais d'URL ni de mise en forme Markdown.
-11. Tout à la fin, ajoute la balise [[PAGE:clé]] de la page du site la plus utile pour aller plus loin, choisie dans cette liste (ou aucune) : ${Object.keys(PAGE_HINTS).map((k) => `${k} (${pages[k].title})`).join(', ')}.
+11. Tout à la fin, ajoute la balise [[PAGE:clé]] de la page du site la plus utile pour aller plus loin, choisie dans cette liste (ou aucune) : ${Object.keys(PAGE_HINTS).join(', ')}.
 
 === FAQ VALIDÉE PAR LE CABINET ===
 ${faqText}
 
 === INFORMATIONS DU CABINET ===
-${kb.text}${notes ? `
+${query ? contextText(kb, query) : kb.text}${notes ? `
 
 === INFORMATIONS PRATIQUES VALIDÉES PAR LE CABINET (non publiées sur le site, utilisables dans tes réponses) ===
-${store.fill(notes, kb.p, 'text')}` : ''}`;
+${store.fill(notes, kb.p, 'text').slice(0, 2500)}` : ''}`;
 }
 
 // Modèles préférés, dans l'ordre (le catalogue Groq évolue : les modèles retirés renvoient 404)
@@ -147,9 +181,9 @@ let discoveredAt = 0;
 
 function bodyFor(model, messages, minimal = false) {
   const body = { model, messages, temperature: 0.4 };
-  if (minimal) return { ...body, max_completion_tokens: 1200 };
-  if (/gpt-oss/.test(model)) Object.assign(body, { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 1200 });
-  else if (/qwen3/.test(model)) Object.assign(body, { reasoning_format: 'hidden', max_completion_tokens: 1200 });
+  if (minimal) return { ...body, max_completion_tokens: 700 };
+  if (/gpt-oss/.test(model)) Object.assign(body, { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 700 });
+  else if (/qwen3/.test(model)) Object.assign(body, { reasoning_format: 'hidden', max_completion_tokens: 700 });
   else body.max_completion_tokens = 500;
   return body;
 }
@@ -169,10 +203,11 @@ async function callGroq(messages, model, minimal = false) {
       try { detail = (await res.json())?.error?.message || ''; } catch { /* corps vide */ }
       const err = new Error(`Groq HTTP ${res.status} (modèle ${model})${detail ? ` : ${detail}` : ''}`);
       err.status = res.status;
+      err.retryAfter = Number(res.headers.get('retry-after')) || null;
       throw err;
     }
     const data = await res.json();
-    return String(data.choices?.[0]?.message?.content || '').trim();
+    return String(data.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   } finally { clearTimeout(timer); }
 }
 
@@ -182,22 +217,35 @@ async function availableModels() {
   const res = await fetch(`${config.groq.base}/models`, { headers: { Authorization: `Bearer ${config.groq.apiKey}` } });
   if (!res.ok) throw new Error(`Groq /models HTTP ${res.status}`);
   const ids = ((await res.json()).data || []).filter((m) => m.active !== false).map((m) => m.id)
-    .filter((id) => !/whisper|guard|tts|playai|orpheus|distil|compound|safeguard|prompt-guard/i.test(id));
+    .filter((id) => !/whisper|guard|tts|playai|orpheus|distil|compound|safeguard|prompt-guard|deepseek|allam|saba/i.test(id));
   discovered = [...PREFERRED.filter((id) => ids.includes(id)), ...ids.filter((id) => !PREFERRED.includes(id))];
   discoveredAt = Date.now();
   console.log('[chat] Modèles Groq disponibles :', discovered.join(', '));
   return discovered;
 }
 
-/** Essaie le modèle configuré, puis le modèle de secours, puis les modèles réellement disponibles. */
+// Diagnostic consultable dans l'administration (Réglages de Q)
+const diag = { lastOk: null, lastError: null, lastModel: null, lastPromptTokens: null };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Essaie le modèle configuré, puis le modèle de secours, puis d'autres modèles disponibles pour la clé
+ * (chaque modèle a son propre quota chez Groq). Sur saturation courte (429 avec délai ≤ 6 s), attend puis réessaie.
+ */
 async function generate(messages) {
   const tried = new Set();
   let lastErr;
+  diag.lastPromptTokens = Math.round(messages.reduce((n, m) => n + m.content.length, 0) / 3.6);
   const attempt = async (model) => {
     if (!model || tried.has(model)) return null;
     tried.add(model);
-    try { return await callGroq(messages, model); } catch (e) {
+    try {
+      const out = await callGroq(messages, model);
+      if (out) { diag.lastOk = new Date().toISOString(); diag.lastModel = model; }
+      return out;
+    } catch (e) {
       lastErr = e; console.warn('[chat]', e.message);
+      diag.lastError = { at: new Date().toISOString(), message: e.message, status: e.status };
       if (e.status !== 400) return null;
       // Paramètre optionnel refusé : nouvel essai avec une requête minimale
       try { return await callGroq(messages, model, true); } catch (e2) { lastErr = e2; console.warn('[chat]', e2.message); return null; }
@@ -208,13 +256,21 @@ async function generate(messages) {
   if (lastErr && lastErr.status === 401) throw lastErr; // clé invalide : inutile d'insister
   text = await attempt(config.groq.fallbackModel);
   if (text) return text;
-  if (lastErr && [400, 404].includes(lastErr.status)) {
+  if (lastErr && [400, 404, 429, 503].includes(lastErr.status)) {
     try {
-      for (const m of (await availableModels()).slice(0, 3)) { text = await attempt(m); if (text) return text; }
+      for (const m of (await availableModels()).filter((x) => !tried.has(x)).slice(0, 3)) { text = await attempt(m); if (text) return text; }
     } catch (e) { console.warn('[chat]', e.message); }
+  }
+  // Saturation passagère : courte attente puis dernier essai sur le modèle principal
+  if (lastErr && lastErr.status === 429 && lastErr.retryAfter && lastErr.retryAfter <= 6) {
+    await sleep(lastErr.retryAfter * 1000 + 300);
+    tried.delete(config.groq.model);
+    text = await attempt(config.groq.model);
+    if (text) return text;
   }
   throw lastErr || new Error('Groq : aucune réponse');
 }
+const diagnostic = () => ({ ...diag, model: config.groq.model, fallbackModel: config.groq.fallbackModel, hasKey: !!config.groq.apiKey });
 
 function cleanHistory(history) {
   if (!Array.isArray(history)) return [];
@@ -253,7 +309,8 @@ async function respond(message, history, opts = {}) {
     return withActions({ fallback: true, reason: limited === 'ip' ? 'ip' : 'quota', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
-  const messages = [{ role: 'system', content: systemPrompt(kb) }, ...hist, { role: 'user', content: msg }];
+  const query = [msg, ...hist.filter((m) => m.role === 'user').slice(-2).map((m) => m.content)].join(' ');
+  const messages = [{ role: 'system', content: systemPrompt(kb, query) }, ...hist, { role: 'user', content: msg }];
   let text;
   try {
     countUsage();
@@ -261,7 +318,7 @@ async function respond(message, history, opts = {}) {
   } catch (e) {
     console.warn('[chat] Groq indisponible :', e.message);
     countUsage('fallbacks');
-    return withActions({ fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
+    return withActions({ fallback: true, reason: e.status === 429 ? 'busy' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
   // Page proposée
@@ -354,4 +411,4 @@ async function answer(message, history, opts = {}) {
   return out;
 }
 
-module.exports = { actionsFor, PAGE_HINTS, assistantSettings, LOG_DAYS, answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };
+module.exports = { diagnostic, actionsFor, PAGE_HINTS, assistantSettings, LOG_DAYS, answer, similarity, detectPersonal, knowledge, systemPrompt, dailyCount, today };

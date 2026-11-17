@@ -149,3 +149,15 @@ test('conversation : Q pose une question utile, propose des réponses en un clic
   await expect(answer).toContainText('contexte : 2 messages');
   await expect(page.locator('.q-choices')).toHaveCount(0);
 });
+
+test('quota Groq : bascule sur un autre modèle, sinon message « très sollicité » avec bouton Réessayer', async ({ page }) => {
+  // Un modèle saturé : Q répond grâce à un autre modèle disponible
+  let answer = await askBubble(page, 'Test de saturation partielle des honoraires');
+  await expect(answer).not.toContainText('très sollicité');
+  // Tous les modèles saturés : message clair et bouton pour réessayer
+  await page.locator('#q-input').fill('Test de saturation totale');
+  await page.locator('#q-input').press('Enter');
+  const fb = page.locator('.q-fallback').last();
+  await expect(fb).toContainText('très sollicité');
+  await expect(fb.getByRole('button', { name: 'Réessayer' })).toBeVisible();
+});

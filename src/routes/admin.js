@@ -640,7 +640,15 @@ router.get('/assistant', (req, res) => {
       </section>
       <div class="a-sticky-actions"><button class="a-btn" type="submit">Enregistrer</button></div>
     </form>
-    <div>${A.chatTester(req.csrf, { title: 'Tester Q', preview: false })}</div>
+    <div>${A.chatTester(req.csrf, { title: 'Tester Q', preview: false })}
+      ${(() => { const d = chat.diagnostic(); const t = (x) => (x ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Paris' }).format(new Date(x)) : '—'); return html`<section class="a-card"><h2>Diagnostic Groq</h2><ul class="a-plain">
+        <li>Clé Groq : <strong>${d.hasKey ? 'configurée' : 'absente'}</strong></li>
+        <li>Modèle principal : ${d.model} · secours : ${d.fallbackModel}</li>
+        <li>Dernière réponse réussie : ${t(d.lastOk)}${d.lastModel ? ` (modèle ${d.lastModel})` : ''}</li>
+        <li>Taille du dernier envoi : ${d.lastPromptTokens ? `≈ ${d.lastPromptTokens} jetons` : '—'}</li>
+        <li>Dernière erreur : ${d.lastError ? `${t(d.lastError.at)} — ${d.lastError.message}` : 'aucune depuis le dernier démarrage'}</li>
+      </ul><p class="a-help">Erreur 429 : quota Groq dépassé (requêtes ou jetons par minute ou par jour). Le compte gratuit est limité ; le forfait « Developer » de Groq, payé à l’usage, relève fortement ces limites.</p></section>`; })()}
+    </div>
   </div>`, { wide: true });
 });
 router.post('/assistant', (req, res) => {

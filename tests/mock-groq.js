@@ -13,6 +13,11 @@ http.createServer((req, res) => {
     // Catalogue : les anciens modèles Llama sont retirés (comme chez Groq depuis août 2026)
     if (req.url === '/v1/models') return res.end(JSON.stringify({ data: [{ id: 'whisper-large-v3' }, { id: 'openai/gpt-oss-20b' }, { id: 'openai/gpt-oss-120b' }] }));
     const { messages, model } = JSON.parse(body || '{}');
+    // Saturation simulée (quota de jetons par minute)
+    const lastUser = (messages[messages.length - 1].content || '').toLowerCase();
+    const tooMany = () => { res.statusCode = 429; res.setHeader('retry-after', '21'); return res.end(JSON.stringify({ error: { message: `Rate limit reached for model ${model} on tokens per minute (TPM): Limit 8000` } })); };
+    if (lastUser.includes('saturation totale') && /gpt-oss/.test(model)) return tooMany();
+    if (lastUser.includes('saturation partielle') && model === 'openai/gpt-oss-120b') return tooMany();
     if (!/gpt-oss/.test(model)) { res.statusCode = 404; return res.end(JSON.stringify({ error: { message: `The model ${model} does not exist`, code: 'model_not_found' } })); }
     const system = messages[0].content;
     // Conversation : question de relance avec réponses en un clic, puis réponse qui tient compte du fil

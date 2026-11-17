@@ -187,13 +187,20 @@
     });
     return wrap;
   }
-  function fallback(reason) {
+  function fallback(reason, retryMessage) {
     var tpl = $('[data-q-fallback]');
     var node = tpl.content.firstElementChild.cloneNode(true);
     var t = $('[data-q-fallback-text]', node);
     t.textContent = reason === 'ip' ? 'Vous avez posé beaucoup de questions en peu de temps. Merci de réessayer un peu plus tard.'
-      : reason === 'quota' ? 'L’assistant a atteint sa limite d’utilisation pour le moment.'
+      : reason === 'busy' ? 'Q est très sollicité en ce moment. Réessayez dans quelques secondes.'
+      : reason === 'quota' ? 'L’assistant a atteint sa limite d’utilisation pour aujourd’hui.'
       : 'L’assistant n’est pas disponible pour le moment.';
+    if (retryMessage && (reason === 'busy' || reason === 'unavailable')) {
+      var rb = document.createElement('button');
+      rb.type = 'button'; rb.className = 'q-retry'; rb.textContent = 'Réessayer';
+      rb.addEventListener('click', function () { rb.disabled = true; ask(retryMessage, true); });
+      t.after(rb);
+    }
     log.appendChild(node);
     log.scrollTop = log.scrollHeight;
   }
@@ -222,10 +229,10 @@
     });
     return wrap;
   }
-  function ask(message) {
+  function ask(message, isRetry) {
     var sugg = $('[data-q-suggestions]'); if (sugg) sugg.remove();
     $$('.q-choices').forEach(function (c) { c.parentNode.removeChild(c); });
-    addMsg(message, 'user');
+    if (!isRetry) addMsg(message, 'user');
     var typing = document.createElement('div');
     typing.className = 'q-msg q-bot q-typing';
     typing.innerHTML = '<span class="sr-only">Q écrit…</span><span class="q-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -236,7 +243,7 @@
       .then(function (data) {
         typing.remove();
         if (data.fallback) {
-          fallback(data.reason);
+          fallback(data.reason, message);
           if (data.suggestions && data.suggestions.length) {
             var d = document.createElement('div'); d.className = 'q-msg q-bot';
             var p = document.createElement('p'); p.textContent = 'Ces questions fréquentes peuvent vous aider :'; d.appendChild(p);
@@ -261,7 +268,7 @@
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer });
         history = history.slice(-10);
       })
-      .catch(function () { typing.remove(); fallback('unavailable'); })
+      .catch(function () { typing.remove(); fallback('unavailable', message); })
       .then(function () { btn.disabled = false; input.focus({ preventScroll: true }); });
   }
   if (form) form.addEventListener('submit', function (e) {

@@ -110,7 +110,7 @@
           var p = document.createElement('div'); p.className = 'a-test-answer';
           var label = { faq: 'Réponse officielle citée mot pour mot', ai: 'Réponse rédigée par Q à partir des informations du cabinet', privacy: 'Message bloqué (données personnelles)' }[d.source];
           if (d.fallback) {
-            label = d.reason === 'unconfigured' ? 'Clé Groq absente : seules les réponses officielles sont données' : d.reason === 'quota' ? 'Limite d’utilisation atteinte : le visiteur voit la FAQ et les coordonnées' : 'Service indisponible : le visiteur voit la FAQ et les coordonnées';
+            label = d.reason === 'unconfigured' ? 'Clé Groq absente : seules les réponses officielles sont données' : d.reason === 'busy' ? 'Groq saturé (quota par minute) : le visiteur peut réessayer dans quelques secondes' : d.reason === 'quota' ? 'Limite d’utilisation atteinte : le visiteur voit la FAQ et les coordonnées' : 'Service indisponible : le visiteur voit la FAQ et les coordonnées';
           }
           var t = document.createElement('p'); t.className = 'a-badge a-badge-gold'; t.textContent = label || ''; p.appendChild(t);
           if (d.answer) { var a = document.createElement('p'); a.className = 'a-pre'; a.textContent = d.answer; p.appendChild(a); }
