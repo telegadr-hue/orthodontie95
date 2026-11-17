@@ -814,3 +814,15 @@ body.menu-open .bar { backdrop-filter: none; -webkit-backdrop-filter: none; back
 .social-footer a { width: 44px; height: 44px; padding: 0; justify-content: center; }
 .social-footer a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .q-fab { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 40px -14px rgba(12, 23, 39, .6); }
+
+/* Bulle Q : conversation */
+.q-typing { display: inline-flex; align-items: center; min-height: 40px; }
+.q-dots { display: inline-flex; gap: 4px; }
+.q-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; animation: qdot 1.2s infinite ease-in-out; }
+.q-dots i:nth-child(2) { animation-delay: .15s; }
+.q-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes qdot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: .9; transform: translateY(-3px); } }
+.q-choices { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-end; justify-content: flex-end; max-width: 92%; }
+.q-choices button { border: 0; border-radius: 999px; padding: 9px 14px; background: var(--sky); color: var(--ink); font: 560 .88rem var(--font-body); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(12, 23, 39, .08); transition: background .2s, transform .2s var(--ease); }
+.q-choices button:hover { background: #d9e5f2; transform: translateY(-1px); }
+.q-head p { line-height: 1.3; }

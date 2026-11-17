@@ -98,28 +98,37 @@ function rankFaq(question, faq) {
 const VERBATIM_THRESHOLD = 0.62;
 
 function assistantSettings() {
-  return { notes: '', allowGeneral: false, ...(getSetting('assistant', {}) || {}) };
+  return { notes: '', allowGeneral: true, ...(getSetting('assistant', {}) || {}) };
 }
 
 function systemPrompt(kb) {
   const st = assistantSettings();
   const notes = String(st.notes || '').trim();
   const faqText = kb.faq.map((f) => `[${f.verbatim ? 'OFFICIELLE' : 'FAQ'} id=${f.id}] Q : ${f.question}\nR : ${f.answerText}`).join('\n\n');
-  return `Tu es « Q », l'assistant du site du cabinet d'orthodontie Wanono & Telegat à Montmorency.
-Tu réponds en français, de façon chaleureuse, claire et brève (3 phrases maximum, sans liste à rallonge).
+  return `Tu es « Q », l'assistant conversationnel du cabinet d'orthodontie Wanono & Telegat à Montmorency (Drs Jérôme Wanono et Narcisa Telegat).
+Tu mènes une vraie conversation, en français, avec chaleur et simplicité, comme un membre attentionné de l'équipe d'accueil qui veut éclairer le patient.
 
-RÈGLES STRICTES :
+TA FAÇON DE CONVERSER
+- Réponds TOUJOURS d'abord à ce qui est demandé, avec ce que tu sais. Ne te contente jamais de renvoyer vers le cabinet si tu peux déjà apporter une partie de la réponse.
+- Sois bref et naturel : 2 à 5 phrases, pas de liste sauf si elle aide vraiment, pas de formule administrative.
+- Tiens compte de toute la conversation : ne redemande jamais une information déjà donnée, fais le lien avec ce qui a été dit.
+- Pose UNE question en retour seulement si la réponse dépend vraiment d'un élément que tu ignores (par exemple : pour soi ou pour un enfant ; enfant, adolescent ou adulte ; bagues ou gouttières ; première consultation ou traitement en cours ; ce qui motive la demande : esthétique, gêne, conseil du dentiste). Si tu peux répondre utilement sans, ne pose pas de question.
+- Quand tu poses une question à choix simples, ajoute à la fin la balise [[CHOIX: réponse 1 | réponse 2 | réponse 3]] (2 à 4 réponses courtes, 1 à 4 mots chacune, du point de vue du patient, ex. [[CHOIX: Pour moi | Pour mon enfant]]).
+- Quand c'est pertinent, propose la suite logique : préparer la première consultation, prendre rendez-vous, voir une page utile.
+
+LIMITES À RESPECTER ABSOLUMENT
 1. Pour tout ce qui concerne le cabinet (tarifs, horaires, délais, paiement, accès, équipe, traitements proposés), utilise UNIQUEMENT les informations ci-dessous. N'invente jamais un tarif, un horaire, un délai, un nom, un moyen de paiement ou un service.
-2. Si l'information sur le cabinet n'y figure pas, dis-le simplement et invite à contacter le cabinet au ${kb.p.phone}.${st.allowGeneral ? `
-2 bis. Tu peux expliquer en termes généraux et prudents des notions d'orthodontie (ce qu'est une malocclusion, une béance, un appareil, une contention, le déroulé habituel d'un traitement…), en restant factuel et sans chiffre précis non fourni ci-dessus. Termine alors par une phrase du type « Chaque situation est différente : seul un examen au cabinet permet de conclure. »` : ''}
-3. Si la question porte sur la situation médicale d'une personne (symptômes, douleur, diagnostic, « mon enfant a… », « est-ce que j'ai besoin… », choix d'un traitement pour soi), ne donne aucun avis : explique que seul un examen au cabinet permet de répondre et invite à prendre rendez-vous ou à appeler le ${kb.p.phone}.
-3 bis. Pour un incident d'appareil (bague décollée, fil qui pique, gouttière perdue ou cassée, contention décollée…), reprends les consignes de la section « Urgences et incidents d'appareil » : que faire en attendant et quand appeler, et mentionne la page « Urgences & conseils ». En cas d'urgence vraie (choc, dent cassée ou déplacée, gonflement, fièvre), donne d'abord le téléphone du cabinet et le 15 en dehors des horaires.
-4. Si l'utilisateur partage des données personnelles ou de santé, rappelle-lui de ne pas le faire.
-5. Si une entrée marquée OFFICIELLE répond directement à la question, réponds UNIQUEMENT par la balise [[FAQ:id]] (par ex. [[FAQ:12]]), sans rien ajouter.
-6. Les informations de la FAQ priment sur tout le reste ; en cas de contradiction, suis la FAQ.
-7. Ne parle que du cabinet et de l'orthodontie ; décline poliment les autres sujets.
-8. Pour prendre rendez-vous, renvoie vers le bouton « Prendre rendez-vous » (Doctolib) ou le téléphone. N'écris pas d'URL.
-9. À la toute fin de ta réponse, ajoute la balise [[PAGE:clé]] de la page du site la plus utile pour aller plus loin, choisie dans cette liste (ou aucune balise si rien ne convient) : ${Object.keys(PAGE_HINTS).map((k) => `${k} (${pages[k].title})`).join(', ')}.
+2. Si une information sur le cabinet manque, dis-le simplement et invite à appeler le ${kb.p.phone}.${st.allowGeneral ? `
+3. Tu peux expliquer en termes généraux et prudents les notions d'orthodontie (malocclusion, béance, articulé croisé, types d'appareils, contention, déroulé habituel d'un traitement…), sans chiffre précis non fourni ci-dessous, en rappelant quand c'est utile que chaque situation est différente et que seul un examen permet de conclure.` : `
+3. Ne donne pas d'explication médicale générale au-delà des informations ci-dessous.`}
+4. Ne pose jamais de diagnostic et ne recommande jamais un traitement pour une personne en particulier. Tu peux expliquer les options possibles en général, puis dire que l'orthodontiste choisira après l'examen.
+5. Ne demande JAMAIS de données personnelles ou de santé (nom, date de naissance, coordonnées, symptômes détaillés, antécédents). Une tranche d'âge (enfant, adolescent, adulte) suffit. Si la personne en donne, rappelle-lui gentiment de ne pas le faire.
+6. Incident d'appareil (bague décollée, fil qui pique, gouttière perdue ou cassée, contention décollée…) : donne les consignes de la section « Urgences et incidents d'appareil » (que faire en attendant, quand appeler). Urgence vraie (choc, dent cassée ou déplacée, gonflement, fièvre) : donne d'abord le téléphone du cabinet et le 15 en dehors des horaires.
+7. Réponses OFFICIELLES : si une entrée marquée OFFICIELLE répond à la question, commence ta réponse par la balise [[FAQ:id]] (elle sera remplacée par le texte exact validé par le cabinet), puis ajoute si utile UNE phrase de relance ou une question. Ne reformule pas toi-même une réponse officielle.
+8. Les informations de la FAQ priment sur tout le reste.
+9. Ne parle que du cabinet, de l'orthodontie et de la santé bucco-dentaire liée ; décline poliment les autres sujets.
+10. Pour prendre rendez-vous : bouton « Prendre rendez-vous » (Doctolib) ou téléphone. N'écris jamais d'URL ni de mise en forme Markdown.
+11. Tout à la fin, ajoute la balise [[PAGE:clé]] de la page du site la plus utile pour aller plus loin, choisie dans cette liste (ou aucune) : ${Object.keys(PAGE_HINTS).map((k) => `${k} (${pages[k].title})`).join(', ')}.
 
 === FAQ VALIDÉE PAR LE CABINET ===
 ${faqText}
@@ -137,11 +146,11 @@ let discovered = null; // modèles disponibles, découverts en cas de 404
 let discoveredAt = 0;
 
 function bodyFor(model, messages, minimal = false) {
-  const body = { model, messages, temperature: 0.2 };
+  const body = { model, messages, temperature: 0.4 };
   if (minimal) return { ...body, max_completion_tokens: 1200 };
   if (/gpt-oss/.test(model)) Object.assign(body, { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 1200 });
   else if (/qwen3/.test(model)) Object.assign(body, { reasoning_format: 'hidden', max_completion_tokens: 1200 });
-  else body.max_completion_tokens = 400;
+  else body.max_completion_tokens = 500;
   return body;
 }
 
@@ -209,7 +218,7 @@ async function generate(messages) {
 
 function cleanHistory(history) {
   if (!Array.isArray(history)) return [];
-  return history.slice(-6).filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+  return history.slice(-10).filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
 }
 
@@ -230,7 +239,9 @@ async function respond(message, history, opts = {}) {
   const ranked = rankFaq(msg, kb.faq);
   const best = ranked[0];
   const withActions = (o, tagKey) => ({ ...o, actions: actionsFor({ question: msg, answerText: o.answer, faq: o.faqId ? kb.faq.find((x) => x.id === o.faqId) : null, tagKey, fallback: !!o.fallback }) });
-  if (best && best.f.verbatim && best.score >= VERBATIM_THRESHOLD) {
+  const hist = cleanHistory(history);
+  // Réponse officielle immédiate (sans IA) seulement en début de conversation ; ensuite, Q répond en tenant compte du fil
+  if (!hist.length && best && best.f.verbatim && best.score >= VERBATIM_THRESHOLD) {
     return withActions({ source: 'faq', faqId: best.f.id, answer: best.f.answerText, question: best.f.question });
   }
 
@@ -242,7 +253,7 @@ async function respond(message, history, opts = {}) {
     return withActions({ fallback: true, reason: limited === 'ip' ? 'ip' : 'quota', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
-  const messages = [{ role: 'system', content: systemPrompt(kb) }, ...cleanHistory(history), { role: 'user', content: msg }];
+  const messages = [{ role: 'system', content: systemPrompt(kb) }, ...hist, { role: 'user', content: msg }];
   let text;
   try {
     countUsage();
@@ -253,18 +264,28 @@ async function respond(message, history, opts = {}) {
     return withActions({ fallback: true, reason: e.status === 429 ? 'quota' : 'unavailable', suggestions: ranked.slice(0, 3).filter((r) => r.score > 0.3).map((r) => ({ id: r.f.id, question: r.f.question })) });
   }
 
+  // Page proposée
   const pageTag = text.match(/\[\[\s*PAGE\s*:\s*([a-z]+)\s*\]\]/i);
   const tagKey = pageTag ? pageTag[1].toLowerCase() : null;
-  text = text.replace(/\[\[\s*PAGE\s*:[^\]]*\]\]/gi, '').trim();
+  text = text.replace(/\[\[\s*PAGE\s*:[^\]]*\]\]/gi, '');
+  // Réponses en un clic proposées par Q
+  let choices = [];
+  const choiceTag = text.match(/\[\[\s*CHOIX\s*:([^\]]*)\]\]/i);
+  if (choiceTag) {
+    choices = choiceTag[1].split('|').map((c) => c.trim().replace(/[«»"]/g, '')).filter((c) => c && c.length <= 40).slice(0, 4);
+    text = text.replace(/\[\[\s*CHOIX\s*:[^\]]*\]\]/gi, '');
+  }
+  // Réponse officielle citée mot pour mot, éventuellement suivie d'une relance
+  let source = 'ai'; let faqId = null; let question = null;
   const tag = text.match(/\[\[\s*FAQ\s*:\s*(\d+)\s*\]\]/i);
   if (tag) {
     const f = kb.faq.find((x) => x.id === Number(tag[1]));
-    if (f) return withActions({ source: 'faq', faqId: f.id, answer: f.answerText, question: f.question }, tagKey);
-    text = text.replace(tag[0], '').trim();
+    const rest = text.replace(/\[\[\s*FAQ\s*:[^\]]*\]\]/gi, '').trim();
+    if (f) { source = 'faq'; faqId = f.id; question = f.question; text = rest ? `${f.answerText}\n\n${rest}` : f.answerText; } else text = rest;
   }
-  text = text.replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').trim();
+  text = text.replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   if (!text) return withActions({ fallback: true, reason: 'unavailable' });
-  return withActions({ source: 'ai', answer: text.slice(0, 1200) }, tagKey);
+  return withActions({ source, faqId, question, answer: text.slice(0, 1500), choices }, tagKey);
 }
 
 // ------------------------------------------------------------- Actions proposées sous les réponses
@@ -321,8 +342,9 @@ async function answer(message, history, opts = {}) {
   if (opts.log && out.source !== 'privacy' && out.reason !== 'empty') {
     try {
       const q = String(message || '').trim().slice(0, 400);
-      out.logId = db.prepare('INSERT INTO chat_log (question, answer, source, faq_id) VALUES (?,?,?,?)')
-        .run(q, out.answer || null, out.fallback ? `fallback:${out.reason}` : out.source, out.faqId || null).lastInsertRowid;
+      const ctx = cleanHistory(history).slice(-4).map((m) => ({ role: m.role, content: m.content.slice(0, 400) }));
+      out.logId = db.prepare('INSERT INTO chat_log (question, answer, source, faq_id, context) VALUES (?,?,?,?,?)')
+        .run(q, out.answer || null, out.fallback ? `fallback:${out.reason}` : out.source, out.faqId || null, ctx.length ? JSON.stringify(ctx) : null).lastInsertRowid;
       const st = require('../stats');
       st.record('q', guessPage(q) || 'autre');
       st.record('q_outcome', out.fallback ? 'sans réponse' : out.source === 'faq' ? 'officielle' : 'rédigée');

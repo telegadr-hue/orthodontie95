@@ -89,31 +89,47 @@
   // Test de la bulle Q
   $$('[data-chat-tester]').forEach(function (box) {
     var form = $('[data-chat-test-form]', box); var out = $('[data-chat-test-out]', box);
+    var history = [];
+    var reset = $('[data-chat-test-reset]', box);
+    if (reset) reset.addEventListener('click', function () { history = []; out.innerHTML = ''; form.message.value = ''; form.message.focus(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = form.message.value.trim(); if (!msg) return;
-      out.innerHTML = '<p class="a-dim">Réponse en cours…</p>';
-      fetch('/admin/api/chat-test', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ message: msg, preview: form.preview.checked }) })
+      form.message.value = '';
+      send(msg);
+    });
+    function send(msg) {
+      var turn = document.createElement('div'); turn.className = 'a-test-turn';
+      var q = document.createElement('p'); q.className = 'a-test-q'; q.textContent = msg; turn.appendChild(q);
+      var wait = document.createElement('p'); wait.className = 'a-dim'; wait.textContent = 'Réponse en cours…'; turn.appendChild(wait);
+      out.appendChild(turn);
+      fetch('/admin/api/chat-test', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ message: msg, preview: form.preview.checked, history: history }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          out.innerHTML = '';
+          wait.hidden = true;
           var p = document.createElement('div'); p.className = 'a-test-answer';
-          var label = { faq: 'Réponse officielle citée mot pour mot', ai: 'Réponse rédigée par l’assistant à partir de la FAQ', privacy: 'Message bloqué (données personnelles)' }[d.source];
+          var label = { faq: 'Réponse officielle citée mot pour mot', ai: 'Réponse rédigée par Q à partir des informations du cabinet', privacy: 'Message bloqué (données personnelles)' }[d.source];
           if (d.fallback) {
             label = d.reason === 'unconfigured' ? 'Clé Groq absente : seules les réponses officielles sont données' : d.reason === 'quota' ? 'Limite d’utilisation atteinte : le visiteur voit la FAQ et les coordonnées' : 'Service indisponible : le visiteur voit la FAQ et les coordonnées';
           }
           var t = document.createElement('p'); t.className = 'a-badge a-badge-gold'; t.textContent = label || ''; p.appendChild(t);
           if (d.answer) { var a = document.createElement('p'); a.className = 'a-pre'; a.textContent = d.answer; p.appendChild(a); }
+          if (d.choices && d.choices.length) {
+            var cw = document.createElement('div'); cw.className = 'a-test-choices';
+            d.choices.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'a-btn a-btn-secondary a-btn-small'; b.textContent = c; b.addEventListener('click', function () { send(c); }); cw.appendChild(b); });
+            p.appendChild(cw);
+          }
           if (d.actions && d.actions.length) {
             var ac = document.createElement('p'); ac.className = 'a-dim';
             ac.textContent = 'Boutons proposés au visiteur : ' + d.actions.map(function (x) { return x.type === 'page' ? 'Voir : ' + x.label : x.label; }).join(' · ');
             p.appendChild(ac);
           }
           if (d.faqId) { var l = document.createElement('a'); l.href = '/admin/faq/' + d.faqId; l.textContent = 'Ouvrir la question « ' + (d.question || '') + ' »'; p.appendChild(l); }
-          out.appendChild(p);
+          turn.appendChild(p);
+          if (d.answer) { history.push({ role: 'user', content: msg }, { role: 'assistant', content: d.answer }); history = history.slice(-10); }
         })
-        .catch(function () { out.textContent = 'Erreur réseau.'; });
-    });
+        .catch(function () { wait.textContent = 'Erreur réseau.'; });
+    }
   });
 
   // Info-bulle des graphiques (statistiques)

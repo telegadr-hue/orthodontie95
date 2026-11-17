@@ -147,17 +147,17 @@ function chat(p) {
 <section class="q-panel" id="q-panel" role="dialog" aria-modal="false" aria-labelledby="q-title" hidden data-q-panel>
   <header class="q-head">
     <span class="q-avatar" aria-hidden="true">Q</span>
-    <div><h2 id="q-title">Questions pratiques</h2><p>Réponses issues des informations du cabinet</p></div>
+    <div><h2 id="q-title">Q, l’assistant du cabinet</h2><p>Répond à partir des informations du cabinet</p></div>
     <button type="button" class="q-close" data-q-close aria-label="Fermer l’assistant">${icon.close}</button>
   </header>
   <p class="q-warning"><strong>Ne saisissez aucune donnée personnelle ou de santé</strong> (nom, date de naissance, symptômes…). Pour votre situation personnelle, contactez le cabinet. <a href="/confidentialite">Confidentialité</a></p>
   <div class="q-log" data-q-log aria-live="polite">
-    <div class="q-msg q-bot"><p>Bonjour ! Je réponds aux questions pratiques : horaires, accès, première consultation, traitements proposés, tarifs.</p></div>
+    <div class="q-msg q-bot"><p>Bonjour, je suis Q. Posez-moi vos questions sur les traitements, la première consultation, les tarifs ou un souci avec votre appareil : je vous aide à y voir plus clair.</p></div>
     <div class="q-suggestions" data-q-suggestions>
-      <button type="button" data-q-suggest>Quels sont vos horaires ?</button>
+      <button type="button" data-q-suggest>Je voudrais un traitement discret</button>
+      <button type="button" data-q-suggest>Mon enfant a besoin d’un appareil ?</button>
       <button type="button" data-q-suggest>Comment se passe la première consultation ?</button>
-      <button type="button" data-q-suggest>À quel âge consulter pour un enfant ?</button>
-      <button type="button" data-q-suggest>Comment venir au cabinet ?</button>
+      <button type="button" data-q-suggest>Quels sont vos horaires ?</button>
     </div>
   </div>
   <form class="q-form" data-q-form>

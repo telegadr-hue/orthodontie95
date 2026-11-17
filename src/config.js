@@ -42,7 +42,7 @@ module.exports = {
   chat: {
     dailyLimit: int(process.env.CHAT_DAILY_LIMIT, 600),
     perMinute: int(process.env.CHAT_PER_MINUTE_LIMIT, 20),
-    perIpHourly: int(process.env.CHAT_PER_IP_HOURLY, 12),
+    perIpHourly: int(process.env.CHAT_PER_IP_HOURLY, 30),
   },
   assetVersion: process.env.RENDER_GIT_COMMIT ? process.env.RENDER_GIT_COMMIT.slice(0, 8) : String(Date.now()).slice(-8),
 };

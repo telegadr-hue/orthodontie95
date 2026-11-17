@@ -130,6 +130,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS chat_log (
   status TEXT NOT NULL DEFAULT 'new',
   corrected_faq_id INTEGER
 )`);
+try { db.exec('ALTER TABLE chat_log ADD COLUMN context TEXT'); } catch { /* déjà présente */ }
 
 const J = (s) => (s == null ? null : JSON.parse(s));
 const S = (o) => (o == null ? null : JSON.stringify(o));

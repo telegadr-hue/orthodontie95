@@ -132,3 +132,20 @@ test('Q propose des boutons : page utile, rendez-vous Doctolib, page liée chois
   chips = answer.locator('xpath=following-sibling::div[contains(@class,"q-actions")][1]');
   await expect(chips.locator('.q-chip-page')).toHaveAttribute('href', '/preparer-premiere-consultation-orthodontiste');
 });
+
+test('conversation : Q pose une question utile, propose des réponses en un clic et garde le fil', async ({ page }) => {
+  await page.goto('/contact');
+  await page.locator('.q-fab').click();
+  await page.locator('#q-input').fill('Je voudrais un traitement discret');
+  await page.locator('#q-input').press('Enter');
+  const choices = page.locator('.q-choices button');
+  await expect(choices).toHaveText(['Pour moi', 'Pour mon enfant']);
+  await expect(page.locator('.q-log .q-bot').last()).toContainText('pour vous ou pour votre enfant');
+  await choices.first().click();
+  await expect(page.locator('.q-log .q-user').last()).toHaveText('Pour moi');
+  const answer = page.locator('.q-log .q-bot').last();
+  await expect(answer).toContainText('aligneurs transparents');
+  // L'historique de la conversation a bien été transmis
+  await expect(answer).toContainText('contexte : 2 messages');
+  await expect(page.locator('.q-choices')).toHaveCount(0);
+});

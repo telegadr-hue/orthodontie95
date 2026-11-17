@@ -15,6 +15,15 @@ http.createServer((req, res) => {
     const { messages, model } = JSON.parse(body || '{}');
     if (!/gpt-oss/.test(model)) { res.statusCode = 404; return res.end(JSON.stringify({ error: { message: `The model ${model} does not exist`, code: 'model_not_found' } })); }
     const system = messages[0].content;
+    // Conversation : question de relance avec réponses en un clic, puis réponse qui tient compte du fil
+    const last = norm(messages[messages.length - 1].content);
+    const past = messages.slice(1, -1);
+    if (last.includes('traitement discret')) {
+      return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Avec plaisir. Les options discrètes dépendent de l’âge : c’est pour vous ou pour votre enfant ? [[CHOIX: Pour moi | Pour mon enfant]] [[PAGE:invisalign]]' } }] }));
+    }
+    if (past.length && /pour moi|pour mon enfant/.test(last)) {
+      return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: `Pour un adulte, les aligneurs transparents ou les bagues céramiques sont les options discrètes (contexte : ${past.length} messages). [[PAGE:invisalign]]` } }] }));
+    }
     const question = norm(messages[messages.length - 1].content);
     const entries = [...system.matchAll(/\[(?:FAQ|OFFICIELLE) id=(\d+)\] Q : (.*)\nR : ([\s\S]*?)(?=\n\n\[|\n\n===)/g)];
     let best = null; let score = 0;

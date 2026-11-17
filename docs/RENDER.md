@@ -60,7 +60,7 @@ Render fait une sauvegarde automatique quotidienne du disque.
 | `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | utilisé si le premier modèle est saturé |
 | `CHAT_DAILY_LIMIT` | `600` | réponses générées par jour, tout le site |
 | `CHAT_PER_MINUTE_LIMIT` | `20` | sous la limite Groq de 30 requêtes/minute |
-| `CHAT_PER_IP_HOURLY` | `12` | questions par visiteur et par heure |
+| `CHAT_PER_IP_HOURLY` | `30` | messages par visiteur et par heure (une conversation compte plusieurs messages) |
 
 Vérifiez dans la console Groq (*Settings → Limits*) les quotas de votre compte et les noms de modèles
 disponibles : les deux noms ci-dessus se changent dans Render, sans redéployer le code.

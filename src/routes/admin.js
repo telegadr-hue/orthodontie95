@@ -529,7 +529,7 @@ router.post('/faq/:id', (req, res, next) => {
 
 router.post('/api/chat-test', express.json({ limit: '8kb' }), async (req, res) => {
   try {
-    const out = await chat.answer(req.body?.message, [], { preview: !!req.body?.preview, admin: true, ip: req.ip });
+    const out = await chat.answer(req.body?.message, req.body?.history, { preview: !!req.body?.preview, admin: true, ip: req.ip });
     res.json(out);
   } catch (e) { res.json({ fallback: true, reason: 'unavailable' }); }
 });
@@ -554,7 +554,7 @@ router.get('/conversations', (req, res) => {
     <a href="?filtre=all"${filtre === 'all' ? raw(' aria-current="page"') : ''}>Toutes</a>
   </nav>
   ${rows.length ? html`<div class="a-convs">${rows.map((r) => html`<article class="a-card a-conv">
-    <header><span class="a-dim">${dt(r.created_at)}</span> ${badge(SOURCE_LABEL, r.source)} ${badge(STATUS_LABEL, r.status)}</header>
+    <header><span class="a-dim">${dt(r.created_at)}</span> ${badge(SOURCE_LABEL, r.source)} ${badge(STATUS_LABEL, r.status)}${r.context ? html` <span class="a-badge">Suite de conversation</span>` : ''}</header>
     <p class="a-conv-q">${r.question}</p>
     <p class="a-pre a-conv-a">${r.answer || '— Q n’a pas pu répondre : le visiteur a vu la FAQ et les coordonnées.'}</p>
     <div class="a-row-actions">
@@ -576,6 +576,7 @@ router.get('/conversations/:id', (req, res, next) => {
     <div>
       <section class="a-card">
         <p class="a-dim">${dt(r.created_at)} · ${badge(SOURCE_LABEL, r.source)}</p>
+        ${r.context ? html`<details class="a-context" open><summary>Début de la conversation</summary>${(J(r.context) || []).map((m) => html`<p class="a-ctx a-ctx-${m.role}"><strong>${m.role === 'user' ? 'Visiteur' : 'Q'} :</strong> ${m.content}</p>`)}</details>` : ''}
         <h2>Question du visiteur</h2><p class="a-conv-q">${r.question}</p>
         <h2>Réponse donnée par Q</h2><p class="a-pre">${r.answer || '— (aucune réponse)'}</p>
         ${linked ? html`<p class="a-flash a-flash-warn">Cette réponse vient de la question officielle « ${(J(linked.published) || {}).question} ». Pour la changer partout, <a href="/admin/faq/${linked.id}">modifiez cette question</a>.</p>` : ''}

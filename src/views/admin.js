@@ -156,11 +156,12 @@ function pageList(pending) {
 function chatTester(csrf, { title = 'Tester la bulle Q', preview = true } = {}) {
   return html`<section class="a-card a-tester" data-chat-tester>
   <h2>${title}</h2>
-  <p class="a-help">Posez une question comme un patient. La réponse tient compte ${preview ? 'des brouillons en cours (non publiés)' : 'des réponses publiées'}.</p>
+  <p class="a-help">Discutez avec Q comme un patient : il garde le fil de la conversation. La réponse tient compte ${preview ? 'des brouillons en cours (non publiés)' : 'des réponses publiées'}.</p>
   <form data-chat-test-form>
     <div class="a-field"><label for="chat-test-q">Question</label><input id="chat-test-q" name="message" required maxlength="400" placeholder="Ex. : Combien coûte la première consultation ?"></div>
     <label class="a-check-inline"><input type="checkbox" name="preview" value="1"${preview ? raw(' checked') : ''}> Utiliser les brouillons</label>
     <button class="a-btn" type="submit">Tester</button>
+    <button class="a-btn a-btn-ghost" type="button" data-chat-test-reset>Nouvelle conversation</button>
   </form>
   <div class="a-test-out" data-chat-test-out aria-live="polite"></div>
 </section>`;

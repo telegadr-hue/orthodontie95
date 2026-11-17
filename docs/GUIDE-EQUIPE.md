@@ -70,3 +70,9 @@ Choisissez la période (7 jours, 30 jours, 3 mois, 12 mois) ; chaque indicateur 
 
 La mesure est anonyme : aucun cookie, aucune adresse IP conservée, compteurs gardés 25 mois, pas de bandeau
 de consentement nécessaire. Les membres de l'équipe connectés ne sont pas comptés.
+
+**Conversation avec Q** : Q mène une vraie conversation. Il répond d'abord à ce qui est demandé, garde le fil
+(5 derniers échanges) et ne pose une question que si la réponse en dépend vraiment (pour soi ou pour un enfant,
+bagues ou gouttières…), avec des réponses proposées en un clic. Il ne demande jamais de nom, de date de naissance
+ni de symptômes et ne pose jamais de diagnostic. Dans *Conversations de Q*, une suite de conversation affiche
+le début de l'échange. Le panneau de test de l'administration garde aussi le fil (bouton « Nouvelle conversation »).

@@ -197,10 +197,39 @@
     log.appendChild(node);
     log.scrollTop = log.scrollHeight;
   }
+  // Affichage progressif de la réponse (immédiat si l'utilisateur préfère moins d'animations)
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reveal(p, text, done) {
+    if (calm || !text) { p.textContent = text || ''; done(); return; }
+    var words = text.split(/(\s+)/); var i = 0;
+    log.setAttribute('aria-busy', 'true');
+    (function step() {
+      i = Math.min(words.length, i + 3);
+      p.textContent = words.slice(0, i).join('');
+      log.scrollTop = log.scrollHeight;
+      if (i < words.length) setTimeout(step, 28);
+      else { log.removeAttribute('aria-busy'); done(); }
+    })();
+  }
+  // Réponses en un clic proposées par Q
+  function choicesNode(choices) {
+    if (!choices || !choices.length) return null;
+    var wrap = document.createElement('div'); wrap.className = 'q-choices'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', 'Réponses proposées');
+    choices.forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+      b.addEventListener('click', function () { ask(c); });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
   function ask(message) {
     var sugg = $('[data-q-suggestions]'); if (sugg) sugg.remove();
+    $$('.q-choices').forEach(function (c) { c.parentNode.removeChild(c); });
     addMsg(message, 'user');
-    var typing = addMsg('Q réfléchit…', 'bot'); typing.classList.add('q-typing');
+    var typing = document.createElement('div');
+    typing.className = 'q-msg q-bot q-typing';
+    typing.innerHTML = '<span class="sr-only">Q écrit…</span><span class="q-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    log.appendChild(typing); log.scrollTop = log.scrollHeight;
     var btn = $('button', form); btn.disabled = true;
     fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message, history: history }) })
       .then(function (r) { return r.json(); })
@@ -220,11 +249,17 @@
         }
         var src = null;
         if (data.source === 'faq') { src = document.createElement('span'); src.className = 'q-source'; src.textContent = 'Réponse officielle du cabinet'; }
-        var msgEl = addMsg(data.answer, 'bot', src);
-        var acts = actionsNode(data.actions);
-        if (acts) { msgEl.after(acts); log.scrollTop = log.scrollHeight; }
+        var msgEl = addMsg('', 'bot', src);
+        reveal(msgEl.querySelector('p'), data.answer, function () {
+          // Quand Q pose une question, on garde l'attention sur la réponse attendue (pas de lien vers une page)
+          var acts = actionsNode(data.actions, data.choices && data.choices.length ? ['rdv', 'call'] : null);
+          if (acts) msgEl.after(acts);
+          var ch = choicesNode(data.choices);
+          if (ch) (acts || msgEl).after(ch);
+          log.scrollTop = log.scrollHeight;
+        });
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.answer });
-        history = history.slice(-6);
+        history = history.slice(-10);
       })
       .catch(function () { typing.remove(); fallback('unavailable'); })
       .then(function () { btn.disabled = false; input.focus({ preventScroll: true }); });

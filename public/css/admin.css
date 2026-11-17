@@ -230,3 +230,13 @@ trix-editor h1 { font-size: 1.3rem; }
   .a-chart svg { min-width: 640px; }
   .a-chart figcaption, .a-chart-data { position: sticky; left: 0; }
 }
+.a-context { margin-bottom: 14px; padding: 10px 14px; background: var(--paper); border-radius: 10px; }
+.a-context summary { cursor: pointer; font-weight: 600; color: var(--soft); font-size: .9rem; }
+.a-ctx { margin: 8px 0 0; font-size: .92rem; }
+.a-ctx-assistant { color: var(--soft); }
+.a-test-turn { padding: 10px 0; border-top: 1px solid var(--line); }
+.a-test-turn:first-child { border-top: 0; }
+.a-test-q { margin: 0 0 8px; font-weight: 650; color: var(--ink); }
+.a-test-q::before { content: 'Visiteur : '; font-weight: 500; color: var(--soft); }
+.a-test-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.a-tester form .a-btn-ghost { margin-left: 4px; }
