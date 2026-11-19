@@ -4,7 +4,7 @@ const { login } = require('./helpers');
 
 test('page Préparer ma première consultation : accès, check-list, rendez-vous', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.primary-nav').getByRole('button', { name: '1re consultation' }).click();
+  await page.locator('.primary-nav').getByRole('button', { name: 'Parcours de soins' }).click();
   await page.locator('#sub-parcours').getByRole('link', { name: 'Préparer ma première consultation' }).click();
   await expect(page).toHaveURL(/preparer-premiere-consultation-orthodontiste/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('première consultation');

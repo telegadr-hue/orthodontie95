@@ -4,6 +4,23 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // ---------------------------------------------------------------- Quiz « Ai-je besoin d'un orthodontiste ? » (rien n'est envoyé)
+  $$('[data-quiz]').forEach(function (box) {
+    var form = box.querySelector('[data-quiz-form]');
+    var out = box.querySelector('[data-quiz-result]');
+    if (!form || !out) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var checked = $$('input[type=radio]:checked', form);
+      var flag = checked.some(function (r) { return r.value !== '0'; });
+      out.querySelector('[data-quiz-yes]').hidden = !flag;
+      out.querySelector('[data-quiz-no]').hidden = flag;
+      out.hidden = false;
+      out.setAttribute('tabindex', '-1');
+      out.focus();
+    });
+  });
+
   // ---------------------------------------------------------------- Mesure d'audience anonyme
   // Aucun cookie, aucun stockage sur l'appareil : un simple signal par page vue et par clic utile.
   // Respecte « Do Not Track » et « Global Privacy Control ». Rien n'est envoyé en mode aperçu.

@@ -105,132 +105,148 @@ function hoursTable(p, cls = '') {
 }
 
 // ---------------------------------------------------------------- Accueil
+const smileIcon = raw('<svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="11.5" cy="13" r="1.6" fill="currentColor"/><circle cx="20.5" cy="13" r="1.6" fill="currentColor"/><path d="M10 19c1.6 2.4 3.6 3.6 6 3.6s4.4-1.2 6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>');
+const quoteIcon = raw('<svg aria-hidden="true" viewBox="0 0 48 40" width="40" height="34"><path d="M8 4h10v14c0 9-4 15-12 18l-2-4c5-2 7-6 7-10H8V4Zm22 0h10v14c0 9-4 15-12 18l-2-4c5-2 7-6 7-10h-3V4Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>');
+const safeHref = (h, fallback = '/') => (/^\/(?!\/)/.test(h || '') ? h : fallback);
+const bgUrl = (field, w = 1440) => (field && field.media ? mediaUrl(field.media, w, 'jpg') : '');
+
 function home(ctx) {
   const p = ctx.practice;
   const c = store.pageContent('accueil', ctx.preview);
   const cab = store.pageContent('cabinet', ctx.preview);
-  const cs = store.cases(ctx.preview)[0];
-  const post = store.publishedPosts()[0];
-  const st = store.todayStatus(p);
+  const cs = store.cases(ctx.preview).slice(0, 3);
+  const rows = (r) => (r || []).filter((x) => x[0]);
+  const lead = raw(esc(typo(c.hero_lead)).replace(/(J[ée]r[ôo]me Wanono et Narcisa Telegat)/, '<strong>$1</strong>'));
+  const docs = [
+    { id: 'dr-wanono', photo: cab.wanono_photo, name: cab.wanono_name, role: cab.wanono_role, f: lines(cab.wanono_facts) },
+    { id: 'dr-telegat', photo: cab.telegat_photo, name: cab.telegat_name, role: cab.telegat_role, f: lines(cab.telegat_facts) },
+  ];
   const body = html`
-<section class="hero wrap">
-  <div class="hero-text">
-    <p class="kicker">${c.hero_kicker}</p>
-    <h1>${em(c.hero_title)}</h1>
-    <p class="lead">${c.hero_lead}</p>
-    <div class="hero-actions">
-      ${rdvButton(p, 'btn btn-primary btn-large')}
-      <a class="btn btn-ghost btn-large" href="${pages.traitements.path}">Découvrir les traitements</a>
+<section class="w-hero" style="--hero-bg:url(${bgUrl(c.hero_background)})">
+  <div class="wrap w-hero-grid">
+    <div class="w-hero-text">
+      <h1 class="w-hero-title">${em(c.hero_title)}</h1>
+      <p class="w-hero-lead">${lead}</p>
+      <div class="w-hero-actions">${rdvButton(p, 'btn-large')}<a class="w-link-cta" href="${pages.traitements.path}">Découvrir nos traitements</a></div>
+      <dl class="w-stats">${rows(c.hero_stats).map(([n, u, l]) => html`<div><dt>${n}${u ? html`<span>${u}</span>` : ''}</dt><dd>${l}</dd></div>`)}</dl>
     </div>
-    <p class="hero-meta">${icon.phone} <a href="${store.telHref(p.phone)}">${p.phone}</a><span aria-hidden="true">·</span><span>${store.addressLine(p)}</span></p>
-  </div>
-  <div class="hero-media">
-    ${img(c.hero_image, { sizes: '(min-width: 900px) 46vw, 100vw', eager: true, className: 'hero-img' })}
-    <span class="glass glass-status"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.hasRange ? (st.open ? 'Ouvert maintenant' : 'Fermé actuellement') : st.day} · ${st.text}</span>
-    <div class="hero-badges">${(c.facts || []).slice(2, 4).map(([a, b]) => html`<span class="glass"><strong>${a}</strong> ${b}</span>`)}</div>
-  </div>
-</section>
-
-<section class="facts wrap" aria-label="Le cabinet en bref">
-  <dl>${(c.facts || []).map(([a, b]) => html`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
-</section>
-
-<section class="start wrap">
-  <div class="start-intro">
-    <h2>${em(c.start_title)}</h2>
-    <p>${c.start_lead}</p>
-  </div>
-  <ol class="start-list">
-    ${(c.start_items || []).filter((r) => r[0]).map(([q, a, href]) => html`<li><a href="${/^\/(?!\/)/.test(href || '') ? href : '/'}"><span class="start-q">${q}</span><span class="start-a">${a}</span>${icon.arrow}</a></li>`)}
-  </ol>
-</section>
-
-<section class="split wrap">
-  <div class="split-media">${img(c.metier_image, { sizes: '(min-width: 900px) 42vw, 100vw', className: 'cover', ratio: '4/5' })}</div>
-  <div class="split-text">
-    <p class="kicker">${c.metier_kicker}</p>
-    <h2>${em(c.metier_title)}</h2>
-    <div class="prose">${rich(c.metier_text, p)}</div>
-    <ul class="link-list">
-      <li><a href="${pages.traitements.path}">Bagues métal ou céramique ${icon.arrow}</a></li>
-      <li><a href="${pages.invisalign.path}">Aligneurs Invisalign® & Angel Aligner ${icon.arrow}</a></li>
-      <li><a href="${pages.precoce.path}">Orthodontie de l’enfant ${icon.arrow}</a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="doctors">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">${c.praticiens_kicker}</p>
-      <h2>${em(c.praticiens_title)}</h2>
-      <p>${c.praticiens_text}</p>
+    <div class="w-hero-media">
+      ${img(c.hero_image, { sizes: '(min-width: 900px) 34vw, 100vw', eager: true, className: 'w-hero-img' })}
+      ${c.hero_badge ? html`<span class="w-badge"><span class="w-badge-dot" aria-hidden="true"></span>${c.hero_badge}</span>` : ''}
+      ${c.hero_card ? html`<p class="w-hero-card">${smileIcon}<span>${c.hero_card}</span></p>` : ''}
     </div>
-    <div class="doctor-pair">
-      ${[['dr-wanono', cab.wanono_photo, cab.wanono_name, cab.wanono_role, cab.wanono_facts], ['dr-telegat', cab.telegat_photo, cab.telegat_name, cab.telegat_role, cab.telegat_facts]].map(([id, ph, name, role, f]) => html`<a class="doctor" href="${pages.cabinet.path}#${id}">
-        <span class="doctor-media">${img(ph, { sizes: '(min-width: 900px) 30vw, 90vw', className: 'cover', ratio: '4/5' })}
-          <span class="glass doctor-tag"><span class="doctor-name">${name}</span><span class="doctor-role">${lines(f)[0] || role}</span></span></span>
-        <span class="doctor-more">${role} ${icon.arrow}</span>
-      </a>`)}
-    </div>
-    <blockquote class="quote"><p>« ${c.philosophie} »</p><footer>Drs Wanono & Telegat</footer></blockquote>
   </div>
 </section>
 
-<section class="mosaic-section wrap">
-  <div class="mosaic">
-    <div class="m1">${img(c.cabinet_image_1, { sizes: '(min-width: 900px) 50vw, 100vw', className: 'cover' })}</div>
-    <div class="m2">${img(c.cabinet_image_2, { sizes: '(min-width: 900px) 25vw, 50vw', className: 'cover' })}</div>
-    <div class="m3">${img(c.cabinet_image_3, { sizes: '(min-width: 900px) 25vw, 50vw', className: 'cover' })}</div>
-  </div>
-  <div class="mosaic-text">
-    <p class="kicker">${c.cabinet_kicker}</p>
-    <h2>${em(c.cabinet_title)}</h2>
-    <p>${c.cabinet_text}</p>
-    <a class="text-link" href="${pages.cabinet.path}">Découvrir le cabinet et l’équipe ${icon.arrow}</a>
-  </div>
-</section>
+<section class="w-band" aria-label="Le cabinet en bref"><div class="wrap">
+  <dl>${rows(c.band).map(([t, d]) => html`<div><dt>${t}</dt><dd>${d}</dd></div>`)}</dl>
+</div></section>
 
-<section class="journey">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">${c.parcours_kicker}</p>
-      <h2>${em(c.parcours_title)}</h2>
-      <p>${c.parcours_lead}</p>
-    </div>
-    ${journeySteps(ctx)}
-    <div class="journey-actions">${rdvButton(p, 'btn btn-primary')}<a class="text-link" href="${pages.parcours.path}">Le parcours en détail ${icon.arrow}</a></div>
+<section class="w-section"><div class="wrap">
+  <p class="w-kicker w-center">${c.sujets_kicker}</p>
+  <h2 class="w-title w-center">${em(c.sujets_title)}</h2>
+  <ul class="w-sujets">${rows(c.sujets).slice(0, 4).map((r, i) => html`<li><a class="w-sujet" href="${safeHref(r[2], pages.traitements.path)}">
+    ${img(c[`sujet_image_${i + 1}`], { sizes: '(min-width: 900px) 22vw, 50vw', className: 'cover' })}
+    <span class="w-sujet-text"><span class="w-sujet-title">${r[0]}</span><span class="w-sujet-sub">${r[1]}</span></span></a></li>`)}</ul>
+</div></section>
+
+<section class="w-section"><div class="wrap">
+  <div class="w-split-head">
+    <div><p class="w-kicker">${c.metier_kicker}</p><h2 class="w-title">${em(c.metier_title)}</h2></div>
+    <div class="w-intro">${rich(c.metier_text, p)}</div>
   </div>
-</section>
+  <ul class="w-cards">${rows(c.metier_cards).slice(0, 3).map((r, i) => html`<li><a class="w-card" href="${safeHref(r[3], pages.traitements.path)}">
+    ${img(c[`metier_image_${i + 1}`], { sizes: '(min-width: 900px) 30vw, 100vw', className: 'w-card-img' })}
+    <span class="w-card-body"><span class="w-kicker">${r[0]}</span><span class="w-card-title">${r[1]}</span><span class="w-card-text">${r[2]}</span></span></a></li>`)}</ul>
+</div></section>
 
-${cs ? html`<section class="ba-teaser wrap">
-  <div class="ba-text">
-    <p class="kicker">${c.avantapres_kicker}</p>
-    <h2>${em(c.avantapres_title)}</h2>
-    <p>Cas réels traités au cabinet, publiés avec l’accord des patients. Faites glisser le curseur pour comparer.</p>
-    <a class="text-link" href="${pages.avantapres.path}">Voir tous les cas ${icon.arrow}</a>
+<section class="w-section"><div class="wrap w-famille">
+  <div class="w-famille-text"><p class="w-kicker">${c.famille_kicker}</p><h2 class="w-title">${em(c.famille_title)}</h2><p class="w-muted">${c.famille_text}</p></div>
+  <div class="w-famille-media">
+    <div class="w-f1">${img(c.famille_image_1, { sizes: '(min-width: 900px) 34vw, 70vw', className: 'cover' })}</div>
+    <blockquote class="w-f-quote">${quoteIcon}<p>« ${c.famille_quote} »</p></blockquote>
+    <div class="w-f2">${img(c.famille_image_2, { sizes: '(min-width: 900px) 18vw, 40vw', className: 'cover' })}</div>
   </div>
-  ${compare(cs)}
-</section>` : ''}
+</div></section>
 
-${c.avis_quote ? html`<section class="reviews wrap" aria-labelledby="avis-titre">
-  <div class="reviews-head">
-    <p class="kicker" id="avis-titre">${c.avis_kicker}</p>
-    <p class="reviews-note"><span class="stars" aria-hidden="true">★★★★★</span> ${c.avis_note}</p>
+<section class="w-philo"><div class="wrap">
+  <p class="w-kicker w-center">${c.philosophie_kicker}</p>
+  <blockquote><p>« ${em(c.philosophie)} »</p><footer>Drs Wanono &amp; Telegat</footer></blockquote>
+</div></section>
+
+<section class="w-section w-pract"><div class="wrap">
+  <div class="w-split-head">
+    <div><p class="w-kicker">${c.praticiens_kicker}</p><h2 class="w-title">${em(c.praticiens_title)}</h2></div>
+    <p class="w-muted">${c.praticiens_text}</p>
   </div>
-  <figure class="review review-main"><blockquote><p>« ${c.avis_quote} »</p></blockquote>${c.avis_author ? html`<figcaption>${c.avis_author}</figcaption>` : ''}</figure>
-  ${c.avis_quote_2 ? html`<figure class="review review-side"><blockquote><p>« ${c.avis_quote_2} »</p></blockquote>${c.avis_author_2 ? html`<figcaption>${c.avis_author_2}</figcaption>` : ''}</figure>` : ''}
-</section>` : ''}
+  <div class="w-docs">${docs.map((d) => html`<a class="w-doc" href="${pages.cabinet.path}#${d.id}">
+    <span class="w-doc-media">${img(d.photo, { sizes: '(min-width: 900px) 40vw, 100vw', className: 'cover' })}${d.f[0] ? html`<span class="w-doc-chip">${d.f[0]}</span>` : ''}</span>
+    <span class="w-doc-body"><span class="w-doc-name">${d.name}</span><span class="w-doc-role">${d.role}</span>${d.f[1] ? html`<span class="w-doc-fact">${d.f[1]}</span>` : ''}</span></a>`)}</div>
+</div></section>
 
-${post ? html`<section class="latest wrap">
-  <p class="kicker">Du blog</p>
-  <a class="latest-post" href="/blog/${post.slug}">
-    ${post.coverMedia ? picture(post.coverMedia, { sizes: '(min-width: 900px) 30vw, 100vw', className: 'cover', ratio: '3/2', alt: post.cover.alt }) : ''}
-    <span><span class="latest-title">${typo(post.title)}</span><span class="latest-excerpt">${post.excerpt}</span><span class="text-link">Lire l’article ${icon.arrow}</span></span>
-  </a>
-</section>` : ''}
+<section class="w-section"><div class="wrap">
+  <p class="w-kicker">${c.specialites_kicker}</p>
+  <h2 class="w-title w-title-narrow">${em(c.specialites_title)}</h2>
+  <ul class="w-cards">${rows(c.specialites).slice(0, 3).map((r, i) => html`<li><div class="w-card">
+    ${img(c[`specialite_image_${i + 1}`], { sizes: '(min-width: 900px) 30vw, 100vw', className: 'w-card-img' })}
+    <span class="w-card-body"><span class="w-card-title">${r[0]}</span><span class="w-card-text">${r[1]}</span>
+    <a class="w-more" href="${safeHref(r[2], pages.traitements.path)}">En savoir plus<span class="sr-only"> : ${r[0]}</span></a></span></div></li>`)}</ul>
+</div></section>
 
-${visitSection(p, c.contact_title, c.contact_text)}
+<section class="w-photoband" style="--band-bg:url(${bgUrl(c.cabinet_band_image)})"><div class="wrap">
+  <h2>${em(c.cabinet_title)}</h2><p>${c.cabinet_text}</p>
+  <a class="w-link-cta w-link-light" href="${pages.cabinet.path}">Découvrir le cabinet</a>
+</div></section>
+
+<section class="w-excellence"><div class="wrap">
+  <p class="w-kicker">${c.excellence_kicker}</p>
+  <h2>${em(c.excellence_title)}</h2>
+  <p>${c.excellence_text}</p>
+  ${rdvButton(p, 'btn-large')}
+</div></section>
+
+<section class="w-section w-parcours"><div class="wrap">
+  <p class="w-kicker w-center">${c.parcours_kicker}</p>
+  <h2 class="w-title w-center">${em(c.parcours_title)}</h2>
+  <p class="w-muted w-center w-narrow">${c.parcours_lead}</p>
+  ${journeySteps(ctx)}
+  <p class="w-center"><a class="w-link-cta" href="${pages.parcours.path}">Le parcours en détail</a></p>
+</div></section>
+
+${cs.length ? html`<section class="w-section w-ba-section"><div class="wrap">
+  <div class="w-split-head w-split-end">
+    <div><p class="w-kicker">${c.avantapres_kicker}</p><h2 class="w-title">${em(c.avantapres_title)}</h2></div>
+    <a class="w-link-cta" href="${pages.avantapres.path}">Voir tous les cas</a>
+  </div>
+  <ul class="w-ba">${cs.map((x) => html`<li><a href="${pages.avantapres.path}" class="w-ba-card">
+    <span class="w-ba-half">${picture(x.beforeMedia, { sizes: '(min-width: 900px) 15vw, 45vw', className: 'cover', alt: `${x.title} — avant traitement` })}<span class="w-ba-tag">Avant</span></span>
+    <span class="w-ba-half">${picture(x.afterMedia, { sizes: '(min-width: 900px) 15vw, 45vw', className: 'cover', alt: `${x.title} — après traitement` })}<span class="w-ba-tag">Après</span></span>
+  </a><p>${x.title}</p></li>`)}</ul>
+</div></section>` : ''}
+
+${c.avis_quote ? html`<section class="w-section w-testimonial"><div class="wrap">
+  <figure><span class="w-quote-mark">${quoteIcon}</span>
+    <blockquote><p>« ${c.avis_quote} »</p></blockquote>
+    <p class="w-stars" aria-label="5 étoiles sur 5">★★★★★</p>
+    <figcaption>${c.avis_author}</figcaption></figure>
+</div></section>` : ''}
+
+<section class="w-section w-avis"><div class="wrap">
+  <div class="w-split-head w-split-end">
+    <div><p class="w-kicker">${c.avis_kicker}</p><h2 class="w-title">${em(c.avis_title)}</h2></div>
+    <p class="w-rating"><span class="w-stars" aria-hidden="true">★★★★★</span> ${c.avis_note}</p>
+  </div>
+  ${c.avis_quote_2 ? html`<figure class="w-review"><blockquote><p>« ${c.avis_quote_2} »</p></blockquote><figcaption>${c.avis_author_2}</figcaption></figure>` : ''}
+</div></section>
+
+<section class="w-cta"><div class="wrap"><div class="w-cta-box">
+  <div class="w-cta-text"><p class="w-kicker">${c.contact_kicker}</p><h2>${em(c.contact_title)}</h2><p>${c.contact_text}</p></div>
+  <div class="w-cta-actions">
+    ${rdvButton(p, 'btn-large btn-block')}
+    <a class="w-btn-outline" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a>
+    <p class="w-cta-addr">${icon.pin}<span>${store.addressLine(p)}<br>${store.accessLine(p)}</span></p>
+  </div>
+</div></div></section>
 `;
   const heroMedia = c.hero_image && c.hero_image.media;
   return layout({ ...base(ctx, 'accueil', c), body, image: heroMedia, ld: [businessLd(p, heroMedia ? mediaUrl(heroMedia) : null)] });
@@ -305,6 +321,17 @@ function traitements(ctx) {
   const body = html`
 ${crumbs([{ label: 'Traitements', href: pages.traitements.path }])}
 ${pageHead(c)}
+<section class="wrap w-treat-section">
+  <ul class="w-treat">${(c.cards || []).filter((r) => r[0]).map((r, i) => html`<li class="w-treat-card">
+    ${img(c[`card_image_${i + 1}`], { sizes: '(min-width: 900px) 30vw, 100vw', className: 'w-card-img' })}
+    <div class="w-treat-body">
+      <h2 class="w-card-title">${r[4] && /^\/(?!\/)/.test(r[4]) ? html`<a href="${r[4]}">${r[0]}</a>` : r[0]}</h2>
+      <p class="w-card-text">${r[1]}</p>
+      <ul class="w-treat-points">${String(r[2] || '').split(';').map((x) => x.trim()).filter(Boolean).map((x) => html`<li>${x}</li>`)}</ul>
+      <p class="w-treat-foot"><span>Durée : ${r[3]}</span><a href="${p.doctolibUrl}" target="_blank" rel="noopener" data-rdv>Devis<span class="sr-only"> : prendre rendez-vous sur Doctolib (nouvel onglet)</span></a></p>
+    </div>
+  </li>`)}</ul>
+</section>
 <section class="wrap">
   <h2 class="section-title">Les techniques en un coup d’œil</h2>
   <div class="table-wrap">
@@ -704,4 +731,134 @@ function notFound(ctx) {
   return layout({ practice: ctx.practice, title: 'Page introuvable | Orthodontie Montmorency', description: '', path: '/404', body, noindex: true });
 }
 
-module.exports = { premiere, urgences, home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };
+// ---------------------------------------------------------------- Pages « Orthodontiste à <ville> »
+const checkIcon = raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+function villePage(ctx, v) {
+  const p = ctx.practice;
+  const cab = store.pageContent('cabinet', ctx.preview);
+  const tr = store.pageContent('traitements', ctx.preview);
+  const path = `/${v.slug}`;
+  const city = v.city || '';
+  const title = plainTitle(v.title || `Orthodontiste à ${city}`);
+  const trail = [{ label: title, href: path }];
+  const docs = {
+    wanono: { name: cab.wanono_name, role: cab.wanono_role, photo: cab.wanono_photo, facts: lines(cab.wanono_facts), anchor: 'dr-wanono' },
+    telegat: { name: cab.telegat_name, role: cab.telegat_role, photo: cab.telegat_photo, facts: lines(cab.telegat_facts), anchor: 'dr-telegat' },
+  };
+  const author = docs[v.author] || docs.wanono;
+  const pov = docs[v.pov_author] || author;
+  const fillText = (t) => store.fill(String(t || ''), p, 'text');
+  const href = (u) => { const x = fillText(u).trim(); return /^https?:\/\//.test(x) || x.startsWith('/') ? x : ''; };
+  const rows = (r) => (r || []).filter((x) => x && x[0]);
+  const faq = rows(v.faq);
+  const quiz = rows(v.quiz).slice(0, 5);
+  const cards = rows(tr.cards);
+  const profile = href(v.doctolib_profile);
+  const updated = v.updated_at || v.published_at;
+  const body = html`
+${crumbs(trail)}
+<header class="page-head wrap ville-head${v.photoMedia ? ' has-image' : ''}">
+  <div class="page-head-text">
+    <p class="kicker">Orthodontie exclusive · ${p.city}</p>
+    <h1>${em(v.title || `Orthodontiste à ${city}`)}</h1>
+    <div class="hero-actions">${rdvButton(p, 'btn-large')}<a class="w-btn-outline w-btn-outline-dark" href="${store.telHref(p.phone)}">${icon.phone} ${p.phone}</a></div>
+  </div>
+  ${v.photoMedia ? html`<div class="page-head-media">${picture(v.photoMedia, { sizes: '(min-width: 900px) 40vw, 100vw', eager: true, className: 'cover', ratio: '4/3', alt: v.photo.alt })}</div>` : ''}
+</header>
+
+<div class="wrap ville-layout">
+  <article class="ville-main">
+    ${v.tldr ? html`<section class="ville-tldr" aria-labelledby="tldr-t"><h2 id="tldr-t">L’essentiel en 30 secondes</h2>
+      <ul>${lines(v.tldr).map((l) => html`<li>${checkIcon}<span>${typo(l)}</span></li>`)}</ul></section>` : ''}
+
+    <div class="prose ville-intro">${rich(v.intro, p)}</div>
+
+    ${rows(v.access).length ? html`<section class="ville-block" aria-labelledby="acces-t">
+      <h2 id="acces-t">Venir au cabinet depuis ${city}</h2>
+      <p class="ville-address">${icon.pin}<span><strong>${store.addressLine(p)}</strong><br>${store.accessLine(p)}</span></p>
+      <dl class="ville-access">${rows(v.access).map((r) => html`<div><dt>${r[0]}</dt><dd>${typo(fillText(r[1]))}</dd></div>`)}</dl>
+      <p class="small muted">Horaires et itinéraires : vérifiez toujours votre trajet sur le site d’Île-de-France Mobilités avant de partir.</p>
+    </section>` : ''}
+
+    ${v.focus_title ? html`<section class="ville-block" aria-labelledby="focus-t"><h2 id="focus-t">${em(v.focus_title)}</h2><div class="prose">${rich(v.focus_text, p)}</div></section>` : ''}
+
+    ${cards.length ? html`<section class="ville-block" aria-labelledby="soins-t">
+      <h2 id="soins-t">Les traitements proposés au cabinet</h2>
+      <ul class="ville-treats">${cards.map((r) => { const link = href(r[4]); return html`<li>${link ? html`<a class="ville-treat-t" href="${link}">${r[0]}</a>` : html`<span class="ville-treat-t">${r[0]}</span>`}<span>${r[1]}</span>${r[3] ? html`<span class="ville-dur">Durée indicative : ${r[3]}</span>` : ''}</li>`; })}</ul>
+      <p><a class="w-link-cta" href="${pages.traitements.path}">Tous les traitements</a></p>
+    </section>` : ''}
+
+    ${rows(v.why).length ? html`<section class="ville-block" aria-labelledby="why-t">
+      <h2 id="why-t">Pourquoi les patients de ${city} nous choisissent</h2>
+      <ul class="ville-why">${rows(v.why).map((r) => html`<li><h3>${r[0]}</h3><p>${typo(fillText(r[1]))}</p></li>`)}</ul>
+    </section>` : ''}
+
+    ${quiz.length ? html`<section class="ville-block ville-quiz" aria-labelledby="quiz-t" data-quiz>
+      <h2 id="quiz-t">Ai-je besoin d’un orthodontiste ?</h2>
+      <p class="muted small">${quiz.length} questions rapides. Vos réponses restent sur votre écran : rien n’est enregistré ni envoyé.</p>
+      <form class="quiz-form" data-quiz-form>
+        ${quiz.map((r, i) => html`<fieldset class="quiz-q"><legend><span class="quiz-n">${i + 1}</span>${r[0]}</legend>
+          <label><input type="radio" name="q${i}" value="1" required> Oui</label>
+          <label><input type="radio" name="q${i}" value="0"> Non</label>
+          <label><input type="radio" name="q${i}" value="0.5"> Je ne sais pas</label></fieldset>`)}
+        <button class="btn btn-primary" type="submit">Voir le résultat</button>
+      </form>
+      <div class="quiz-result" data-quiz-result aria-live="polite" hidden>
+        <p data-quiz-yes hidden><strong>Un bilan orthodontique serait utile.</strong> Au moins une réponse évoque un point à faire vérifier. Le bilan permet de savoir s’il faut traiter, quand, et comment.</p>
+        <p data-quiz-no hidden><strong>Pas de signe évident.</strong> Un contrôle reste conseillé vers 7 ans pour les enfants, ou si quelque chose vous gêne. Votre dentiste peut aussi vous orienter.</p>
+        <p class="small muted">Ce questionnaire ne remplace pas un examen et ne constitue pas un avis médical.</p>
+        ${rdvButton(p, '')}
+      </div>
+    </section>` : ''}
+
+    ${v.pov_text ? html`<aside class="ville-pov" aria-label="Le point de vue du praticien">
+      ${img(pov.photo, { sizes: '96px', className: 'ville-pov-photo' })}
+      <div><p class="kicker">Mon point de vue</p><blockquote><p>${typo(v.pov_text)}</p></blockquote><p class="ville-pov-name">${pov.name}, ${pov.role}</p></div>
+    </aside>` : ''}
+
+    ${faq.length ? html`<section class="ville-block" aria-labelledby="faq-t">
+      <h2 id="faq-t">Questions fréquentes des patients de ${city}</h2>
+      ${faq.map((r) => html`<details class="faq-item"><summary>${typo(r[0])}</summary><div class="faq-answer"><p>${typo(fillText(r[1]))}</p></div></details>`)}
+    </section>` : ''}
+
+    ${rows(v.sources).length ? html`<section class="ville-sources" aria-labelledby="src-t"><h2 id="src-t">Liens utiles</h2>
+      <ul>${rows(v.sources).map((r) => { const u = href(r[1]); return u ? html`<li><a href="${u}"${u.startsWith('http') ? raw(' target="_blank" rel="noopener"') : ''}>${r[0]}</a></li>` : ''; })}</ul></section>` : ''}
+  </article>
+
+  <aside class="ville-side">
+    <div class="ville-author">
+      ${img(author.photo, { sizes: '120px', className: 'ville-author-photo' })}
+      <p class="kicker">Page rédigée par</p>
+      <p class="ville-author-name"><a href="${pages.cabinet.path}#${author.anchor}">${author.name}</a></p>
+      <p class="ville-author-role">${author.role}</p>
+      ${author.facts.length ? html`<ul>${author.facts.slice(0, 3).map((f) => html`<li>${f}</li>`)}</ul>` : ''}
+      ${profile ? html`<p><a class="text-link" href="${profile}" target="_blank" rel="noopener">Profil Doctolib<span class="sr-only"> (nouvel onglet)</span></a></p>` : ''}
+      ${updated ? html`<p class="small muted">Mise à jour le ${dateFr(updated)}</p>` : ''}
+    </div>
+    <div class="ville-card">
+      <p class="ville-card-title">Cabinet Wanono & Telegat</p>
+      <p>${store.addressLine(p)}</p>
+      <p><a href="${store.telHref(p.phone)}">${p.phone}</a></p>
+      ${rdvButton(p, 'btn-block')}
+      ${hoursTable(p)}
+    </div>
+  </aside>
+</div>`;
+  const ld = [businessLd(p), crumbsLd(trail), {
+    '@context': 'https://schema.org', '@type': 'MedicalWebPage', '@id': config.siteUrl + path,
+    name: title, url: config.siteUrl + path, inLanguage: 'fr-FR',
+    about: { '@id': `${config.siteUrl}/#cabinet` },
+    author: { '@type': 'Person', name: author.name, jobTitle: author.role, url: `${config.siteUrl}${pages.cabinet.path}#${author.anchor}`, ...(profile ? { sameAs: [profile] } : {}) },
+    dateModified: updated ? String(updated).slice(0, 10) : undefined,
+    spatialCoverage: { '@type': 'City', name: city },
+  }];
+  if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((r) => ({ '@type': 'Question', name: r[0], acceptedAnswer: { '@type': 'Answer', text: fillText(r[1]) } })) });
+  return layout({
+    practice: p, preview: ctx.preview, adminLink: `/admin/villes/${v.id}`,
+    title: v.seo_title || `${title} | Cabinet Wanono & Telegat`,
+    description: v.seo_description || '',
+    path, active: '', pageClass: 'page-ville', body, ld, image: v.photoMedia,
+  });
+}
+
+module.exports = { villePage, premiere, urgences, home, cabinet, traitements, treatment, parcours, honoraires, avantApres, videosPage, blogIndex, blogPost, faqPage, contact, simple, notFound };

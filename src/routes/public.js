@@ -46,6 +46,13 @@ router.get('/blog/:slug', (req, res, next) => {
   if (!post) return next();
   send(res, views.blogPost(req.ctx, post));
 });
+// Pages « Orthodontiste à <ville> »
+router.get('/:slug', (req, res, next) => {
+  if (!/^orthodontiste-[a-z0-9-]+$/.test(req.params.slug)) return next();
+  const v = store.villeBySlug(req.params.slug, req.ctx.preview);
+  if (!v) return next();
+  send(res, views.villePage(req.ctx, v));
+});
 // Anciennes URL d'articles Wix : /post/<slug>
 router.get('/post/:slug', (req, res) => res.redirect(301, `/blog/${encodeURIComponent(req.params.slug)}`));
 
@@ -80,6 +87,7 @@ router.get('/robots.txt', (req, res) => {
 router.get('/sitemap.xml', (req, res) => {
   const lastmod = (key) => db.prepare("SELECT MAX(updated_at) AS d FROM blocks WHERE key LIKE ?").get(`${key}.%`)?.d;
   const urls = Object.entries(pages).map(([k, p]) => ({ loc: p.path, lastmod: lastmod(k), priority: k === 'accueil' ? '1.0' : (treatmentKeys.includes(k) || ['traitements', 'parcours', 'contact', 'honoraires'].includes(k)) ? '0.8' : '0.5' }));
+  for (const v of store.publishedVilles()) urls.push({ loc: `/${v.slug}`, lastmod: v.updated_at || v.published_at, priority: '0.7' });
   for (const post of store.publishedPosts()) urls.push({ loc: `/blog/${post.slug}`, lastmod: post.updated_at || post.published_at, priority: '0.6' });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc>${u.lastmod ? `<lastmod>${String(u.lastmod).slice(0, 10)}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
   res.type('application/xml').send(xml);

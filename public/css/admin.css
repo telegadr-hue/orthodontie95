@@ -240,3 +240,6 @@ trix-editor h1 { font-size: 1.3rem; }
 .a-test-q::before { content: 'Visiteur : '; font-weight: 500; color: var(--soft); }
 .a-test-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .a-tester form .a-btn-ghost { margin-left: 4px; }
+.a-warn { border-left: 4px solid #c98a1b; background: #fff8ec; }
+.a-warn h2 { font-size: 1rem; margin: 0 0 8px; }
+.a-warn ul { margin: 0; padding-left: 20px; }

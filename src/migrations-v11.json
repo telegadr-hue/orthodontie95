@@ -1,0 +1,48 @@
+{
+ "hero_title": "Au service de votre *sourire*, et bien plus encore.",
+ "hero_lead": "Les Drs Jérôme Wanono et Narcisa Telegat sont orthodontistes exclusifs depuis plus de vingt ans. Enfants, adolescents et adultes sont accueillis dans un cabinet entièrement numérique, au cœur du Val-d'Oise.",
+ "metier_title": "L'orthodontie, *et rien d'autre*.",
+ "metier_text": "<p>Nous sommes orthodontistes exclusifs : aucun autre acte dentaire. Notre seule mission est d'aligner les dents et d'harmoniser les sourires, avec des protocoles cliniques éprouvés : bagues métal ou céramique, aligneurs transparents, scanner 3D.</p>",
+ "philosophie": "Soigner avec bienveillance, écouter avec attention, et construire ensemble un sourire qui vous ressemble, durablement.",
+ "praticiens_title": "Deux orthodontistes exclusifs, *un seul interlocuteur* du début à la fin.",
+ "praticiens_text": "Vous êtes suivi(e) par le même praticien tout au long de votre traitement : un engagement de continuité, de proximité et d’exigence clinique.",
+ "cabinet_title": "Quatre salles privatives, deux scanners, *une imagerie dédiée*.",
+ "cabinet_text": "Un environnement clinique pensé pour votre confort et la précision de chaque geste, au cœur de Montmorency : scanners intra-oraux iTero 5D et MEDIT, stérilisation certifiée ISO 9001 (Getinge et W&H), salles de soins privatives.",
+ "parcours_kicker": "Première consultation",
+ "avis_note": "4,9 / 5 — avis vérifiés",
+ "avis_author": "Patiente adulte, 38 ans · traitement Invisalign",
+ "contact_title": "Prêt(e) à prendre soin de *votre sourire* ?",
+ "contact_text": "Réservez votre consultation en ligne, ou appelez le secrétariat pour échanger sur votre projet.",
+ "start_items": [
+  [
+   "Mon enfant a 6 ou 7 ans : faut-il déjà consulter ?",
+   "Un bilan de croissance, rarement un appareil.",
+   "/orthodontie-enfant-traitement-precoce-montmorency"
+  ],
+  [
+   "Adulte, je voudrais un traitement discret.",
+   "Aligneurs transparents ou bagues céramiques.",
+   "/invisalign-aligneurs-invisibles-montmorency"
+  ],
+  [
+   "Je serre ou je grince des dents.",
+   "La gouttière de libération occlusale.",
+   "/bruxisme-gouttiere-occlusale-montmorency"
+  ],
+  [
+   "C’est ma première consultation.",
+   "Déroulé, durée, ce qu’il faut prévoir.",
+   "/preparer-premiere-consultation-orthodontiste"
+  ],
+  [
+   "Combien cela va-t-il coûter ?",
+   "Honoraires indicatifs et remboursements.",
+   "/honoraires-tarifs-orthodontie-montmorency"
+  ],
+  [
+   "Mon appareil est décollé ou me blesse.",
+   "Que faire en attendant, et quand appeler.",
+   "/urgences-appareil-orthodontique"
+  ]
+ ]
+}

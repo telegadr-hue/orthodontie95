@@ -137,7 +137,22 @@ function postBySlug(slug, preview = false) {
   return postFromRow(r, preview);
 }
 
+function villeFromRow(r, preview = false) {
+  const d = preview && r.draft ? J(r.draft) : J(r.published);
+  if (!d) return null;
+  return { id: r.id, slug: r.slug, status: r.status, published_at: r.published_at, updated_at: r.updated_at, ...d, photoMedia: d.photo ? getMedia(d.photo.id) : null };
+}
+function publishedVilles() {
+  return db.prepare("SELECT * FROM villes WHERE status = 'published' ORDER BY sort, id").all().map((r) => villeFromRow(r)).filter(Boolean);
+}
+function villeBySlug(slug, preview = false) {
+  const r = db.prepare('SELECT * FROM villes WHERE slug = ?').get(slug);
+  if (!r || (!preview && r.status !== 'published')) return null;
+  return villeFromRow(r, preview);
+}
+
 module.exports = {
+  publishedVilles, villeBySlug,
   cleanRich, plain, practice, addressLine, accessLine, hoursText, telHref, todayStatus, hourRanges, fill, DAYS,
   pageContent, pendingDrafts, faqList, videos, cases, publishedPosts, postBySlug, postFromRow,
 };

@@ -2,7 +2,8 @@
 const config = require('../config');
 const { html, raw } = require('../html');
 const { pages, treatmentKeys } = require('../content');
-const { telHref, todayStatus, addressLine, hourRanges } = require('../store');
+const store = require('../store');
+const { telHref, todayStatus, addressLine, hourRanges } = store;
 const { mediaUrl } = require('../media');
 
 const icon = {
@@ -27,27 +28,35 @@ function socialLinks(p, cls = 'social') {
 
 const logo = raw(`<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" width="38" height="38"><rect width="40" height="40" rx="12" fill="var(--ink)"/><path d="M11 31V19.5a9 9 0 0 1 18 0V31" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15.2 22.6c1.5 2.1 3.1 3.1 4.8 3.1s3.3-1 4.8-3.1" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>`);
 
-function rdvButton(p, cls = 'btn btn-primary', label = 'Prendre rendez-vous') {
-  return html`<a class="${cls}" href="${p.doctolibUrl}" target="_blank" rel="noopener" data-rdv>${label}<span class="sr-only"> sur Doctolib (nouvel onglet)</span></a>`;
+/**
+ * Bouton officiel Doctolib (« Prendre rendez-vous sur Doctolib »), utilisé pour toutes les prises de rendez-vous.
+ * cls : classes historiques (btn-large, btn-block, btn-small, mobile-rdv…) converties en tailles du bouton officiel.
+ */
+function rdvButton(p, cls = '', label = 'Prendre rendez-vous sur') {
+  const c = String(cls);
+  const size = /btn-large/.test(c) ? ' doctolib-lg' : /btn-small/.test(c) ? ' doctolib-sm' : '';
+  const extra = ['btn-block', 'mobile-rdv', 'header-rdv'].filter((k) => c.includes(k)).map((k) => ` ${k}`).join('');
+  return html`<a class="doctolib-btn${size}${extra}" href="${p.doctolibUrl}" target="_blank" rel="noopener" data-rdv><span class="doctolib-text">${label === 'Prendre rendez-vous' ? 'Prendre rendez-vous sur' : label}</span><img src="/img/doctolib-blanc.png" alt="Doctolib" width="240" height="62"><span class="sr-only"> (nouvel onglet)</span></a>`;
 }
 
 function navItems() {
   return [
+    { key: 'accueil', href: '/', label: 'Accueil' },
     { key: 'cabinet', href: pages.cabinet.path, label: 'Le cabinet' },
     { key: 'traitements', href: pages.traitements.path, label: 'Traitements', children: [
       { key: 'traitements', href: pages.traitements.path, label: 'Tous les traitements' },
       ...treatmentKeys.map((k) => ({ key: k, href: pages[k].path, label: pages[k].nav })),
-      { key: 'avantapres', href: pages.avantapres.path, label: 'Avant / après' },
       { key: 'urgences', href: pages.urgences.path, label: 'Urgences & conseils' },
     ] },
-    { key: 'parcours', href: pages.parcours.path, label: '1re consultation', children: [
+    { key: 'parcours', href: pages.parcours.path, label: 'Parcours de soins', children: [
       { key: 'parcours', href: pages.parcours.path, label: 'Le parcours de soins' },
       { key: 'premiere', href: pages.premiere.path, label: 'Préparer ma première consultation' },
     ] },
+    { key: 'avantapres', href: pages.avantapres.path, label: 'Avant / après' },
+    { key: 'videos', href: pages.videos.path, label: 'Vidéos' },
     { key: 'honoraires', href: pages.honoraires.path, label: 'Honoraires' },
-    { key: 'videos', href: pages.videos.path, label: 'Vidéos & conseils', short: true },
     { key: 'blog', href: pages.blog.path, label: 'Blog' },
-    { key: 'contact', href: pages.contact.path, label: 'Accès & contact' },
+    { key: 'contact', href: pages.contact.path, label: 'Contact' },
   ];
 }
 
@@ -57,80 +66,96 @@ function header(p, active) {
   const isActive = (it) => it.key === active || (it.children || []).some((c) => c.key === active);
   return html`
 <header class="site-header" data-header>
-  <div class="wrap header-wrap">
-  <div class="bar">
-    <a class="brand" href="/">
-      ${logo}
-      <span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span><span class="sr-only"> — accueil</span>
-    </a>
-    <nav class="primary-nav" id="menu" aria-label="Menu principal" data-menu>
-      <ul>
-        ${items.map((it) => it.children ? html`
-        <li class="has-sub${isActive(it) ? ' is-active' : ''}">
-          <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-${it.key}" data-sub>${it.label}<svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-          <ul class="sub" id="sub-${it.key}">
-            ${it.children.map((c) => html`<li><a href="${c.href}"${c.key === active ? raw(' aria-current="page"') : ''}>${c.label}</a></li>`)}
-          </ul>
-        </li>` : html`<li${isActive(it) ? raw(' class="is-active"') : ''}><a href="${it.href}"${it.key === active ? raw(' aria-current="page"') : ''}>${it.label}</a></li>`)}
-      </ul>
-      <div class="menu-extra">
-        ${rdvButton(p, 'btn btn-primary btn-block')}
-        <a class="btn btn-ghost btn-block" href="${telHref(p.phone)}">${icon.phone} ${p.phone}</a>
-        <p class="menu-hours"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} : ${st.text}${st.hasRange ? (st.open ? ' · ouvert' : ' · fermé actuellement') : ''}</p>
-      </div>
-    </nav>
-    <div class="header-actions">
-      <a class="header-tel" href="${telHref(p.phone)}" aria-label="Appeler le ${p.phone}">${icon.phone}<span>${p.phone}</span></a>
-      ${rdvButton(p, 'btn btn-primary header-rdv')}
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="topbar-tag">Cabinet d’orthodontie exclusive</span>
+      <span class="topbar-addr">${addressLine(p)}</span>
+      ${rdvButton(p, 'btn-small header-rdv')}
+      <a class="topbar-tel" href="${telHref(p.phone)}">${icon.phone} ${p.phone}</a>
+      <span class="topbar-hours"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} · ${st.text}</span>
     </div>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
-      <span class="menu-toggle-bars" aria-hidden="true"></span><span class="menu-toggle-label">Menu</span>
-    </button>
   </div>
+  <div class="mainbar">
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/img/logo-cabinet.png" alt="Orthodontie Montmorency — Cabinet Wanono &amp; Telegat, accueil" width="98" height="87"></a>
+      <nav class="primary-nav" id="menu" aria-label="Menu principal" data-menu>
+        <ul>
+          ${items.map((it) => it.children ? html`
+          <li class="has-sub${isActive(it) ? ' is-active' : ''}">
+            <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="sub-${it.key}" data-sub>${it.label}<svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+            <ul class="sub" id="sub-${it.key}">
+              ${it.children.map((c) => html`<li><a href="${c.href}"${c.key === active ? raw(' aria-current="page"') : ''}>${c.label}</a></li>`)}
+            </ul>
+          </li>` : html`<li${isActive(it) ? raw(' class="is-active"') : ''}><a href="${it.href}"${it.key === active ? raw(' aria-current="page"') : ''}>${it.label}</a></li>`)}
+        </ul>
+        <div class="menu-extra">
+          ${rdvButton(p, 'btn-large btn-block')}
+          <a class="btn btn-ghost btn-block" href="${telHref(p.phone)}">${icon.phone} ${p.phone}</a>
+          <p class="menu-hours"><span class="status-dot${st.open ? ' is-open' : ''}" aria-hidden="true"></span>${st.day} : ${st.text}${st.hasRange ? (st.open ? ' · ouvert' : ' · fermé actuellement') : ''}</p>
+        </div>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="menu-toggle-bars" aria-hidden="true"></span><span class="menu-toggle-label">Menu</span>
+      </button>
+    </div>
   </div>
 </header>`;
 }
 
-function footer(p, blocksFooter = {}) {
+const ficon = {
+  pin: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'),
+  mail: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'),
+  clock: raw('<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'),
+};
+function villesLinks() {
+  let list = [];
+  try { list = store.publishedVilles(); } catch { /* table absente : rien */ }
+  if (!list.length) return '';
+  return html`<nav class="wrap footer-villes" aria-label="Pages par ville"><p>Patients de :</p><ul>${list.map((v) => html`<li><a href="/${v.slug}">${v.city}</a></li>`)}</ul></nav>`;
+}
+
+function footer(p) {
   return html`
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="brand brand-light" href="/">${logo}<span class="brand-text"><span class="brand-name">Wanono &amp; Telegat</span><span class="brand-sub">Orthodontie · Montmorency</span></span></a>
-      <p class="footer-quote">Au service de votre sourire, et bien plus, depuis 2004.</p>
+      <a class="footer-logo" href="/"><img src="/img/logo-cabinet-blanc.png" alt="Orthodontie Montmorency — accueil" width="98" height="87"></a>
+      <p class="footer-quote">« Au service de votre sourire et bien plus, depuis 2004. »</p>
+      ${rdvButton(p, 'btn-small')}
       ${socialLinks(p, 'social social-footer')}
-      ${rdvButton(p, 'btn btn-primary')}
     </div>
     <div>
-      <h2 class="footer-title">Coordonnées</h2>
-      <address>
-        ${p.street}<br>${p.postalCode} ${p.city}<br>
-        <span class="muted">${p.access}</span><br>
-        <a href="${telHref(p.phone)}">${p.phone}</a><br>
-        <a href="mailto:${p.email}">${p.email}</a>
-      </address>
-    </div>
-    <div>
-      <h2 class="footer-title">Horaires</h2>
-      <dl class="hours hours-compact">
-        ${p.hours.map((h) => html`<div><dt>${h.day}</dt><dd>${h.text}</dd></div>`)}
-      </dl>
-    </div>
-    <div>
-      <h2 class="footer-title">Le site</h2>
+      <h2 class="footer-title">Cabinet</h2>
       <ul class="footer-links">
         <li><a href="${pages.cabinet.path}">Le cabinet</a></li>
         <li><a href="${pages.traitements.path}">Traitements</a></li>
         <li><a href="${pages.avantapres.path}">Avant / après</a></li>
-        <li><a href="${pages.faq.path}">Questions fréquentes</a></li>
+        <li><a href="${pages.videos.path}">Vidéos</a></li>
+        <li><a href="${pages.honoraires.path}">Honoraires</a></li>
+        <li><a href="${pages.faq.path}">FAQ</a></li>
         <li><a href="${pages.premiere.path}">Préparer ma 1re consultation</a></li>
         <li><a href="${pages.urgences.path}">Urgences & conseils</a></li>
-        <li><a href="${pages.videos.path}">Vidéos & conseils</a></li>
+        <li><a href="${pages.contact.path}">Contact</a></li>
       </ul>
     </div>
+    <div>
+      <h2 class="footer-title">Coordonnées</h2>
+      <ul class="footer-contact">
+        <li>${ficon.pin}<span>${p.street}<br>${p.postalCode} ${p.city}<br><span class="muted">${p.access}</span></span></li>
+        <li>${icon.phone}<a href="${telHref(p.phone)}">${p.phone}</a></li>
+        <li>${ficon.mail}<a href="mailto:${p.email}">${p.email}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-title">Horaires</h2>
+      <div class="footer-hours">${ficon.clock}
+        <dl class="hours hours-compact">${p.hours.map((h) => html`<div><dt>${h.day}</dt><dd>${h.text}</dd></div>`)}</dl>
+      </div>
+    </div>
   </div>
+  ${villesLinks()}
   <div class="wrap footer-legal">
-    <p>© ${new Date().getFullYear()} ${p.name} — Orthodontistes qualifiés, exercice exclusif.</p>
+    <p>© ${new Date().getFullYear()} ${p.name} — Orthodontistes qualifiés exclusifs</p>
     <p><a href="${pages.mentions.path}">Mentions légales</a> · <a href="${pages.confidentialite.path}">Confidentialité</a></p>
   </div>
 </footer>`;
@@ -213,6 +238,11 @@ function businessLd(p, image) {
  * Page complète.
  * opts: title, description, path, active, body, practice, preview, ld (array), image (media), noindex, pageClass
  */
+/** Photo de fond des en-têtes de pages intérieures (photo de fond de l'accueil, modifiable dans l'admin). */
+function pageHeadBg() {
+  try { const f = store.pageContent('accueil').hero_background; return f && f.media ? mediaUrl(f.media, 1440, 'jpg') : ''; } catch { return ''; }
+}
+
 function layout(o) {
   const p = o.practice;
   const v = config.assetVersion;
@@ -237,7 +267,7 @@ ${noindex ? raw('<meta name="robots" content="noindex, nofollow">') : ''}
 ${ogImage ? html`<meta property="og:image" content="${ogImage}">` : ''}
 <meta name="theme-color" content="#f6f5f1">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css?v=${v}">
 ${(o.ld || []).map(jsonLd)}
@@ -247,7 +277,7 @@ ${(o.ld || []).map(jsonLd)}
 ${o.preview ? html`<div class="preview-banner" role="status"><strong>Aperçu</strong> — brouillon non publié, visible uniquement par l’équipe. <a href="${o.adminLink || '/admin'}">Retour à l’administration</a></div>` : ''}
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 ${header(p, o.active)}
-<main id="contenu" tabindex="-1">
+<main id="contenu" tabindex="-1" style="--ph-bg:url(${pageHeadBg()})">
 ${o.body}
 </main>
 ${footer(p)}

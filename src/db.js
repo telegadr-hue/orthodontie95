@@ -95,6 +95,18 @@ CREATE TABLE IF NOT EXISTS videos (
   sort INTEGER NOT NULL DEFAULT 100,
   active INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS villes (
+  id INTEGER PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','unpublished')),
+  published TEXT,
+  draft TEXT,
+  sort INTEGER NOT NULL DEFAULT 0,
+  published_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT,
+  updated_by TEXT
+);
 CREATE TABLE IF NOT EXISTS redirects (
   from_path TEXT PRIMARY KEY,
   to_path TEXT NOT NULL,

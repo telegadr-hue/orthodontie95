@@ -102,7 +102,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 10;
+const DATA_VERSION = 11;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -157,7 +157,7 @@ function migrateV2(same) {
   for (const [key, oldValue] of blockUpdates) {
     const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
     const [pg, field] = key.split('.');
-    if (row && same(JSON.parse(row.published), oldValue)) {
+    if (row && pages[pg].sections[field] && same(JSON.parse(row.published), oldValue)) {
       db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S(pages[pg].sections[field].default), 'mise à jour', key);
     }
   }
@@ -263,6 +263,21 @@ function migrateV7() {
   console.log('[seed] Données mises à jour (version 7 : mesure d’audience).');
 }
 
+/** Pages « Orthodontiste à <ville> » proposées en brouillon, créées une seule fois. */
+async function seedVilles() {
+  if (getSetting('seeded_villes_v1') || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  let n = 0;
+  for (const v of require('./villes')) {
+    if (db.prepare('SELECT 1 FROM villes WHERE slug = ?').get(v.slug)) continue;
+    const photo = await seedImage(v.photo[0], v.photo[1], map);
+    db.prepare(`INSERT INTO villes (slug, status, draft, sort, updated_at, updated_by) VALUES (?, 'draft', ?, ?, datetime('now'), ?)`).run(v.slug, S({ ...v.data, photo: photo ? { id: photo, alt: v.photo[1] } : null }), v.sort, 'proposition (à relire)');
+    n++;
+  }
+  setSetting('seeded_villes_v1', true, 'système');
+  if (n) console.log(`[seed] ${n} page(s) « orthodontiste à … » proposées en brouillon.`);
+}
+
 /** Articles de blog proposés (brouillons à relire), créés une seule fois. */
 async function seedArticles() {
   if (getSetting('seeded_articles_v1') || !getSetting('seeded_collections')) return;
@@ -313,10 +328,27 @@ function migrateV10() {
   console.log('[seed] Données mises à jour (version 10 : conversation gardée dans l’onglet).');
 }
 
+/** v11 — accueil au format de la maquette : textes par défaut remplacés s'ils n'ont pas été modifiés. */
+function migrateV11() {
+  const version = getSetting('data_version', 1);
+  if (version >= 11 || !getSetting('seeded_collections')) return;
+  const OLD = require('./migrations-v11.json');
+  for (const [field, oldValue] of Object.entries(OLD)) {
+    const key = `accueil.${field}`;
+    const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
+    if (row && S(JSON.parse(row.published)) === S(oldValue)) {
+      db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S(pages.accueil.sections[field].default), 'mise à jour', key);
+    }
+  }
+  setSetting('data_version', 11, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 11 : accueil au format de la maquette).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
   migrateV10();
+  migrateV11();
   await migrateV4();
   migrateV5();
   migrateV6();
@@ -379,6 +411,7 @@ async function seed() {
   if (!getSetting('checklist')) setSetting('checklist', CHECKLIST, 'système');
 
   await seedArticles();
+  await seedVilles();
   if (!getSetting('data_version')) setSetting('data_version', DATA_VERSION, 'système');
 
   await ensureAdmin();

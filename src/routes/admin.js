@@ -446,6 +446,146 @@ router.post('/blog/:id', (req, res, next) => {
   savePost(req, res, row);
 });
 
+// ================================================================ Pages par ville (référencement local)
+const VILLE_ROWS = {
+  access: ['Accès depuis la ville', ['Moyen', 'Détail'], [1], 'Voiture, train, bus, à pied… Vérifiez lignes et arrêts avant de publier.'],
+  why: ['Pourquoi nous choisir', ['Titre', 'Texte'], [1], 'Arguments vérifiables uniquement.'],
+  faq: ['Questions fréquentes de la ville', ['Question', 'Réponse'], [1], 'Affichées sur la page et transmises à Google (données structurées FAQ). {{telephone}} est remplacé automatiquement.'],
+  quiz: ['Quiz « Ai-je besoin d’un orthodontiste ? »', ['Question (réponse Oui / Non / Je ne sais pas)'], [0], 'Une réponse « Oui » affiche le conseil de prendre un bilan. Rien n’est enregistré.'],
+  sources: ['Liens utiles (sources externes)', ['Libellé', 'Adresse (https://…) ou {{doctolib}}'], [], ''],
+};
+const DOC_OPTIONS = [['wanono', 'Dr Jérôme Wanono'], ['telegat', 'Dr Narcisa Telegat']];
+function uniqueVilleSlug(base, exceptId) {
+  let s = base; let i = 2;
+  while (db.prepare('SELECT id FROM villes WHERE slug = ? AND id != ?').get(s, exceptId || 0)) s = `${base}-${i++}`;
+  return s;
+}
+router.get('/villes', (req, res) => {
+  const rows = db.prepare('SELECT * FROM villes ORDER BY sort, id').all();
+  render(req, res, 'Pages par ville', 'villes', html`<div class="a-head-row"><h1>Pages par ville</h1><a class="a-btn" href="/admin/villes/nouvelle">+ Nouvelle ville</a></div>
+  <p class="a-lead">Pages « Orthodontiste à … » pour le référencement local. Chaque page doit rester <strong>unique</strong> (sujet principal, FAQ et accès propres à la ville) : Google pénalise les pages copiées-collées. Vérifiez les « points à vérifier » avant de publier.</p>
+  <section class="a-card"><ul class="a-list">
+    ${rows.length ? rows.map((r) => { const d = J(r.draft) || J(r.published) || {}; return html`<li><a href="/admin/villes/${r.id}"><span>${d.city || r.slug}</span>${A.statusBadge(r.status)}${r.draft && r.status === 'published' ? A.statusBadge('pending') : ''}</a></li>`; }) : html`<li class="a-empty">Aucune page pour l’instant.</li>`}
+  </ul></section>`);
+});
+function villeForm(req, res, row) {
+  const d = row ? (J(row.draft) || J(row.published) || {}) : { why: require('../villes').WHY, quiz: require('../villes').QUIZ };
+  const status = row ? row.status : 'draft';
+  const lib = library();
+  const rowsF = (k) => { const [label, cols, long, help] = VILLE_ROWS[k]; return A.rowsField(k, label, d[k], cols, help, { long }); };
+  render(req, res, row ? `Page ${d.city || ''}` : 'Nouvelle page ville', 'villes', html`
+  <p class="a-back"><a href="/admin/villes">← Toutes les villes</a></p>
+  <h1>${row ? `Orthodontiste à ${d.city || '…'}` : 'Nouvelle page ville'} ${row ? A.statusBadge(status) : ''} ${row?.draft && status === 'published' ? A.statusBadge('pending') : ''}</h1>
+  ${row && status === 'published' ? html`<p class="a-lead">En ligne : <a href="/${row.slug}" target="_blank" rel="noopener">/${row.slug} ↗</a></p>` : ''}
+  <form method="post" action="${row ? `/admin/villes/${row.id}` : '/admin/villes'}" enctype="multipart/form-data" class="a-form" data-dirty-guard>${A.csrfField(req.csrf)}
+    ${d.verify ? html`<section class="a-card a-warn"><h2>Points à vérifier avant publication</h2><ul>${String(d.verify).split('\n').filter(Boolean).map((l) => html`<li>${l}</li>`)}</ul></section>` : ''}
+    <section class="a-card">
+      ${A.field('city', 'Ville', d.city, { required: true })}
+      ${A.field('title', 'Titre de la page', d.title, { help: 'Mettez un mot entre *astérisques* pour l’afficher en italique doré. Ex. : Orthodontiste à *Enghien-les-Bains*' })}
+      ${A.field('tldr', 'L’essentiel en 30 secondes (une idée par ligne)', d.tldr, { type: 'textarea', rows: 4 })}
+      ${A.field('intro', 'Introduction', d.intro, { type: 'rich' })}
+      ${A.imageField('photo', 'Photo (façade, entrée, salle…)', d.photo, lib, { removable: true })}
+    </section>
+    <section class="a-card">${rowsF('access')}</section>
+    <section class="a-card">
+      ${A.field('focus_title', 'Sujet principal de la page (titre)', d.focus_title, { help: 'Choisissez un angle différent pour chaque ville (enfants, adultes, ados, contention…).' })}
+      ${A.field('focus_text', 'Sujet principal (texte)', d.focus_text, { type: 'rich' })}
+    </section>
+    <section class="a-card">${rowsF('why')}</section>
+    <section class="a-card">${rowsF('faq')}</section>
+    <section class="a-card">${rowsF('quiz')}</section>
+    <section class="a-card">
+      <h2>Auteur et avis du praticien</h2>
+      ${A.field('author', 'Page signée par', d.author || 'wanono', { type: 'select', options: DOC_OPTIONS, help: 'La carte « Page rédigée par » affiche la photo, le titre et les repères saisis dans Textes & photos › Le cabinet.' })}
+      ${A.field('doctolib_profile', 'Lien du profil Doctolib du praticien', d.doctolib_profile, { type: 'url', placeholder: 'https://www.doctolib.fr/orthodontiste/montmorency/…' })}
+      ${A.field('pov_author', 'Encadré « Mon point de vue » : praticien', d.pov_author || d.author || 'wanono', { type: 'select', options: DOC_OPTIONS })}
+      ${A.field('pov_text', 'Encadré « Mon point de vue » : texte', d.pov_text, { type: 'textarea', rows: 4, help: 'Quelques phrases du praticien, avec ses mots : une observation de terrain, un conseil concret pour les patients de cette ville. L’encadré n’apparaît que s’il est rempli.' })}
+    </section>
+    <section class="a-card">${rowsF('sources')}</section>
+    <details class="a-card a-seo" open><summary>Référencement Google et adresse de la page</summary>
+      ${A.field('slug', 'Adresse de la page', row ? row.slug : '', { help: 'Doit commencer par « orthodontiste- ». Laissez vide pour la créer à partir de la ville. Si vous la modifiez, l’ancienne adresse sera redirigée.' })}
+      ${A.field('seo_title', 'Titre pour Google', d.seo_title, { counter: 60 })}
+      ${A.field('seo_description', 'Description pour Google', d.seo_description, { type: 'textarea', rows: 2, counter: 155 })}
+      ${A.field('sort', 'Ordre dans le pied de page', row ? row.sort : 10, { type: 'number' })}
+      ${A.field('verify', 'Points à vérifier (interne, jamais affiché sur le site)', d.verify, { type: 'textarea', rows: 4, help: 'Une ligne par point. Videz ce champ quand tout est vérifié.' })}
+    </details>
+    <div class="a-sticky-actions">
+      <button class="a-btn a-btn-secondary" name="action" value="save">Enregistrer le brouillon</button>
+      <button class="a-btn a-btn-secondary" name="action" value="preview" formtarget="_blank">Aperçu ↗</button>
+      <button class="a-btn" name="action" value="publish">Publier</button>
+      ${row && status === 'published' ? html`<button class="a-btn a-btn-ghost" name="action" value="unpublish" data-confirm="Retirer cette page du site ?">Retirer du site</button>` : ''}
+      ${row?.draft && row.published ? html`<button class="a-btn a-btn-ghost" name="action" value="discard">Annuler les modifications</button>` : ''}
+      ${row ? html`<button class="a-btn a-btn-danger" name="action" value="delete" data-confirm="Supprimer définitivement cette page ?">Supprimer</button>` : ''}
+    </div>
+  </form>`, { wide: true });
+}
+router.get('/villes/nouvelle', (req, res) => villeForm(req, res, null));
+router.get('/villes/:id', (req, res, next) => {
+  const row = db.prepare('SELECT * FROM villes WHERE id = ?').get(Number(req.params.id));
+  if (!row) return next();
+  villeForm(req, res, row);
+});
+async function saveVille(req, res, row) {
+  const action = req.body.action || 'save';
+  if (row && action === 'delete') {
+    db.prepare('DELETE FROM villes WHERE id = ?').run(row.id);
+    logHistory('ville', row.id, 'delete', J(row.published), who(req));
+    return res.redirect('/admin/villes?ok=deleted');
+  }
+  if (row && action === 'unpublish') {
+    db.prepare("UPDATE villes SET status = 'unpublished', updated_at = ?, updated_by = ? WHERE id = ?").run(now(), who(req), row.id);
+    return res.redirect(`/admin/villes/${row.id}?ok=unpublished`);
+  }
+  if (row && action === 'discard') { db.prepare('UPDATE villes SET draft = NULL WHERE id = ?').run(row.id); return res.redirect(`/admin/villes/${row.id}?ok=discarded`); }
+  const txt = (k) => String(req.body[k] || '').trim();
+  const doc = (k) => (['wanono', 'telegat'].includes(req.body[k]) ? req.body[k] : 'wanono');
+  const city = txt('city') || 'Ville';
+  const profile = txt('doctolib_profile');
+  const data = {
+    city,
+    title: txt('title') || `Orthodontiste à *${city}*`,
+    tldr: txt('tldr'),
+    intro: store.cleanRich(req.body.intro),
+    photo: await readImage(req, 'photo', files(req)),
+    focus_title: txt('focus_title'),
+    focus_text: store.cleanRich(req.body.focus_text),
+    author: doc('author'),
+    pov_author: doc('pov_author'),
+    pov_text: txt('pov_text'),
+    doctolib_profile: /^https:\/\//.test(profile) ? profile : '',
+    seo_title: txt('seo_title'),
+    seo_description: txt('seo_description'),
+    verify: txt('verify'),
+  };
+  for (const [k, [, cols]] of Object.entries(VILLE_ROWS)) data[k] = readRows(req, k, cols.length);
+  const base = slugify(req.body.slug || (row ? row.slug : `orthodontiste-${city}`));
+  const wanted = uniqueVilleSlug(base.startsWith('orthodontiste-') ? base : `orthodontiste-${base}`, row?.id);
+  const sort = Number.isFinite(Number(req.body.sort)) ? Math.round(Number(req.body.sort)) : 10;
+  let id = row?.id;
+  if (!row) {
+    id = db.prepare("INSERT INTO villes (slug, status, draft, sort, updated_at, updated_by) VALUES (?, 'draft', ?, ?, ?, ?)").run(wanted, S(data), sort, now(), who(req)).lastInsertRowid;
+  } else {
+    if (wanted !== row.slug) {
+      if (row.status === 'published') db.prepare('INSERT OR REPLACE INTO redirects (from_path, to_path, note) VALUES (?,?,?)').run(`/${row.slug}`, `/${wanted}`, 'Page ville renommée');
+      db.prepare('UPDATE villes SET slug = ? WHERE id = ?').run(wanted, row.id);
+    }
+    db.prepare('UPDATE villes SET draft = ?, sort = ?, updated_at = ?, updated_by = ? WHERE id = ?').run(S(data), sort, now(), who(req), row.id);
+  }
+  if (action === 'publish') {
+    db.prepare("UPDATE villes SET published = draft, draft = NULL, status = 'published', published_at = COALESCE(published_at, ?), updated_at = ? WHERE id = ?").run(now(), now(), id);
+    logHistory('ville', id, 'publish', data, who(req));
+    return res.redirect(`/admin/villes/${id}?ok=published`);
+  }
+  if (action === 'preview') return res.redirect(`/${wanted}?apercu`);
+  res.redirect(`/admin/villes/${id}?ok=saved`);
+}
+router.post('/villes', (req, res) => saveVille(req, res, null));
+router.post('/villes/:id', (req, res, next) => {
+  const row = db.prepare('SELECT * FROM villes WHERE id = ?').get(Number(req.params.id));
+  if (!row) return next();
+  saveVille(req, res, row);
+});
+
 // ================================================================ FAQ
 const linkOptions = () => [['', 'Automatique'], ...Object.keys(chat.PAGE_HINTS).concat(['faq']).map((k) => [k, pages[k].title])];
 router.get('/faq', (req, res) => {

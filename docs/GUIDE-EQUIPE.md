@@ -15,6 +15,16 @@ dans un nouvel onglet (bandeau doré « Aperçu »), **Publier** met en ligne.
 4. **Aperçu ↗** pour relire, puis **Publier**.
 5. Pour l'enlever du site : ouvrir l'article → **Retirer du site** (il reste disponible dans l'espace cabinet).
 
+## Pages « Orthodontiste à … » (référencement local)
+
+Menu **Pages par ville**. Quatre pages sont proposées en brouillon : Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre, Saint-Gratien.
+
+1. Ouvrez une ville : l’encadré orange liste les **points à vérifier** (lignes de bus, arrêts, liens…). Corrigez le texte si besoin.
+2. Remplissez **« Mon point de vue »** avec vos propres mots (2-3 phrases) et le **lien de votre profil Doctolib** : c’est ce que Google valorise (expérience réelle du praticien).
+3. Videz le champ « Points à vérifier » une fois tout contrôlé, puis **Aperçu**, puis **Publier**.
+
+Gardez chaque page **différente** (sujet principal, FAQ, accès) : des pages copiées-collées d’une ville à l’autre sont ignorées, voire pénalisées par Google. La page publiée apparaît automatiquement dans le pied de page et dans le plan du site.
+
 ## Remplacer une photo
 
 1. *Textes & photos* → choisissez la page (ex. *Accueil*).

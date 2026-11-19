@@ -8,7 +8,7 @@ test('tous les boutons « Prendre rendez-vous » de l’accueil ouvrent Doctolib
   const links = page.locator('a[data-rdv]');
   expect(await links.count()).toBeGreaterThan(3);
   for (const href of await links.evaluateAll((els) => els.map((e) => e.href))) expect(href).toMatch(DOCTOLIB_RE);
-  const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator('.hero [data-rdv]').click()]);
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator('.w-hero [data-rdv]').click()]);
   await expect(popup).toHaveURL(DOCTOLIB_RE);
 });
 

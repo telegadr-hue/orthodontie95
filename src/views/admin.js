@@ -12,6 +12,7 @@ const NAV = [
   ['/admin/coordonnees', 'Coordonnées & horaires', 'coordonnees'],
   ['/admin/pages', 'Textes & photos', 'pages'],
   ['/admin/blog', 'Blog', 'blog'],
+  ['/admin/villes', 'Pages par ville', 'villes'],
   ['/admin/faq', 'FAQ & bulle Q', 'faq'],
   ['/admin/conversations', 'Conversations de Q', 'conversations'],
   ['/admin/assistant', 'Réglages de Q', 'assistant'],

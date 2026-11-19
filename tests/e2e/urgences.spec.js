@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test('page Urgences & conseils : accès, niveaux, filtre par appareil', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.start-list').getByRole('link', { name: /Mon appareil est décollé/ }).click();
+  await page.locator('.site-footer').getByRole('link', { name: 'Urgences & conseils' }).click();
   await expect(page).toHaveURL(/urgences-appareil-orthodontique/);
   await expect(page.locator('.urg-alert')).toContainText('15');
   const items = page.locator('details.urg-item');
