@@ -10,7 +10,8 @@ const { pages } = require('./content');
 
 const SEED_DIR = path.join(__dirname, '..', 'seed', 'images');
 
-const DOCTOLIB = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true';
+const DOCTOLIB_OLD = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true';
+const DOCTOLIB = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking/motives?specialityId=270&telehealth=false&placeId=practice-93427&source=profile';
 
 // Horaires confirmés par le cabinet (novembre 2026)
 const CONFIRMED_HOURS = [
@@ -102,7 +103,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 12;
+const DATA_VERSION = 13;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -363,12 +364,23 @@ function migrateV12() {
   console.log(`[seed] Données mises à jour (version 12 : Angel Aligner, ${n} contenu(s)).`);
 }
 
+/** v13 — bouton Doctolib : directement sur le choix du motif (spécialité Orthodontiste déjà sélectionnée). */
+function migrateV13() {
+  const version = getSetting('data_version', 1);
+  if (version >= 13 || !getSetting('practice')) return;
+  const p = getSetting('practice');
+  if (p.doctolibUrl === DOCTOLIB_OLD) setSetting('practice', { ...p, doctolibUrl: DOCTOLIB }, 'mise à jour');
+  setSetting('data_version', 13, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 13 : lien Doctolib vers le choix du motif).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
   migrateV10();
   migrateV11();
   migrateV12();
+  migrateV13();
   await migrateV4();
   migrateV5();
   migrateV6();

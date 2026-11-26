@@ -43,6 +43,7 @@ Redirections 301 déjà en place : `/faq`, `/index.html`, `/index.php`, `/accuei
 
 - Doctolib (maquette) : `…/cabinet-medical/montmorency/cabinet-d-orthodontie-des-docteurs-narcissa-telegat-et-jerome-wanono/booking?profile_skipped=true`
   → **redirige aujourd'hui vers** `…/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true` (lien utilisé, à confirmer).
+  → **depuis la v13** : `…/booking/motives?specialityId=270&telehealth=false&placeId=practice-93427&source=profile` (spécialité Orthodontiste déjà choisie : le patient arrive sur le choix du motif, enfant / adulte…).
 - YouTube : `https://www.youtube.com/@jeromew9038`. Sept vidéos d'orthodontie reprises, chacune placée sur la page où elle répond à une question (les trois vidéos audio « Air Tight / Zanden / JBL » de la chaîne ne sont pas reprises).
 - Google Maps : 48.977373, 2.313908. E-mail : orthoradio1@gmail.com. Téléphone : 01 34 12 53 47.
 - Le bouton « Obtenir mon devis personnalisé » de la page Honoraires pointait par erreur vers YouTube : remplacé par le rendez-vous Doctolib.
