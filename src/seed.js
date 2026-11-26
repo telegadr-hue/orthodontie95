@@ -64,7 +64,7 @@ const faqSeed = [
   ['Enfants', 'Mon enfant aura-t-il forcément un appareil ?', 'Non. Consulter tôt ne signifie pas repartir avec un appareil : c’est d’abord un bilan de croissance. Dans la grande majorité des cas, on se revoit simplement pour un contrôle.', 0],
   ['Enfants', 'Qu’est-ce qu’un disjoncteur maxillaire ?', 'C’est un appareil qui élargit un palais trop étroit, par exemple en cas d’articulé croisé. Il est le plus efficace vers 7 à 9 ans, quand la suture du palais n’est pas encore soudée. Au cabinet, il est conçu sur mesure à partir d’une empreinte numérique.', 0],
   ['Tarifs & remboursements', 'Les traitements sont-ils remboursés ?', 'Avant 16 ans, les traitements sont pris en charge en partie par l’Assurance maladie, sur accord préalable. Après 16 ans, ils ne sont pas remboursés par l’Assurance maladie, mais de nombreuses mutuelles proposent un forfait. Un devis détaillé vous est remis pour votre mutuelle.', 1],
-  ['Tarifs & remboursements', 'Quels sont les tarifs des traitements ?', 'À titre indicatif : semestre de traitement enfant à partir de 750 €, semestre adulte à partir de 950 €, traitement Invisalign complet de 3 500 € à 6 500 € selon la complexité, contention à partir de 350 €. Un devis personnalisé est remis après le bilan.', 1],
+  ['Tarifs & remboursements', 'Quels sont les tarifs des traitements ?', 'À titre indicatif : semestre de traitement enfant à partir de 750 €, semestre adulte à partir de 950 €, traitement complet par aligneurs Invisalign ou Angel Aligner de 3 500 € à 6 500 € selon la complexité, contention à partir de 350 €. Un devis personnalisé est remis après le bilan.', 1],
   ['Traitements', 'Quels traitements propose le cabinet ?', 'Le cabinet pratique exclusivement l’orthodontie, pour les enfants, les adolescents et les adultes : bagues métal ou céramique, aligneurs transparents Invisalign et Angel Aligner, traitements précoces dont le disjoncteur maxillaire, gouttières de libération occlusale pour le bruxisme, et contention. Une collaboration avec un kinésithérapeute maxillo-facial est possible.', 0],
   ['Traitements', 'Bagues ou aligneurs : quelle différence ?', 'Les bagues (métal ou céramique) sont collées sur les dents et permettent un contrôle très précis, y compris dans les cas complexes ou avec extractions. Les aligneurs sont des gouttières transparentes amovibles, plus discrètes, à porter environ 22 heures par jour. Le choix se fait après le bilan, selon votre situation.', 0],
   ['Traitements', 'Combien de temps faut-il porter des aligneurs ?', 'Chaque jeu d’aligneurs se porte environ 22 heures sur 24, pendant deux semaines. Un contrôle a lieu toutes les 6 à 8 semaines, et le traitement dure généralement 8 à 15 mois selon la complexité.', 0],
@@ -102,7 +102,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 11;
+const DATA_VERSION = 12;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -344,11 +344,31 @@ function migrateV11() {
   console.log('[seed] Données mises à jour (version 11 : accueil au format de la maquette).');
 }
 
+/** v12 — Angel Aligner cité à côté de chaque mention d'Invisalign (textes par défaut seulement). */
+function migrateV12() {
+  const version = getSetting('data_version', 1);
+  if (version >= 12 || !getSetting('seeded_collections')) return;
+  const pairs = require('./migrations-v12');
+  let n = 0;
+  for (const [table, id] of [['blocks', 'key'], ['faq', 'id'], ['posts', 'id'], ['villes', 'id']]) {
+    for (const col of ['published', 'draft']) {
+      for (const row of db.prepare(`SELECT ${id} k, ${col} v FROM ${table} WHERE ${col} LIKE '%Invisalign%'`).all()) {
+        let v = row.v;
+        for (const [a, b] of pairs) if (!v.includes(b)) v = v.split(a).join(b);
+        if (v !== row.v) { db.prepare(`UPDATE ${table} SET ${col} = ? WHERE ${id} = ?`).run(v, row.k); n++; }
+      }
+    }
+  }
+  setSetting('data_version', 12, 'mise à jour');
+  console.log(`[seed] Données mises à jour (version 12 : Angel Aligner, ${n} contenu(s)).`);
+}
+
 async function seed() {
   migrate();
   migrateV9();
   migrateV10();
   migrateV11();
+  migrateV12();
   await migrateV4();
   migrateV5();
   migrateV6();

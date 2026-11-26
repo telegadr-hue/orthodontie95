@@ -72,6 +72,16 @@
     document.documentElement.classList.add('js');
   }
 
+  // ---------------------------------------------------------------- Barre mobile : pas de doublon avec le bouton Doctolib du haut de page
+  var bar = $('[data-mobile-bar]');
+  var heroRdv = $('main [data-rdv]');
+  if (bar && heroRdv && 'IntersectionObserver' in window && heroRdv.getBoundingClientRect().top < window.innerHeight) {
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle('is-compact', entries[0].isIntersecting);
+    }).observe(heroRdv);
+    bar.classList.add('is-compact');
+  }
+
   // ---------------------------------------------------------------- En-tête
   var header = $('[data-header]');
   var onScroll = function () { if (header) header.classList.toggle('is-scrolled', window.scrollY > 8); };

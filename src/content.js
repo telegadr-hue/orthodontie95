@@ -37,7 +37,7 @@ const pages = {
         ['100', '%', 'cabinet numérique'],
       ]),
       band: ROWS('Bandeau bleu marine (4 repères)', ['Titre', 'Sous-titre'], [
-        ['Invisalign®', 'Diamond Provider'],
+        ['Invisalign® & Angel', 'Diamond Provider Invisalign®'],
         ['iTero 5D · MEDIT', 'Scanners intra-oraux'],
         ['ISO 9001', 'Stérilisation Getinge et W&H'],
         ['Doctolib', 'Réservation 24 h/24'],
@@ -108,7 +108,7 @@ const pages = {
       avis_title: T('Titre avis', 'Ce que disent *nos patients*.'),
       avis_note: T('Note des avis', '4,9 / 5 — Avis vérifiés'),
       avis_quote: A('Avis principal', 'Une équipe d’une grande rigueur clinique, à l’écoute, et un cabinet impeccable. Trois ans après le retrait des bagues, le résultat tient parfaitement. Je recommande sans la moindre réserve.'),
-      avis_author: T('Auteur de l’avis principal', 'Patiente — adulte 38 ans · traitement Invisalign'),
+      avis_author: T('Auteur de l’avis principal', 'Patiente — adulte 38 ans · traitement Invisalign® / Angel Aligner'),
       avis_quote_2: A('Second avis (court)', 'Une équipe humaine, attentionnée : on se sent comme à la maison.'),
       avis_author_2: T('Auteur du second avis', 'Avis patient'),
       contact_kicker: T('Accroche bloc final', 'Premier rendez-vous'),
@@ -163,7 +163,7 @@ const pages = {
     title: 'Traitements',
     nav: 'Traitements',
     seo: {
-      title: 'Traitements orthodontiques à Montmorency | Bagues, Invisalign, enfant',
+      title: 'Traitements orthodontiques à Montmorency | Bagues, Invisalign, Angel, enfant',
       description: "Orthodontie de l'enfant, de l'adolescent et de l'adulte à Montmorency : bagues métal ou céramique, Invisalign et Angel Aligner, disjoncteur, contention.",
     },
     sections: {
@@ -171,7 +171,7 @@ const pages = {
       hero_title: T('Titre', 'Un sourire harmonieux, *à tout âge*.'),
       hero_lead: A('Introduction', "Du premier dépistage chez l'enfant aux solutions discrètes pour l'adulte, chaque traitement est choisi après un bilan complet, selon votre situation et votre mode de vie."),
       cards: ROWS('Cartes des traitements (photo associée ci-dessous, dans l’ordre)', ['Titre', 'Texte', 'Points clés (séparés par « ; »)', 'Durée', 'Lien (optionnel)'], [
-        ['Invisalign® — Aligneurs invisibles', 'L’alternative esthétique et amovible pour aligner vos dents sans bagues.', 'Quasi invisible ; Amovible pour manger ; Confort optimal ; Visites espacées', '6 à 18 mois', '/invisalign-aligneurs-invisibles-montmorency'],
+        ['Invisalign® & Angel Aligner — Aligneurs invisibles', 'L’alternative esthétique et amovible pour aligner vos dents sans bagues.', 'Quasi invisible ; Amovible pour manger ; Confort optimal ; Visites espacées', '6 à 18 mois', '/invisalign-aligneurs-invisibles-montmorency'],
         ['Orthodontie enfant & adolescent', 'Dépistage précoce dès 6 ans et traitements adaptés à la croissance.', 'Bilan proposé dès 6 ans ; Appareils interceptifs ; Multi-attaches modernes ; Suivi ludique', '12 à 24 mois', '/orthodontie-enfant-traitement-precoce-montmorency'],
         ['Orthodontie adulte', 'Solutions discrètes pour retrouver un sourire harmonieux à tout âge.', 'Aligneurs ou céramique ; Préparation à la prothèse ; Pré-implantaire ; Approche douce', '9 à 24 mois', ''],
         ['Orthodontie linguale', 'Bagues fixées sur la face interne des dents, totalement invisibles.', '100 % invisible ; Sur mesure ; Haute précision ; Adultes & ados', '12 à 24 mois', ''],
@@ -277,7 +277,7 @@ const pages = {
     sections: {
       title: T('Titre', 'Aligneurs transparents *Invisalign® & Angel Aligner*.'),
       lead: A('Introduction', "Des gouttières transparentes sur mesure pour aligner les dents de façon quasi invisible, planifiées par un orthodontiste exclusif."),
-      facts: A('En bref', 'Cabinet : Invisalign® Diamond Provider\nPort : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
+      facts: A('En bref', 'Cabinet : Invisalign® Diamond Provider · Angel Aligner\nPort : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
       image: I('Photo', 'aligneurs', 'Aligneurs transparents'),
       body: R('Texte de la page', `<p>Les aligneurs transparents, comme Invisalign® et Angel Aligner, corrigent l'alignement des dents de façon quasi invisible. Au cabinet, chaque traitement est planifié sur mesure à partir de votre empreinte 3D.</p>
 <h2>Les avantages d'une solution amovible</h2>
@@ -418,7 +418,7 @@ const pages = {
     nav: 'Honoraires',
     seo: {
       title: 'Honoraires et remboursements | Orthodontiste Montmorency (95)',
-      description: "Tarifs indicatifs du cabinet d'orthodontie de Montmorency : consultation, bilan, semestres de traitement enfant et adulte, Invisalign, contention. Devis remis à chaque patient.",
+      description: "Tarifs indicatifs du cabinet d'orthodontie de Montmorency : consultation, bilan, semestres de traitement enfant et adulte, Invisalign et Angel Aligner, contention. Devis remis à chaque patient.",
     },
     sections: {
       hero_kicker: T('Accroche', 'Honoraires'),
@@ -429,7 +429,7 @@ const pages = {
         ['Bilan orthodontique complet', 'Empreintes 3D, radiographies, plan de traitement', '180 €'],
         ['Semestre de traitement — enfant', 'Pris en charge par l’Assurance maladie avant 16 ans', 'à partir de 750 €'],
         ['Semestre de traitement — adulte', 'Non remboursé par l’Assurance maladie', 'à partir de 950 €'],
-        ['Invisalign® — traitement complet', 'Selon la complexité', '3 500 € à 6 500 €'],
+        ['Invisalign® / Angel Aligner — traitement complet', 'Selon la complexité', '3 500 € à 6 500 €'],
         ['Contention', 'Fil collé ou gouttière', 'à partir de 350 €'],
       ]),
       remboursement_title: T('Titre remboursements', 'Ce qui est remboursé'),
@@ -443,7 +443,7 @@ const pages = {
     nav: 'Avant / après',
     seo: {
       title: 'Avant / après : résultats d’orthodontie | Cabinet de Montmorency',
-      description: "Cas réels traités au cabinet d'orthodontie de Montmorency, avec l'accord des patients : alignement, Invisalign, correction du sourire.",
+      description: "Cas réels traités au cabinet d'orthodontie de Montmorency, avec l'accord des patients : alignement, Invisalign et Angel Aligner, correction du sourire.",
     },
     sections: {
       hero_kicker: T('Accroche', 'Avant / après'),
