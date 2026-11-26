@@ -31,10 +31,10 @@ module.exports = [
   {
     slug: 'invisalign-ou-bagues-comment-choisir',
     cover: ['aligneurs', 'Aligneurs transparents'],
-    title: 'Invisalign ou bagues : comment choisir ?',
+    title: 'Invisalign, Angel ou bagues : comment choisir ?',
     excerpt: 'Discrétion, confort, efficacité : aligneurs transparents et bagues ont chacun leurs atouts. Le bon choix dépend avant tout du diagnostic.',
-    seo_title: 'Invisalign ou bagues : comment choisir ? | Orthodontiste Montmorency',
-    seo_description: 'Aligneurs Invisalign ou bagues orthodontiques : avantages, limites et cas où les bagues restent recommandées, par les orthodontistes de Montmorency.',
+    seo_title: 'Invisalign, Angel ou bagues : comment choisir ? | Orthodontiste Montmorency',
+    seo_description: 'Aligneurs Invisalign, Angel Aligner ou bagues orthodontiques : avantages, limites et cas où les bagues restent recommandées, par les orthodontistes de Montmorency.',
     body: A(`
 <p>Aligneurs transparents ou bagues ? Les deux techniques permettent d'obtenir de très beaux résultats. Le choix ne se fait pas sur catalogue, mais après un diagnostic complet.</p>
 <h2>Les atouts des aligneurs</h2>
