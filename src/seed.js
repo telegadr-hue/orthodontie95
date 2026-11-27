@@ -86,11 +86,18 @@ const videoSeed = [
   ['EW-eoMv7Tvc', 'Diastème et supraclusion', 'Dents écartées, recouvrement trop important : comment les corriger ?', 'Deux situations fréquentes expliquées en images.', 'traitements', 70],
 ];
 
+/** Cas ajoutés en v15 (visages : yeux masqués). */
+const NEW_CASES = [
+  { img: 'cas5', title: 'Adulte · alignement du sourire', text: 'Encombrement et dents décalées corrigés chez l’adulte : un sourire aligné et harmonieux.', active: 1 },
+  { img: 'cas6', title: 'Adolescent · fermeture du diastème', text: 'Espace entre les incisives refermé et sourire harmonisé à l’adolescence.', active: 1 },
+];
+
 const caseSeed = [
   { img: 'cas1', title: 'Alignement complet', text: 'Encombrement des dents corrigé par un traitement orthodontique complet.', active: 1 },
   { img: 'cas2', title: 'Correction du sourire', text: 'Harmonisation de l’alignement et du sourire.', active: 1 },
   { img: 'cas4', title: 'Harmonisation', text: 'Fermeture des espaces et alignement des incisives.', active: 1 },
   { img: 'cas3', suffix: '-floute', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
+  ...NEW_CASES,
 ];
 
 async function seedImage(name, alt, map) {
@@ -103,7 +110,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 13;
+const DATA_VERSION = 15;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -374,6 +381,52 @@ function migrateV13() {
   console.log('[seed] Données mises à jour (version 13 : lien Doctolib vers le choix du motif).');
 }
 
+/** v14 — accueil : « depuis 23 ans » dans le titre, chiffre 23 ans (textes par défaut seulement). */
+function migrateV14() {
+  const version = getSetting('data_version', 1);
+  if (version >= 14 || !getSetting('seeded_collections')) return;
+  const OLD = {
+    hero_title: 'Au service de votre sourire *et bien plus encore.*',
+    hero_lead: "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise.",
+    hero_stats: [['25', 'ans', 'd’expérience'], ['2', '', 'praticiens exclusifs'], ['100', '%', 'cabinet numérique']],
+  };
+  for (const [field, oldValue] of Object.entries(OLD)) {
+    for (const col of ['published', 'draft']) {
+      const row = db.prepare(`SELECT ${col} v FROM blocks WHERE key = ?`).get(`accueil.${field}`);
+      if (row && row.v && row.v === S(oldValue)) db.prepare(`UPDATE blocks SET ${col} = ? WHERE key = ?`).run(S(pages.accueil.sections[field].default), `accueil.${field}`);
+    }
+  }
+  setSetting('data_version', 14, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 14 : accueil, 23 ans d’expérience).');
+}
+
+/** v15 — nouvelles photos (bruxisme, contention) si non modifiées, et deux nouveaux cas avant/après. */
+async function migrateV15() {
+  const version = getSetting('data_version', 1);
+  if (version >= 15 || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  const swaps = [['bruxisme.image', 'aligneurs'], ['traitements.card_image_6', 'traitement-bagues-sourire']];
+  for (const [key, oldName] of swaps) {
+    const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
+    const cur = row && JSON.parse(row.published || 'null');
+    if (!cur || (map[oldName] && cur.id !== map[oldName])) continue;
+    const [pg, field] = key.split('.');
+    const def = pages[pg].sections[field];
+    const id = await seedImage(def.seedImage, def.alt, map);
+    if (id) db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S({ id, alt: def.alt }), 'mise à jour', key);
+  }
+  const titles = new Set(db.prepare('SELECT published FROM cases').all().map((r) => (JSON.parse(r.published || '{}') || {}).title));
+  let sort = db.prepare('SELECT COALESCE(MAX(sort), 0) m FROM cases').get().m;
+  for (const c of NEW_CASES) {
+    if (titles.has(c.title)) continue;
+    const before = await seedImage(`${c.img}-avant`, `${c.title} — avant traitement`, map);
+    const after = await seedImage(`${c.img}-apres`, `${c.title} — après traitement`, map);
+    db.prepare('INSERT INTO cases (sort, active, published, updated_at, updated_by) VALUES (?,?,?,datetime(\'now\'),?)').run(sort += 10, c.active, S({ title: c.title, text: c.text, before, after }), 'mise à jour');
+  }
+  setSetting('data_version', 15, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 15 : photos bruxisme et contention, deux cas avant/après).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
@@ -381,6 +434,8 @@ async function seed() {
   migrateV11();
   migrateV12();
   migrateV13();
+  migrateV14();
+  await migrateV15();
   await migrateV4();
   migrateV5();
   migrateV6();

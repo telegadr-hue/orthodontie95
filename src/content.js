@@ -25,14 +25,14 @@ const pages = {
     },
     sections: {
       // --- Hero
-      hero_title: T('Titre principal', 'Au service de votre sourire *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
-      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
+      hero_title: T('Titre principal', 'Au service de votre sourire depuis 23 ans, *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
+      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
       hero_image: I('Photo principale', 'bureau-consultation', 'Bureau de consultation du cabinet, une praticienne échange avec une patiente'),
       hero_background: I('Photo de fond (floutée)', 'salle-soins', 'Salle de soins du cabinet'),
       hero_badge: T('Pastille sur la photo', 'RDV Doctolib disponible'),
       hero_card: T('Encadré sur la photo', '+ de 10 000 sourires accompagnés depuis 2004'),
       hero_stats: ROWS('Chiffres sous le titre', ['Chiffre', 'Unité (en doré)', 'Libellé'], [
-        ['25', 'ans', 'd’expérience'],
+        ['23', 'ans', 'd’expérience'],
         ['2', '', 'praticiens exclusifs'],
         ['100', '%', 'cabinet numérique'],
       ]),
@@ -183,7 +183,7 @@ const pages = {
       card_image_3: I('Carte 3 — photo', 'traitement-bagues-sourire', 'Sourire avec bagues'),
       card_image_4: I('Carte 4 — photo', 'traitement-linguale', 'Bagues linguales vues au miroir'),
       card_image_5: I('Carte 5 — photo', 'traitement-ceramique', 'Sourire avec bagues céramiques'),
-      card_image_6: I('Carte 6 — photo', 'traitement-bagues-sourire', 'Sourire, phase de contention'),
+      card_image_6: I('Carte 6 — photo', 'contention-fil', 'Fil de contention collé derrière les dents du bas'),
       options: ROWS('Tableau des techniques', ['Technique', 'Pour qui', 'Durée indicative', 'En bref'], [
         ['Bagues métal ou céramique (multi-attaches)', 'Enfants, ados, adultes', '12 à 24 mois', 'La référence : contrôle précis de chaque dent. La céramique est plus discrète.'],
         ['Invisalign® & Angel Aligner', 'Ados, adultes', '6 à 18 mois', 'Gouttières transparentes amovibles, conçues à partir de votre empreinte 3D.'],
@@ -368,7 +368,7 @@ const pages = {
       title: T('Titre', 'Bruxisme & *gouttière de libération occlusale*.'),
       lead: A('Introduction', 'Vous serrez ou grincez des dents ? Une gouttière sur mesure protège vos dents et soulage la mâchoire.'),
       facts: A('En bref', 'Port : surtout la nuit\nFabrication : sur mesure, à partir d’une empreinte numérique\nObjectif : protéger l’émail et détendre les muscles', TREATMENT_FACTS_HELP),
-      image: I('Photo', 'aligneurs', 'Gouttière transparente sur mesure'),
+      image: I('Photo', 'gouttiere-bruxisme', 'Gouttière occlusale transparente sur mesure'),
       body: R('Texte de la page', `<p>Le bruxisme, c'est le fait de serrer ou de grincer des dents, le plus souvent sans s'en rendre compte, pendant le sommeil. Souvent lié au stress et à l'occlusion, il exerce des forces importantes sur les dents, les muscles et les articulations de la mâchoire.</p>
 <h2>Les signes qui doivent alerter</h2>
 <ul><li>Une usure anormale des dents, des fissures ou des éclats d'émail.</li>
