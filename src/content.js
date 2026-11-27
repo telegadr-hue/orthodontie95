@@ -25,14 +25,14 @@ const pages = {
     },
     sections: {
       // --- Hero
-      hero_title: T('Titre principal', 'Au service de votre sourire *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
-      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
+      hero_title: T('Titre principal', 'Au service de votre sourire depuis 23 ans, *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
+      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
       hero_image: I('Photo principale', 'bureau-consultation', 'Bureau de consultation du cabinet, une praticienne échange avec une patiente'),
       hero_background: I('Photo de fond (floutée)', 'salle-soins', 'Salle de soins du cabinet'),
       hero_badge: T('Pastille sur la photo', 'RDV Doctolib disponible'),
       hero_card: T('Encadré sur la photo', '+ de 10 000 sourires accompagnés depuis 2004'),
       hero_stats: ROWS('Chiffres sous le titre', ['Chiffre', 'Unité (en doré)', 'Libellé'], [
-        ['25', 'ans', 'd’expérience'],
+        ['23', 'ans', 'd’expérience'],
         ['2', '', 'praticiens exclusifs'],
         ['100', '%', 'cabinet numérique'],
       ]),

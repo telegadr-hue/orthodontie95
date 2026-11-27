@@ -134,6 +134,8 @@
       f.title = btn.getAttribute('aria-label') || 'Vidéo';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.allowFullscreen = true;
+      // YouTube refuse la lecture sans référent (erreur 153) : la page, elle, n'en envoie aucun par défaut
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
       var wrap = document.createElement('div');
       wrap.className = 'yt';
       wrap.appendChild(f);

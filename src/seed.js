@@ -103,7 +103,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 13;
+const DATA_VERSION = 14;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -374,6 +374,25 @@ function migrateV13() {
   console.log('[seed] Données mises à jour (version 13 : lien Doctolib vers le choix du motif).');
 }
 
+/** v14 — accueil : « depuis 23 ans » dans le titre, chiffre 23 ans (textes par défaut seulement). */
+function migrateV14() {
+  const version = getSetting('data_version', 1);
+  if (version >= 14 || !getSetting('seeded_collections')) return;
+  const OLD = {
+    hero_title: 'Au service de votre sourire *et bien plus encore.*',
+    hero_lead: "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise.",
+    hero_stats: [['25', 'ans', 'd’expérience'], ['2', '', 'praticiens exclusifs'], ['100', '%', 'cabinet numérique']],
+  };
+  for (const [field, oldValue] of Object.entries(OLD)) {
+    for (const col of ['published', 'draft']) {
+      const row = db.prepare(`SELECT ${col} v FROM blocks WHERE key = ?`).get(`accueil.${field}`);
+      if (row && row.v && row.v === S(oldValue)) db.prepare(`UPDATE blocks SET ${col} = ? WHERE key = ?`).run(S(pages.accueil.sections[field].default), `accueil.${field}`);
+    }
+  }
+  setSetting('data_version', 14, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 14 : accueil, 23 ans d’expérience).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
@@ -381,6 +400,7 @@ async function seed() {
   migrateV11();
   migrateV12();
   migrateV13();
+  migrateV14();
   await migrateV4();
   migrateV5();
   migrateV6();
