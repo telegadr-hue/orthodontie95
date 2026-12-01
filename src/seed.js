@@ -110,7 +110,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 15;
+const DATA_VERSION = 16;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -427,6 +427,32 @@ async function migrateV15() {
   console.log('[seed] Données mises à jour (version 15 : photos bruxisme et contention, deux cas avant/après).');
 }
 
+/** v16 — Traitements : carte « Bagues céramiques » fusionnée dans « Orthodontie adulte » (photo céramique) ; parcours : villes. */
+function migrateV16() {
+  const version = getSetting('data_version', 1);
+  if (version >= 16 || !getSetting('seeded_collections')) return;
+  const get = (key) => { const r = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key); return r ? JSON.parse(r.published || 'null') : undefined; };
+  const set = (key, v) => db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S(v), 'mise à jour', key);
+  const cards = get('traitements.cards');
+  const i = Array.isArray(cards) ? cards.findIndex((r) => r && r[0] === 'Bagues céramiques') : -1;
+  if (i >= 0) {
+    const ceramique = get(`traitements.card_image_${i + 1}`);
+    const adulte = cards.findIndex((r) => r && r[0] === 'Orthodontie adulte');
+    if (adulte >= 0) {
+      if (cards[adulte][1] === 'Solutions discrètes pour retrouver un sourire harmonieux à tout âge.') cards[adulte][1] = pages.traitements.sections.cards.default.find((r) => r[0] === 'Orthodontie adulte')[1];
+      if (ceramique) set(`traitements.card_image_${adulte + 1}`, ceramique);
+    }
+    // Les photos des cartes suivantes remontent d'un cran
+    for (let k = i + 1; k < cards.length; k++) { const v = get(`traitements.card_image_${k + 1}`); if (v !== undefined) set(`traitements.card_image_${k}`, v); }
+    cards.splice(i, 1);
+    set('traitements.cards', cards);
+  }
+  const OLD_LEAD = 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre et des environs.';
+  if (get('parcours.hero_lead') === OLD_LEAD) set('parcours.hero_lead', pages.parcours.sections.hero_lead.default);
+  setSetting('data_version', 16, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 16 : bagues métal ou céramique, villes du parcours).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
@@ -436,6 +462,7 @@ async function seed() {
   migrateV13();
   migrateV14();
   await migrateV15();
+  migrateV16();
   await migrateV4();
   migrateV5();
   migrateV6();
