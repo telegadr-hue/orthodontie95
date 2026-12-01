@@ -1191,3 +1191,8 @@ a.ville-treat-t:hover { color: var(--accent-ink); text-decoration: underline; }
 .schema { margin-top: 40px; }
 .schema img { display: block; width: 100%; height: auto; border-radius: var(--r-lg); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .schema figcaption { margin-top: 10px; font-size: .92rem; color: var(--muted); }
+
+/* Avis patients : plusieurs cartes */
+.w-reviews { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+.w-reviews .w-review { max-width: none; }
+.w-reviews .w-review blockquote { font-size: 1.12rem; }

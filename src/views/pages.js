@@ -249,7 +249,10 @@ ${c.avis_quote ? html`<section class="w-section w-testimonial"><div class="wrap"
     <div><p class="w-kicker">${c.avis_kicker}</p><h2 class="w-title">${em(c.avis_title)}</h2></div>
     <p class="w-rating"><span class="w-stars" aria-hidden="true">★★★★★</span> ${c.avis_note}</p>
   </div>
+  <div class="w-reviews">
   ${c.avis_quote_2 ? html`<figure class="w-review"><blockquote><p>« ${c.avis_quote_2} »</p></blockquote><figcaption>${c.avis_author_2}</figcaption></figure>` : ''}
+  ${rows(c.avis_list).filter((r) => r[0]).map(([q, a]) => html`<figure class="w-review"><blockquote><p>« ${q} »</p></blockquote>${a ? html`<figcaption>${a}</figcaption>` : ''}</figure>`)}
+  </div>
 </div></section>
 
 <section class="w-cta"><div class="wrap"><div class="w-cta-box">
