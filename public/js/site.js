@@ -72,6 +72,16 @@
     document.documentElement.classList.add('js');
   }
 
+  // ---------------------------------------------------------------- Barre mobile : pas de doublon avec le bouton Doctolib du haut de page
+  var bar = $('[data-mobile-bar]');
+  var heroRdv = $('main [data-rdv]');
+  if (bar && heroRdv && 'IntersectionObserver' in window && heroRdv.getBoundingClientRect().top < window.innerHeight) {
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle('is-compact', entries[0].isIntersecting);
+    }).observe(heroRdv);
+    bar.classList.add('is-compact');
+  }
+
   // ---------------------------------------------------------------- En-tête
   var header = $('[data-header]');
   var onScroll = function () { if (header) header.classList.toggle('is-scrolled', window.scrollY > 8); };
@@ -124,6 +134,8 @@
       f.title = btn.getAttribute('aria-label') || 'Vidéo';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.allowFullscreen = true;
+      // YouTube refuse la lecture sans référent (erreur 153) : la page, elle, n'en envoie aucun par défaut
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
       var wrap = document.createElement('div');
       wrap.className = 'yt';
       wrap.appendChild(f);
@@ -173,14 +185,14 @@
     var reset = $('[data-q-reset]'); if (reset) reset.hidden = !convo.items.length;
   }
 
-  function openChat(from) {
+  function openChat(from, quiet) {
     if (!panel) return;
     if (menu && menu.classList.contains('is-open')) setMenu(false);
     lastOpener = from || null;
     panel.hidden = false;
     if (log) log.scrollTop = log.scrollHeight; // affiche directement le dernier message
     openers.forEach(function (o) { o.setAttribute('aria-expanded', 'true'); });
-    setTimeout(function () { input && input.focus({ preventScroll: true }); }, 30);
+    if (!quiet) setTimeout(function () { input && input.focus({ preventScroll: true }); }, 30);
   }
   function closeChat(restoreFocus) {
     panel.hidden = true;
@@ -192,6 +204,15 @@
   });
   var closeBtn = $('[data-q-close]');
   if (closeBtn) closeBtn.addEventListener('click', function () { closeChat(true); });
+
+  // Ouverture automatique à l'arrivée sur le site, une fois par onglet : si le visiteur la ferme, elle ne se rouvre plus.
+  // Sans prendre le focus (pas de clavier qui surgit sur mobile). Pas pour les navigateurs automatisés, sauf ?bulle=1 (tests).
+  (function () {
+    var forced = /[?&]bulle=1\b/.test(window.location.search);
+    if (!panel || (navigator.webdriver && !forced)) return;
+    try { if (sessionStorage.getItem('q-auto') && !forced) return; sessionStorage.setItem('q-auto', '1'); } catch (e) { return; }
+    setTimeout(function () { if (panel.hidden) openChat(null, true); }, 1200);
+  })();
 
   // Filet de sécurité : aucune balise technique ([[…]]) ne s'affiche, y compris dans une conversation déjà enregistrée
   function clean(text) { return String(text || '').replace(/\[\[[^\]]*\]\]/g, '').replace(/\[(?:FAQ|OFFICIELLE|PAGE|CHOIX)[^\]]*\]/gi, '').replace(/[ \t]{2,}/g, ' ').trim(); }

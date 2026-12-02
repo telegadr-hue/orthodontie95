@@ -25,19 +25,19 @@ const pages = {
     },
     sections: {
       // --- Hero
-      hero_title: T('Titre principal', 'Au service de votre sourire *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
-      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
+      hero_title: T('Titre principal', 'Au service de votre sourire depuis 23 ans, *et bien plus encore.*', 'Les mots entre *astérisques* s’affichent en italique doré, sur une nouvelle ligne.'),
+      hero_lead: A('Texte d’introduction', "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise."),
       hero_image: I('Photo principale', 'bureau-consultation', 'Bureau de consultation du cabinet, une praticienne échange avec une patiente'),
       hero_background: I('Photo de fond (floutée)', 'salle-soins', 'Salle de soins du cabinet'),
       hero_badge: T('Pastille sur la photo', 'RDV Doctolib disponible'),
       hero_card: T('Encadré sur la photo', '+ de 10 000 sourires accompagnés depuis 2004'),
       hero_stats: ROWS('Chiffres sous le titre', ['Chiffre', 'Unité (en doré)', 'Libellé'], [
-        ['25', 'ans', 'd’expérience'],
+        ['23', 'ans', 'd’expérience'],
         ['2', '', 'praticiens exclusifs'],
         ['100', '%', 'cabinet numérique'],
       ]),
       band: ROWS('Bandeau bleu marine (4 repères)', ['Titre', 'Sous-titre'], [
-        ['Invisalign®', 'Diamond Provider'],
+        ['Invisalign® & Angel', 'Diamond Provider Invisalign®'],
         ['iTero 5D · MEDIT', 'Scanners intra-oraux'],
         ['ISO 9001', 'Stérilisation Getinge et W&H'],
         ['Doctolib', 'Réservation 24 h/24'],
@@ -108,9 +108,14 @@ const pages = {
       avis_title: T('Titre avis', 'Ce que disent *nos patients*.'),
       avis_note: T('Note des avis', '4,9 / 5 — Avis vérifiés'),
       avis_quote: A('Avis principal', 'Une équipe d’une grande rigueur clinique, à l’écoute, et un cabinet impeccable. Trois ans après le retrait des bagues, le résultat tient parfaitement. Je recommande sans la moindre réserve.'),
-      avis_author: T('Auteur de l’avis principal', 'Patiente — adulte 38 ans · traitement Invisalign'),
+      avis_author: T('Auteur de l’avis principal', 'Patiente — adulte 38 ans · traitement Invisalign® / Angel Aligner'),
       avis_quote_2: A('Second avis (court)', 'Une équipe humaine, attentionnée : on se sent comme à la maison.'),
       avis_author_2: T('Auteur du second avis', 'Avis patient'),
+      avis_list: ROWS('Autres avis patients', ['Avis', 'Auteur'], [
+        ['Un travail et résultat exceptionnels pour ma fille ! M. Wanono est extrêmement pédagogue, sympathique et prend le temps de bien tout expliquer et responsabiliser l’enfant.', 'Parent d’une patiente'],
+        ['Je recommande ce cabinet d’orthodontie. J’ai été suivie par Mme Telegat et son assistante Jasmine pendant 18 mois suite à la pose de bagues (femme adulte de 49 ans). Le suivi est sérieux et très professionnel. On ressent immédiatement l’expérience et l’expertise pendant toute la prise en charge.', 'Patiente adulte, 49 ans · bagues'],
+        ['Suivi durant l’enfance pendant plusieurs années, après 10 ans d’arrêt du traitement mes dents sont toujours impeccables. Professionnel compétent et très agréable. Je recommande à 100 % le Dr Wanono.', 'Ancien patient'],
+      ], null, { long: [0] }),
       contact_kicker: T('Accroche bloc final', 'Premier rendez-vous'),
       contact_title: T('Titre bloc final', 'Prêt(e) à transformer *votre sourire* ?'),
       contact_text: A('Texte bloc final', 'Réservez votre consultation directement en ligne, ou contactez le secrétariat pour échanger sur votre projet.'),
@@ -163,7 +168,7 @@ const pages = {
     title: 'Traitements',
     nav: 'Traitements',
     seo: {
-      title: 'Traitements orthodontiques à Montmorency | Bagues, Invisalign, enfant',
+      title: 'Traitements orthodontiques à Montmorency | Bagues, Invisalign, Angel, enfant',
       description: "Orthodontie de l'enfant, de l'adolescent et de l'adulte à Montmorency : bagues métal ou céramique, Invisalign et Angel Aligner, disjoncteur, contention.",
     },
     sections: {
@@ -171,19 +176,17 @@ const pages = {
       hero_title: T('Titre', 'Un sourire harmonieux, *à tout âge*.'),
       hero_lead: A('Introduction', "Du premier dépistage chez l'enfant aux solutions discrètes pour l'adulte, chaque traitement est choisi après un bilan complet, selon votre situation et votre mode de vie."),
       cards: ROWS('Cartes des traitements (photo associée ci-dessous, dans l’ordre)', ['Titre', 'Texte', 'Points clés (séparés par « ; »)', 'Durée', 'Lien (optionnel)'], [
-        ['Invisalign® — Aligneurs invisibles', 'L’alternative esthétique et amovible pour aligner vos dents sans bagues.', 'Quasi invisible ; Amovible pour manger ; Confort optimal ; Visites espacées', '6 à 18 mois', '/invisalign-aligneurs-invisibles-montmorency'],
+        ['Invisalign® & Angel Aligner — Aligneurs invisibles', 'L’alternative esthétique et amovible pour aligner vos dents sans bagues.', 'Quasi invisible ; Amovible pour manger ; Confort optimal ; Visites espacées', '6 à 18 mois', '/invisalign-aligneurs-invisibles-montmorency'],
         ['Orthodontie enfant & adolescent', 'Dépistage précoce dès 6 ans et traitements adaptés à la croissance.', 'Bilan proposé dès 6 ans ; Appareils interceptifs ; Multi-attaches modernes ; Suivi ludique', '12 à 24 mois', '/orthodontie-enfant-traitement-precoce-montmorency'],
-        ['Orthodontie adulte', 'Solutions discrètes pour retrouver un sourire harmonieux à tout âge.', 'Aligneurs ou céramique ; Préparation à la prothèse ; Pré-implantaire ; Approche douce', '9 à 24 mois', ''],
+        ['Orthodontie adulte', 'Bagues métal ou céramique, aligneurs : des solutions discrètes pour retrouver un sourire harmonieux à tout âge.', 'Aligneurs ou céramique ; Préparation à la prothèse ; Pré-implantaire ; Approche douce', '9 à 24 mois', ''],
         ['Orthodontie linguale', 'Bagues fixées sur la face interne des dents, totalement invisibles.', '100 % invisible ; Sur mesure ; Haute précision ; Adultes & ados', '12 à 24 mois', ''],
-        ['Bagues céramiques', 'Multi-attaches transparentes pour une discrétion accrue.', 'Esthétique ; Robuste ; Économique ; Prouvé cliniquement', '12 à 20 mois', ''],
         ['Contention & maintien', 'Stabilisation des résultats à long terme après traitement actif.', 'Fil collé invisible ; Gouttière nocturne ; Suivi annuel', 'Permanent', ''],
       ], null, { long: [1, 2] }),
       card_image_1: I('Carte 1 — photo', 'traitement-aligneur-main', 'Aligneur transparent tenu entre les doigts'),
       card_image_2: I('Carte 2 — photo', 'specialite-enfant', 'Jeune fille souriante avec des bagues'),
-      card_image_3: I('Carte 3 — photo', 'traitement-bagues-sourire', 'Sourire avec bagues'),
+      card_image_3: I('Carte 3 — photo', 'traitement-ceramique', 'Sourire avec bagues céramiques'),
       card_image_4: I('Carte 4 — photo', 'traitement-linguale', 'Bagues linguales vues au miroir'),
-      card_image_5: I('Carte 5 — photo', 'traitement-ceramique', 'Sourire avec bagues céramiques'),
-      card_image_6: I('Carte 6 — photo', 'traitement-bagues-sourire', 'Sourire, phase de contention'),
+      card_image_5: I('Carte 5 — photo', 'contention-fil', 'Fil de contention collé derrière les dents du bas'),
       options: ROWS('Tableau des techniques', ['Technique', 'Pour qui', 'Durée indicative', 'En bref'], [
         ['Bagues métal ou céramique (multi-attaches)', 'Enfants, ados, adultes', '12 à 24 mois', 'La référence : contrôle précis de chaque dent. La céramique est plus discrète.'],
         ['Invisalign® & Angel Aligner', 'Ados, adultes', '6 à 18 mois', 'Gouttières transparentes amovibles, conçues à partir de votre empreinte 3D.'],
@@ -277,7 +280,7 @@ const pages = {
     sections: {
       title: T('Titre', 'Aligneurs transparents *Invisalign® & Angel Aligner*.'),
       lead: A('Introduction', "Des gouttières transparentes sur mesure pour aligner les dents de façon quasi invisible, planifiées par un orthodontiste exclusif."),
-      facts: A('En bref', 'Cabinet : Invisalign® Diamond Provider\nPort : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
+      facts: A('En bref', 'Cabinet : Invisalign® Diamond Provider · Angel Aligner\nPort : environ 22 h sur 24\nChangement de gouttières : toutes les 2 semaines\nContrôles : toutes les 6 à 8 semaines\nDurée : 8 à 15 mois en général', TREATMENT_FACTS_HELP),
       image: I('Photo', 'aligneurs', 'Aligneurs transparents'),
       body: R('Texte de la page', `<p>Les aligneurs transparents, comme Invisalign® et Angel Aligner, corrigent l'alignement des dents de façon quasi invisible. Au cabinet, chaque traitement est planifié sur mesure à partir de votre empreinte 3D.</p>
 <h2>Les avantages d'une solution amovible</h2>
@@ -368,7 +371,7 @@ const pages = {
       title: T('Titre', 'Bruxisme & *gouttière de libération occlusale*.'),
       lead: A('Introduction', 'Vous serrez ou grincez des dents ? Une gouttière sur mesure protège vos dents et soulage la mâchoire.'),
       facts: A('En bref', 'Port : surtout la nuit\nFabrication : sur mesure, à partir d’une empreinte numérique\nObjectif : protéger l’émail et détendre les muscles', TREATMENT_FACTS_HELP),
-      image: I('Photo', 'aligneurs', 'Gouttière transparente sur mesure'),
+      image: I('Photo', 'gouttiere-bruxisme', 'Gouttière occlusale transparente sur mesure'),
       body: R('Texte de la page', `<p>Le bruxisme, c'est le fait de serrer ou de grincer des dents, le plus souvent sans s'en rendre compte, pendant le sommeil. Souvent lié au stress et à l'occlusion, il exerce des forces importantes sur les dents, les muscles et les articulations de la mâchoire.</p>
 <h2>Les signes qui doivent alerter</h2>
 <ul><li>Une usure anormale des dents, des fissures ou des éclats d'émail.</li>
@@ -395,7 +398,7 @@ const pages = {
     sections: {
       hero_kicker: T('Accroche', 'Parcours de soins'),
       hero_title: T('Titre', 'Votre première consultation, *et la suite*.'),
-      hero_lead: A('Introduction', 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre et des environs.'),
+      hero_lead: A('Introduction', 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre, Domont, Saint-Brice-sous-Forêt et des environs. Notre expertise est au service des patients de toute l’Île-de-France et de province.'),
       prepare_title: T('Titre « Préparer votre venue »', 'Préparer votre venue'),
       prepare_text: R('Liste « Préparer votre venue »', "<ul><li>Prenez rendez-vous sur Doctolib ou par téléphone.</li><li>Notez vos questions et ce qui vous gêne (esthétique, douleur, mastication…).</li><li>Pour un enfant, la présence d'un parent est nécessaire.</li><li>Prévoyez 15 à 20 minutes de consultation.</li></ul>", 'À compléter par le cabinet : documents à apporter (carte Vitale, mutuelle, radios récentes…).'),
       step1_title: T('Étape 1 — titre', 'La consultation initiale'),
@@ -418,7 +421,7 @@ const pages = {
     nav: 'Honoraires',
     seo: {
       title: 'Honoraires et remboursements | Orthodontiste Montmorency (95)',
-      description: "Tarifs indicatifs du cabinet d'orthodontie de Montmorency : consultation, bilan, semestres de traitement enfant et adulte, Invisalign, contention. Devis remis à chaque patient.",
+      description: "Tarifs indicatifs du cabinet d'orthodontie de Montmorency : consultation, bilan, semestres de traitement enfant et adulte, Invisalign et Angel Aligner, contention. Devis remis à chaque patient.",
     },
     sections: {
       hero_kicker: T('Accroche', 'Honoraires'),
@@ -429,7 +432,7 @@ const pages = {
         ['Bilan orthodontique complet', 'Empreintes 3D, radiographies, plan de traitement', '180 €'],
         ['Semestre de traitement — enfant', 'Pris en charge par l’Assurance maladie avant 16 ans', 'à partir de 750 €'],
         ['Semestre de traitement — adulte', 'Non remboursé par l’Assurance maladie', 'à partir de 950 €'],
-        ['Invisalign® — traitement complet', 'Selon la complexité', '3 500 € à 6 500 €'],
+        ['Invisalign® / Angel Aligner — traitement complet', 'Selon la complexité', '3 500 € à 6 500 €'],
         ['Contention', 'Fil collé ou gouttière', 'à partir de 350 €'],
       ]),
       remboursement_title: T('Titre remboursements', 'Ce qui est remboursé'),
@@ -443,7 +446,7 @@ const pages = {
     nav: 'Avant / après',
     seo: {
       title: 'Avant / après : résultats d’orthodontie | Cabinet de Montmorency',
-      description: "Cas réels traités au cabinet d'orthodontie de Montmorency, avec l'accord des patients : alignement, Invisalign, correction du sourire.",
+      description: "Cas réels traités au cabinet d'orthodontie de Montmorency, avec l'accord des patients : alignement, Invisalign et Angel Aligner, correction du sourire.",
     },
     sections: {
       hero_kicker: T('Accroche', 'Avant / après'),
