@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const sharp = require('sharp');
+// Petite instance (512 Mo) : un seul fil de traitement d'image et pas de cache, pour limiter la mémoire
+sharp.concurrency(1);
+sharp.cache(false);
 const config = require('./config');
 const { db } = require('./db');
 const { html, raw, attrs } = require('./html');

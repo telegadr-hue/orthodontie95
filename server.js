@@ -15,7 +15,15 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
-app.get('/healthz', (_req, res) => res.type('text').send('ok'));
+app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').type('text').send('ok'));
+
+// Pendant la préparation des données au démarrage, le serveur répond déjà (Render et les services
+// de surveillance ne voient plus un site muet) : les pages renvoient un 503 « démarrage » de quelques secondes.
+let ready = false;
+app.use((req, res, next) => {
+  if (ready) return next();
+  res.status(503).set('Retry-After', '10').type('html').send('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="8"><title>Démarrage…</title><p style="font:16px system-ui;margin:40px">Le site redémarre, il sera disponible dans quelques secondes.</p>');
+});
 
 // Nom de domaine canonique (ex. www → sans www) en 301
 app.use((req, res, next) => {
@@ -88,11 +96,12 @@ app.use((err, req, res, _next) => {
   res.status(err.status || 500).send('Une erreur est survenue. Réessayez dans un instant.');
 });
 
+app.listen(config.port, () => console.log(`[démarrage] http://localhost:${config.port} — indexation ${config.indexing ? 'ACTIVÉE' : 'désactivée'}`));
 (async () => {
   const t = Date.now();
   await seed();
+  ready = true;
   console.log(`[démarrage] données prêtes en ${Date.now() - t} ms (${config.dataDir})`);
-  app.listen(config.port, () => console.log(`[démarrage] http://localhost:${config.port} — indexation ${config.indexing ? 'ACTIVÉE' : 'désactivée'}`));
 })().catch((e) => { console.error(e); process.exit(1); });
 
 module.exports = app;

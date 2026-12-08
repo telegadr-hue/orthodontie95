@@ -24,7 +24,7 @@ module.exports = defineConfig({
     { command: `node tests/mock-groq.js ${MOCK}`, port: MOCK, reuseExistingServer: false },
     {
       command: 'node server.js',
-      port: PORT,
+      url: `http://localhost:${PORT}/`,
       timeout: 240_000,
       reuseExistingServer: false,
       env: {
