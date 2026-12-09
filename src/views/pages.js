@@ -74,6 +74,19 @@ function videoBlock(v, opts = {}) {
   </figure>`;
 }
 
+/** Vidéos tournées au cabinet (fichiers hébergés sur le site). */
+function cabinetClips(key) {
+  const list = require('../clips').filter((v) => v.pages.includes(key));
+  if (!list.length) return '';
+  return html`<section class="clips" aria-labelledby="clips-${key}">
+    <h2 id="clips-${key}">Au cabinet, <em>en images</em></h2>
+    <div class="clips-grid">${list.map((v) => html`<figure class="clip">
+      <video controls playsinline muted preload="none" poster="/videos/${v.file}.jpg" width="1280" height="720"><source src="/videos/${v.file}.mp4" type="video/mp4"></video>
+      <figcaption><strong>${v.title}</strong> ${v.text}</figcaption>
+    </figure>`)}</div>
+  </section>`;
+}
+
 function videoQuestions(list) {
   if (!list.length) return '';
   return html`<section class="video-questions">
@@ -236,7 +249,10 @@ ${c.avis_quote ? html`<section class="w-section w-testimonial"><div class="wrap"
     <div><p class="w-kicker">${c.avis_kicker}</p><h2 class="w-title">${em(c.avis_title)}</h2></div>
     <p class="w-rating"><span class="w-stars" aria-hidden="true">★★★★★</span> ${c.avis_note}</p>
   </div>
+  <div class="w-reviews">
   ${c.avis_quote_2 ? html`<figure class="w-review"><blockquote><p>« ${c.avis_quote_2} »</p></blockquote><figcaption>${c.avis_author_2}</figcaption></figure>` : ''}
+  ${rows(c.avis_list).filter((r) => r[0]).map(([q, a]) => html`<figure class="w-review"><blockquote><p>« ${q} »</p></blockquote>${a ? html`<figcaption>${a}</figcaption>` : ''}</figure>`)}
+  </div>
 </div></section>
 
 <section class="w-cta"><div class="wrap"><div class="w-cta-box">
@@ -382,6 +398,11 @@ ${crumbs(trail)}
     <nav class="aside-nav" aria-label="Autres traitements"><h2>Autres traitements</h2><ul>${others.map((k) => html`<li><a href="${pages[k].path}">${pages[k].nav}</a></li>`)}</ul></nav>
   </aside>
 </div>
+${key === 'extractions' ? html`<figure class="wrap schema">
+  <picture><source srcset="/img/schema-bascule-premolaires.webp" type="image/webp"><img src="/img/schema-bascule-premolaires.jpg" alt="Schéma : avec des aligneurs seuls, la dent bascule dans l’espace d’extraction ; un contrôle radiculaire garde les racines parallèles" width="1600" height="873" loading="lazy"></picture>
+  <figcaption>Pourquoi les gouttières seules ne suffisent pas après une extraction : la dent bascule au lieu de se déplacer en bloc.</figcaption>
+</figure>` : ''}
+<div class="wrap">${cabinetClips(key)}</div>
 <div class="wrap">${videoQuestions(vids)}</div>
 ${ctaBand(p, 'Et si c’était votre *prochain sourire* ?', 'Lors du bilan, nous simulons le résultat en 3D avant tout engagement.')}`;
   return layout({ ...base(ctx, key, c), body, image: c.image && c.image.media, ld: [crumbsLd(trail), {
@@ -424,6 +445,7 @@ ${pageHead(c, { actions: html`<div class="hero-actions">${rdvButton(p, 'btn btn-
   ${step(2, vids.length ? html`<div class="inline-video"><p class="inline-video-q">${vids[0].question}</p>${videoBlock(vids[0], { compact: true })}</div>` : '')}
   ${step(3)}
 </ol>
+<div class="wrap">${cabinetClips('parcours')}</div>
 ${ctaBand(p, c.cta_title, c.cta_text)}`;
   return layout({ ...base(ctx, 'parcours', c), body, ld: [crumbsLd([{ label: 'Parcours de soins', href: pages.parcours.path }])] });
 }
@@ -484,6 +506,7 @@ ${pageHead(c, { actions: html`<a class="text-link" href="${p.youtubeUrl}" target
     ${videoBlock(v)}
   </article>`)}
 </section>
+<div class="wrap">${cabinetClips('videos')}</div>
 ${ctaBand(p, 'Une question sur *votre traitement* ?', 'Les vidéos ne remplacent pas une consultation : parlons-en au cabinet.')}`;
   return layout({ ...base(ctx, 'videos', c), body });
 }

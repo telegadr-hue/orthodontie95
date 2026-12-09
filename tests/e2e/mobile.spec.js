@@ -29,6 +29,11 @@ test.describe('Mobile', () => {
     await stubDoctolib(context);
     await page.goto('/');
     const rdv = page.locator('.mobile-bar [data-rdv]');
+    // À l'arrivée, le bouton Doctolib du haut de page suffit : pas de doublon dans la barre
+    await expect(page.locator('main [data-rdv]').first()).toBeInViewport();
+    await expect(rdv).toBeHidden();
+    await expect(page.locator('.mobile-bar [data-q-open]')).toBeVisible();
+    await page.mouse.wheel(0, 1200);
     await expect(rdv).toBeVisible();
     await expect(rdv).toHaveAttribute('href', DOCTOLIB_RE);
     await page.locator('.mobile-bar [data-q-open]').click();

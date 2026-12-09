@@ -10,7 +10,8 @@ const { pages } = require('./content');
 
 const SEED_DIR = path.join(__dirname, '..', 'seed', 'images');
 
-const DOCTOLIB = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true';
+const DOCTOLIB_OLD = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking?profile_skipped=true';
+const DOCTOLIB = 'https://www.doctolib.fr/cabinet-dentaire/montmorency/cabinet-des-docteurs-narcisa-telegat-et-jerome-wanono-et-laura-benchabat/booking/motives?specialityId=270&telehealth=false&placeId=practice-93427&source=profile';
 
 // Horaires confirmés par le cabinet (novembre 2026)
 const CONFIRMED_HOURS = [
@@ -64,7 +65,7 @@ const faqSeed = [
   ['Enfants', 'Mon enfant aura-t-il forcément un appareil ?', 'Non. Consulter tôt ne signifie pas repartir avec un appareil : c’est d’abord un bilan de croissance. Dans la grande majorité des cas, on se revoit simplement pour un contrôle.', 0],
   ['Enfants', 'Qu’est-ce qu’un disjoncteur maxillaire ?', 'C’est un appareil qui élargit un palais trop étroit, par exemple en cas d’articulé croisé. Il est le plus efficace vers 7 à 9 ans, quand la suture du palais n’est pas encore soudée. Au cabinet, il est conçu sur mesure à partir d’une empreinte numérique.', 0],
   ['Tarifs & remboursements', 'Les traitements sont-ils remboursés ?', 'Avant 16 ans, les traitements sont pris en charge en partie par l’Assurance maladie, sur accord préalable. Après 16 ans, ils ne sont pas remboursés par l’Assurance maladie, mais de nombreuses mutuelles proposent un forfait. Un devis détaillé vous est remis pour votre mutuelle.', 1],
-  ['Tarifs & remboursements', 'Quels sont les tarifs des traitements ?', 'À titre indicatif : semestre de traitement enfant à partir de 750 €, semestre adulte à partir de 950 €, traitement Invisalign complet de 3 500 € à 6 500 € selon la complexité, contention à partir de 350 €. Un devis personnalisé est remis après le bilan.', 1],
+  ['Tarifs & remboursements', 'Quels sont les tarifs des traitements ?', 'À titre indicatif : semestre de traitement enfant à partir de 750 €, semestre adulte à partir de 950 €, traitement complet par aligneurs Invisalign ou Angel Aligner de 3 500 € à 6 500 € selon la complexité, contention à partir de 350 €. Un devis personnalisé est remis après le bilan.', 1],
   ['Traitements', 'Quels traitements propose le cabinet ?', 'Le cabinet pratique exclusivement l’orthodontie, pour les enfants, les adolescents et les adultes : bagues métal ou céramique, aligneurs transparents Invisalign et Angel Aligner, traitements précoces dont le disjoncteur maxillaire, gouttières de libération occlusale pour le bruxisme, et contention. Une collaboration avec un kinésithérapeute maxillo-facial est possible.', 0],
   ['Traitements', 'Bagues ou aligneurs : quelle différence ?', 'Les bagues (métal ou céramique) sont collées sur les dents et permettent un contrôle très précis, y compris dans les cas complexes ou avec extractions. Les aligneurs sont des gouttières transparentes amovibles, plus discrètes, à porter environ 22 heures par jour. Le choix se fait après le bilan, selon votre situation.', 0],
   ['Traitements', 'Combien de temps faut-il porter des aligneurs ?', 'Chaque jeu d’aligneurs se porte environ 22 heures sur 24, pendant deux semaines. Un contrôle a lieu toutes les 6 à 8 semaines, et le traitement dure généralement 8 à 15 mois selon la complexité.', 0],
@@ -85,11 +86,18 @@ const videoSeed = [
   ['EW-eoMv7Tvc', 'Diastème et supraclusion', 'Dents écartées, recouvrement trop important : comment les corriger ?', 'Deux situations fréquentes expliquées en images.', 'traitements', 70],
 ];
 
+/** Cas ajoutés en v15 (visages : yeux masqués). */
+const NEW_CASES = [
+  { img: 'cas5', title: 'Adulte · alignement du sourire', text: 'Encombrement et dents décalées corrigés chez l’adulte : un sourire aligné et harmonieux.', active: 1 },
+  { img: 'cas6', title: 'Adolescent · fermeture du diastème', text: 'Espace entre les incisives refermé et sourire harmonisé à l’adolescence.', active: 1 },
+];
+
 const caseSeed = [
   { img: 'cas1', title: 'Alignement complet', text: 'Encombrement des dents corrigé par un traitement orthodontique complet.', active: 1 },
   { img: 'cas2', title: 'Correction du sourire', text: 'Harmonisation de l’alignement et du sourire.', active: 1 },
   { img: 'cas4', title: 'Harmonisation', text: 'Fermeture des espaces et alignement des incisives.', active: 1 },
   { img: 'cas3', suffix: '-floute', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
+  ...NEW_CASES,
 ];
 
 async function seedImage(name, alt, map) {
@@ -102,7 +110,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 11;
+const DATA_VERSION = 16;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -344,11 +352,117 @@ function migrateV11() {
   console.log('[seed] Données mises à jour (version 11 : accueil au format de la maquette).');
 }
 
+/** v12 — Angel Aligner cité à côté de chaque mention d'Invisalign (textes par défaut seulement). */
+function migrateV12() {
+  const version = getSetting('data_version', 1);
+  if (version >= 12 || !getSetting('seeded_collections')) return;
+  const pairs = require('./migrations-v12');
+  let n = 0;
+  for (const [table, id] of [['blocks', 'key'], ['faq', 'id'], ['posts', 'id'], ['villes', 'id']]) {
+    for (const col of ['published', 'draft']) {
+      for (const row of db.prepare(`SELECT ${id} k, ${col} v FROM ${table} WHERE ${col} LIKE '%Invisalign%'`).all()) {
+        let v = row.v;
+        for (const [a, b] of pairs) if (!v.includes(b)) v = v.split(a).join(b);
+        if (v !== row.v) { db.prepare(`UPDATE ${table} SET ${col} = ? WHERE ${id} = ?`).run(v, row.k); n++; }
+      }
+    }
+  }
+  setSetting('data_version', 12, 'mise à jour');
+  console.log(`[seed] Données mises à jour (version 12 : Angel Aligner, ${n} contenu(s)).`);
+}
+
+/** v13 — bouton Doctolib : directement sur le choix du motif (spécialité Orthodontiste déjà sélectionnée). */
+function migrateV13() {
+  const version = getSetting('data_version', 1);
+  if (version >= 13 || !getSetting('practice')) return;
+  const p = getSetting('practice');
+  if (p.doctolibUrl === DOCTOLIB_OLD) setSetting('practice', { ...p, doctolibUrl: DOCTOLIB }, 'mise à jour');
+  setSetting('data_version', 13, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 13 : lien Doctolib vers le choix du motif).');
+}
+
+/** v14 — accueil : « depuis 23 ans » dans le titre, chiffre 23 ans (textes par défaut seulement). */
+function migrateV14() {
+  const version = getSetting('data_version', 1);
+  if (version >= 14 || !getSetting('seeded_collections')) return;
+  const OLD = {
+    hero_title: 'Au service de votre sourire *et bien plus encore.*',
+    hero_lead: "Drs Jérôme Wanono et Narcisa Telegat, orthodontistes exclusifs depuis plus de vingt ans. Une médecine du sourire d'exception, dans un cabinet entièrement numérique au cœur du Val-d'Oise.",
+    hero_stats: [['25', 'ans', 'd’expérience'], ['2', '', 'praticiens exclusifs'], ['100', '%', 'cabinet numérique']],
+  };
+  for (const [field, oldValue] of Object.entries(OLD)) {
+    for (const col of ['published', 'draft']) {
+      const row = db.prepare(`SELECT ${col} v FROM blocks WHERE key = ?`).get(`accueil.${field}`);
+      if (row && row.v && row.v === S(oldValue)) db.prepare(`UPDATE blocks SET ${col} = ? WHERE key = ?`).run(S(pages.accueil.sections[field].default), `accueil.${field}`);
+    }
+  }
+  setSetting('data_version', 14, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 14 : accueil, 23 ans d’expérience).');
+}
+
+/** v15 — nouvelles photos (bruxisme, contention) si non modifiées, et deux nouveaux cas avant/après. */
+async function migrateV15() {
+  const version = getSetting('data_version', 1);
+  if (version >= 15 || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  const swaps = [['bruxisme.image', 'aligneurs'], ['traitements.card_image_6', 'traitement-bagues-sourire']];
+  for (const [key, oldName] of swaps) {
+    const row = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key);
+    const cur = row && JSON.parse(row.published || 'null');
+    if (!cur || (map[oldName] && cur.id !== map[oldName])) continue;
+    const [pg, field] = key.split('.');
+    const def = pages[pg].sections[field];
+    const id = await seedImage(def.seedImage, def.alt, map);
+    if (id) db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S({ id, alt: def.alt }), 'mise à jour', key);
+  }
+  const titles = new Set(db.prepare('SELECT published FROM cases').all().map((r) => (JSON.parse(r.published || '{}') || {}).title));
+  let sort = db.prepare('SELECT COALESCE(MAX(sort), 0) m FROM cases').get().m;
+  for (const c of NEW_CASES) {
+    if (titles.has(c.title)) continue;
+    const before = await seedImage(`${c.img}-avant`, `${c.title} — avant traitement`, map);
+    const after = await seedImage(`${c.img}-apres`, `${c.title} — après traitement`, map);
+    db.prepare('INSERT INTO cases (sort, active, published, updated_at, updated_by) VALUES (?,?,?,datetime(\'now\'),?)').run(sort += 10, c.active, S({ title: c.title, text: c.text, before, after }), 'mise à jour');
+  }
+  setSetting('data_version', 15, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 15 : photos bruxisme et contention, deux cas avant/après).');
+}
+
+/** v16 — Traitements : carte « Bagues céramiques » fusionnée dans « Orthodontie adulte » (photo céramique) ; parcours : villes. */
+function migrateV16() {
+  const version = getSetting('data_version', 1);
+  if (version >= 16 || !getSetting('seeded_collections')) return;
+  const get = (key) => { const r = db.prepare('SELECT published FROM blocks WHERE key = ?').get(key); return r ? JSON.parse(r.published || 'null') : undefined; };
+  const set = (key, v) => db.prepare('UPDATE blocks SET published = ?, updated_at = datetime(\'now\'), updated_by = ? WHERE key = ?').run(S(v), 'mise à jour', key);
+  const cards = get('traitements.cards');
+  const i = Array.isArray(cards) ? cards.findIndex((r) => r && r[0] === 'Bagues céramiques') : -1;
+  if (i >= 0) {
+    const ceramique = get(`traitements.card_image_${i + 1}`);
+    const adulte = cards.findIndex((r) => r && r[0] === 'Orthodontie adulte');
+    if (adulte >= 0) {
+      if (cards[adulte][1] === 'Solutions discrètes pour retrouver un sourire harmonieux à tout âge.') cards[adulte][1] = pages.traitements.sections.cards.default.find((r) => r[0] === 'Orthodontie adulte')[1];
+      if (ceramique) set(`traitements.card_image_${adulte + 1}`, ceramique);
+    }
+    // Les photos des cartes suivantes remontent d'un cran
+    for (let k = i + 1; k < cards.length; k++) { const v = get(`traitements.card_image_${k + 1}`); if (v !== undefined) set(`traitements.card_image_${k}`, v); }
+    cards.splice(i, 1);
+    set('traitements.cards', cards);
+  }
+  const OLD_LEAD = 'Consultation, bilan 3D, plan de traitement : chaque étape est expliquée, et rien ne commence sans votre accord. Le cabinet accueille les patients de Montmorency, Enghien-les-Bains, Soisy-sous-Montmorency, Deuil-la-Barre et des environs.';
+  if (get('parcours.hero_lead') === OLD_LEAD) set('parcours.hero_lead', pages.parcours.sections.hero_lead.default);
+  setSetting('data_version', 16, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 16 : bagues métal ou céramique, villes du parcours).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
   migrateV10();
   migrateV11();
+  migrateV12();
+  migrateV13();
+  migrateV14();
+  await migrateV15();
+  migrateV16();
   await migrateV4();
   migrateV5();
   migrateV6();
