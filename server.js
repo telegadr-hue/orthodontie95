@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const config = require('./src/config');
+require('./src/prebuilt').restorePrebuilt();
 const { db } = require('./src/db');
 const { seed } = require('./src/seed');
 const auth = require('./src/auth');

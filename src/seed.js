@@ -478,6 +478,8 @@ async function migrateV17() {
 }
 
 async function seed() {
+  // Base neuve : tout est créé directement à la dernière version, les migrations n'ont pas à repasser.
+  const fresh = !getSetting('seeded_collections') && !getSetting('data_version');
   migrate();
   migrateV9();
   migrateV10();
@@ -551,12 +553,13 @@ async function seed() {
 
   await seedArticles();
   await seedVilles();
-  if (!getSetting('data_version')) setSetting('data_version', DATA_VERSION, 'système');
+  if (fresh || !getSetting('data_version')) setSetting('data_version', DATA_VERSION, 'système');
 
   await ensureAdmin();
 }
 
 async function ensureAdmin() {
+  if (process.env.SEED_SKIP_ADMIN) return;
   const count = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
   if (count > 0) return;
   let email = config.adminEmail;

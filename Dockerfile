@@ -15,7 +15,8 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN node scripts/check.js && mkdir -p /var/data
+# Base et images préparées à la construction : démarrage en quelques secondes, même sans disque
+RUN node scripts/check.js && node scripts/prebuild.js && mkdir -p /var/data
 EXPOSE 10000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||10000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]
