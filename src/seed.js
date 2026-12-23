@@ -92,12 +92,19 @@ const NEW_CASES = [
   { img: 'cas6', title: 'Adolescent · fermeture du diastème', text: 'Espace entre les incisives refermé et sourire harmonisé à l’adolescence.', active: 1 },
 ];
 
+/** Cas ajoutés en v17 (photos intrabuccales, même patient : vue de face et vue de côté). */
+const V17_CASES = [
+  { img: 'cas7', title: 'Espaces et incisives avancées · vue de face', text: 'Espaces entre les dents et incisives du haut trop en avant, refermés et alignés ; le recouvrement des dents est corrigé.', active: 1 },
+  { img: 'cas8', title: 'Espaces et incisives avancées · vue de côté', text: 'Le même traitement vu de côté : les incisives du haut reculent et l’engrènement des dents est rétabli. Un fil de contention protège le résultat.', active: 1 },
+];
+
 const caseSeed = [
   { img: 'cas1', title: 'Alignement complet', text: 'Encombrement des dents corrigé par un traitement orthodontique complet.', active: 1 },
   { img: 'cas2', title: 'Correction du sourire', text: 'Harmonisation de l’alignement et du sourire.', active: 1 },
   { img: 'cas4', title: 'Harmonisation', text: 'Fermeture des espaces et alignement des incisives.', active: 1 },
   { img: 'cas3', suffix: '-floute', title: 'Traitement adulte par aligneurs', text: 'Traitement adulte par aligneurs transparents.', active: 1 },
   ...NEW_CASES,
+  ...V17_CASES,
 ];
 
 async function seedImage(name, alt, map) {
@@ -110,7 +117,7 @@ async function seedImage(name, alt, map) {
   return m.id;
 }
 
-const DATA_VERSION = 16;
+const DATA_VERSION = 17;
 const CHECKLIST = [
   { id: 'horaires', label: 'Horaires confirmés par le cabinet (lundi 11h–18h30, mardi et vendredi 10h–19h30, mercredi 9h–13h30 / 14h30–19h30, fermé jeudi, samedi et dimanche).', done: true },
   { id: 'doctolib', label: 'Lien Doctolib confirmé (fiche « …Telegat et Wanono et Laura Benchabat »).', done: true },
@@ -453,6 +460,23 @@ function migrateV16() {
   console.log('[seed] Données mises à jour (version 16 : bagues métal ou céramique, villes du parcours).');
 }
 
+/** v17 — nouveau cas avant/après (vue de face et vue de côté). */
+async function migrateV17() {
+  const version = getSetting('data_version', 1);
+  if (version >= 17 || !getSetting('seeded_collections')) return;
+  const map = getSetting('seed_media', {});
+  const titles = new Set(db.prepare('SELECT published FROM cases').all().map((r) => (JSON.parse(r.published || '{}') || {}).title));
+  let sort = db.prepare('SELECT COALESCE(MAX(sort), 0) m FROM cases').get().m;
+  for (const c of V17_CASES) {
+    if (titles.has(c.title)) continue;
+    const before = await seedImage(`${c.img}-avant`, `${c.title} — avant traitement`, map);
+    const after = await seedImage(`${c.img}-apres`, `${c.title} — après traitement`, map);
+    db.prepare('INSERT INTO cases (sort, active, published, updated_at, updated_by) VALUES (?,?,?,datetime(\'now\'),?)').run(sort += 10, c.active, S({ title: c.title, text: c.text, before, after }), 'mise à jour');
+  }
+  setSetting('data_version', 17, 'mise à jour');
+  console.log('[seed] Données mises à jour (version 17 : nouveau cas avant/après).');
+}
+
 async function seed() {
   migrate();
   migrateV9();
@@ -463,6 +487,7 @@ async function seed() {
   migrateV14();
   await migrateV15();
   migrateV16();
+  await migrateV17();
   await migrateV4();
   migrateV5();
   migrateV6();
